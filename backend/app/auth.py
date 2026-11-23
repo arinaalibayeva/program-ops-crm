@@ -103,10 +103,13 @@ def signed_in_user(request: Request, session: Session = Depends(get_session)) ->
 
 
 def demo_user(session: Session) -> m.User:
-    """Who you are while sign-in is off: the program manager, preferring a real
-    account (one with a password) over the sample one."""
+    """Who you are while sign-in is off: the demo organization's program manager,
+    preferring a real account (one with a password) over the sample one. Never
+    someone from another organization, so the open demo can't reach their data."""
     user = session.scalars(
-        select(m.User).where(m.User.role == "manager").order_by(m.User.password_hash.is_(None), m.User.id)
+        select(m.User)
+        .where(m.User.organization_id == m.DEMO_ORG_ID, m.User.role == "manager")
+        .order_by(m.User.password_hash.is_(None), m.User.id)
     ).first()
     if user is None:
         raise HTTPException(status_code=401, detail="No manager account yet. Run app.create_user first.")
@@ -127,3 +130,4 @@ def require_manager(user: m.User = Depends(signed_in_user)) -> m.User:
 
 def find_user(session: Session, email: str) -> m.User | None:
     return session.scalars(select(m.User).where(func.lower(m.User.email) == email.strip().lower())).first()
+

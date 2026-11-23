@@ -30,15 +30,18 @@ from .services import records
 from .services import personal
 from .services import team
 from .services.requirements import participant_summary, team_summary
-from .snapshot import build_snapshot, current_cohort, event_schema
+from .snapshot import build_snapshot, current_cohort, event_schema, program_cohort
 
 app = FastAPI(title="Program Ops API")
 # Everything except health, sign-in and check-in needs a signed-in admin.
 admin = APIRouter(dependencies=[Depends(require_admin)])
 
 
-def cohort_dep(session: Session = Depends(get_session)) -> m.Cohort:
-    cohort = current_cohort(session)
+def cohort_dep(session: Session = Depends(get_session), user: m.User = Depends(require_admin)) -> m.Cohort:
+    """The signed-in person's organization's cohort. Every admin route works on
+    this cohort only, and the services answer 404 for ids outside it, so one
+    organization can never see or change another's data."""
+    cohort = current_cohort(session, user.organization_id)
     if cohort is None:
         raise HTTPException(status_code=503, detail="No cohort yet. Run: python -m app.seed")
     return cohort
@@ -388,9 +391,7 @@ def logout(request: Request, response: Response, session: Session = Depends(get_
 
 @app.get("/api/invites/{token}", response_model=s.InviteInfo, **api)
 def invite_info(token: str, session: Session = Depends(get_session)):
-    cohort = current_cohort(session)
-    program = session.get(m.Program, cohort.program_id) if cohort else None
-    return team.invite_info(session, token, program.name if program else None)
+    return team.invite_info(session, token)
 
 
 @app.post("/api/invites/{token}", response_model=s.Profile, **api)
@@ -402,8 +403,8 @@ def accept_invite(token: str, body: s.SetPassword, response: Response, session: 
 
 
 @admin.get("/api/team", response_model=list[s.TeamMember], **api)
-def get_team(session: Session = Depends(get_session)):
-    return team.members(session)
+def get_team(session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    return team.members(session, user.organization_id)
 
 
 @admin.post("/api/team/invites", response_model=s.InviteLink, **api)
@@ -431,26 +432,27 @@ def change_member_role(
 ):
     team.change_role(session, manager, user_id, body.role)
     session.commit()
-    return team.members(session)
+    return team.members(session, manager.organization_id)
 
 
 @admin.delete("/api/team/{user_id}", response_model=list[s.TeamMember], **api)
 def remove_member(user_id: str, session: Session = Depends(get_session), manager: m.User = Depends(require_manager)):
     team.remove(session, manager, user_id)
     session.commit()
-    return team.members(session)
+    return team.members(session, manager.organization_id)
 
 
 # ---- Demo data ----
 
 
 @admin.post("/api/reset", response_model=s.CohortData, **api)
-def reset_demo(session: Session = Depends(get_session)):
-    if not settings.allow_reset:
+def reset_demo(session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    # Only the demo organization's sample data can be reloaded; real organizations' data is never wiped.
+    if not settings.allow_reset or user.organization_id != m.DEMO_ORG_ID:
         raise HTTPException(status_code=403, detail="Resetting is turned off here.")
     reset(session)
     session.commit()
-    return build_snapshot(session, current_cohort(session))
+    return build_snapshot(session, current_cohort(session, m.DEMO_ORG_ID))
 
 
 # ---- Public check-in (no login, reveals nothing about participants) ----
@@ -462,14 +464,16 @@ def checkin_info(token: str, session: Session = Depends(get_session)):
     cohort = session.get(m.Cohort, event.cohort_id)
     program = session.get(m.Program, cohort.program_id)
     return s.CheckinInfo(
-        program_name=program.name, cohort_name=cohort.name, today=settings.today(), event=event_schema(event)
+        program_name=program.name, cohort_name=cohort.name, today=settings.today(),
+        event=event_schema(event),
     )
 
 
 @app.post("/api/checkin/{token}", response_model=s.CheckinResult, **api)
 def checkin(token: str, body: s.CheckinRequest, session: Session = Depends(get_session)):
     event = actions.checkin_event(session, token)
-    result = actions.check_in(session, event, body.email, settings.today())
+    today = settings.today()
+    result = actions.check_in(session, event, body.email, today)
     session.commit()
     return result
 
@@ -477,10 +481,19 @@ def checkin(token: str, body: s.CheckinRequest, session: Session = Depends(get_s
 # ---- Forms (public: anyone with the link) ----
 
 
+def form_cohort(session: Session, form: m.RecordForm) -> m.Cohort:
+    """The cohort a form link collects for: its program's current one."""
+    program_id = session.get(m.RecordType, form.type_id).program_id
+    cohort = program_cohort(session, program_id)
+    if cohort is None:
+        raise HTTPException(status_code=404, detail="This form link isn't valid.")
+    return cohort
+
+
 @app.get("/api/f/{token}", response_model=s.PublicForm, **api)
-def form_info(token: str, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+def form_info(token: str, session: Session = Depends(get_session)):
     form = records.form_by_token(session, token)
-    program = session.get(m.Program, cohort.program_id)
+    program = session.get(m.Program, form_cohort(session, form).program_id)
     asked = {f.id: f for f in records.fields_of(session, form.type_id)}
     return s.PublicForm(
         title=form.title, description=form.description, program_name=program.name, roster=form.roster,
@@ -492,10 +505,9 @@ def form_info(token: str, session: Session = Depends(get_session), cohort: m.Coh
 
 
 @app.post("/api/f/{token}", response_model=s.FormResult, **api)
-def submit_form(
-    token: str, body: s.FormSubmission, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
-):
-    result = records.submit_form(session, cohort, records.form_by_token(session, token), body)
+def submit_form(token: str, body: s.FormSubmission, session: Session = Depends(get_session)):
+    form = records.form_by_token(session, token)
+    result = records.submit_form(session, form_cohort(session, form), form, body)
     session.commit()
     return result
 

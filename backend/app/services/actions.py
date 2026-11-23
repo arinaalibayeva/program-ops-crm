@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from .. import schemas as s
+from ..snapshot import organization_of
 
 
 # Ids the browser picks so it can link to new things before the server answers.
@@ -101,22 +102,19 @@ def check_in(session: Session, event: m.Event, email: str, today: dt.date) -> s.
     if today > (event.end_date or event.date):
         return s.CheckinResult(status="closed")
 
-    person = session.scalars(
-        select(m.Person).where(func.lower(m.Person.email) == email.strip().lower())
+    # Only people in this event's cohort, so an email from another organization never matches.
+    found = session.execute(
+        select(m.Enrollment, m.Person)
+        .join(m.Person, m.Person.id == m.Enrollment.person_id)
+        .where(
+            m.Enrollment.cohort_id == event.cohort_id,
+            m.Enrollment.status == "active",
+            func.lower(m.Person.email) == email.strip().lower(),
+        )
     ).first()
-    enrollment = (
-        session.scalars(
-            select(m.Enrollment).where(
-                m.Enrollment.person_id == person.id,
-                m.Enrollment.cohort_id == event.cohort_id,
-                m.Enrollment.status == "active",
-            )
-        ).first()
-        if person
-        else None
-    )
-    if person is None or enrollment is None:
+    if found is None:
         return s.CheckinResult(status="not_found")
+    enrollment, person = found
 
     first_name = person.name.split(" ")[0]
     if session.get(m.Attendance, (event.id, enrollment.id)):
@@ -131,7 +129,9 @@ def check_in(session: Session, event: m.Event, email: str, today: dt.date) -> s.
 def toggle_completion(
     session: Session, cohort: m.Cohort, requirement_id: str, subject_id: str, today: dt.date
 ) -> None:
-    _requirement(session, cohort, requirement_id)
+    req = _requirement(session, cohort, requirement_id)
+    if not _subject_exists(session, cohort, req.scope, subject_id):
+        raise not_found(req.scope.capitalize())
     record = session.get(m.Completion, (requirement_id, subject_id))
     if record:
         session.delete(record)
@@ -308,12 +308,12 @@ def _partner(session: Session, cohort: m.Cohort, partner_id: str) -> m.Partner:
     return p
 
 
-def _staff_id(session: Session, owner_id: str | None) -> str | None:
-    """Only people who can sign in to the CRM can look after something."""
+def _staff_id(session: Session, cohort: m.Cohort, owner_id: str | None) -> str | None:
+    """Only this organization's staff can look after something."""
     if owner_id is None:
         return None
     user = session.get(m.User, owner_id)
-    if user is None or user.role == "participant":
+    if user is None or user.role == "participant" or user.organization_id != organization_of(session, cohort):
         raise not_found("Staff member")
     return user.id
 
@@ -339,7 +339,7 @@ def add_partner(session: Session, cohort: m.Cohort, body: s.PartnerCreate) -> No
         m.Partner(
             id=given_id(session, m.Partner, body.id, "partner"), program_id=cohort.program_id, name=name,
             website=_website(body.website), description=(body.description or "").strip() or None,
-            owner_id=_staff_id(session, body.owner_id),
+            owner_id=_staff_id(session, cohort, body.owner_id),
         )
     )
 
@@ -357,7 +357,7 @@ def update_partner(session: Session, cohort: m.Cohort, partner_id: str, patch: s
     if "description" in fields:
         p.description = (patch.description or "").strip() or None
     if "owner_id" in fields:
-        p.owner_id = _staff_id(session, patch.owner_id)
+        p.owner_id = _staff_id(session, cohort, patch.owner_id)
 
 
 def add_contact(session: Session, cohort: m.Cohort, partner_id: str, body: s.PartnerContactCreate) -> None:
@@ -395,7 +395,7 @@ def set_team_owner(session: Session, cohort: m.Cohort, team_id: str, owner_id: s
     team = session.get(m.Team, team_id)
     if team is None or team.cohort_id != cohort.id:
         raise not_found("Team")
-    team.owner_id = _staff_id(session, owner_id)
+    team.owner_id = _staff_id(session, cohort, owner_id)
 
 
 # ---- Participants ----
@@ -431,7 +431,11 @@ def update_participant(
     if not EMAIL.match(email):
         raise bad_request("Enter a valid email.")
     taken = session.scalars(
-        select(m.Person).where(func.lower(m.Person.email) == email.lower(), m.Person.id != person.id)
+        select(m.Person).where(
+            m.Person.organization_id == person.organization_id,
+            func.lower(m.Person.email) == email.lower(),
+            m.Person.id != person.id,
+        )
     ).first()
     if taken:
         raise bad_request("Another person already uses this email.")
@@ -482,16 +486,19 @@ def update_participant(
 
 
 def add_participants(session: Session, cohort: m.Cohort, rows: list[s.NewParticipant], today: dt.date) -> int:
-    """Adds people to the cohort, reusing a person record when the email exists
-    (a returning participant). Returns how many enrollments were created."""
+    """Adds people to the cohort, reusing the organization's person record when
+    the email exists (a returning participant). Returns how many enrollments were created."""
+    organization_id = organization_of(session, cohort)
     added = 0
     for row in rows:
         name, email = row.name.strip(), row.email.strip()
         if not name or not EMAIL.match(email):
             raise bad_request(f"Each person needs a name and a valid email ({email or 'missing email'}).")
-        person = session.scalars(select(m.Person).where(func.lower(m.Person.email) == email.lower())).first()
+        person = session.scalars(
+            select(m.Person).where(m.Person.organization_id == organization_id, func.lower(m.Person.email) == email.lower())
+        ).first()
         if person is None:
-            person = m.Person(id=new_id("person"), name=name, email=email)
+            person = m.Person(id=new_id("person"), organization_id=organization_id, name=name, email=email)
             session.add(person)
             session.flush()
         already = session.scalars(

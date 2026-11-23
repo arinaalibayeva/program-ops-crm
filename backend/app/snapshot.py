@@ -10,9 +10,25 @@ from . import schemas as s
 from .config import settings
 
 
-def current_cohort(session: Session) -> m.Cohort | None:
-    """The cohort the app shows: the most recently started one."""
-    return session.scalars(select(m.Cohort).order_by(m.Cohort.start_date.desc())).first()
+def current_cohort(session: Session, organization_id: str) -> m.Cohort | None:
+    """The cohort the app shows an organization: its most recently started one."""
+    return session.scalars(
+        select(m.Cohort)
+        .join(m.Program, m.Program.id == m.Cohort.program_id)
+        .where(m.Program.organization_id == organization_id)
+        .order_by(m.Cohort.start_date.desc())
+    ).first()
+
+
+def program_cohort(session: Session, program_id: str) -> m.Cohort | None:
+    """A program's most recently started cohort, for public links that only know their program."""
+    return session.scalars(
+        select(m.Cohort).where(m.Cohort.program_id == program_id).order_by(m.Cohort.start_date.desc())
+    ).first()
+
+
+def organization_of(session: Session, cohort: m.Cohort) -> str:
+    return session.get(m.Program, cohort.program_id).organization_id
 
 
 def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
@@ -53,8 +69,11 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
     ):
         contacts[c.partner_id].append(s.PartnerContact(id=c.id, name=c.name, title=c.title, email=c.email, phone=c.phone))
 
+    organization = session.get(m.Organization, program.organization_id)
     return s.CohortData(
+        organization=s.Organization(id=organization.id, name=organization.name),
         program=s.Program(id=program.id, name=program.name),
+        demo=True if program.organization_id == m.DEMO_ORG_ID else None,
         cohort=s.Cohort(
             id=cohort.id,
             program_id=cohort.program_id,
@@ -130,7 +149,9 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
         staff=[
             s.StaffMember(id=u.id, name=u.name, email=u.email, role=u.role, job_title=u.job_title)
             for u in session.scalars(
-                select(m.User).where(m.User.role != "participant").order_by(m.User.created_at, m.User.id)
+                select(m.User)
+                .where(m.User.organization_id == program.organization_id, m.User.role != "participant")
+                .order_by(m.User.created_at, m.User.id)
             )
         ],
         nudges=[

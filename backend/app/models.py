@@ -2,20 +2,35 @@
 
 import datetime as dt
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, false
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
+
+# The organization the sample data and the no-sign-in demo belong to.
+DEMO_ORG_ID = "org-demo"
+DEMO_ORG_NAME = "Demo organization"
 
 
 def now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc)
 
 
+class Organization(Base):
+    """A customer of the CRM. Its staff see only its own programs and everything in them."""
+
+    __tablename__ = "organizations"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    name: Mapped[str]
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 class Program(Base):
     __tablename__ = "programs"
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
     name: Mapped[str]
 
 
@@ -30,13 +45,18 @@ class Cohort(Base):
 
 
 class Person(Base):
-    """Long-lived CRM record for a human. Survives across cohorts."""
+    """Long-lived CRM record for a human. Survives across cohorts within one organization.
+
+    Each organization keeps its own record, so the same email can appear in two
+    organizations without one of them being able to change the other's."""
 
     __tablename__ = "people"
+    __table_args__ = (UniqueConstraint("organization_id", "email", name="uq_people_organization_email"),)
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
     name: Mapped[str]
-    email: Mapped[str] = mapped_column(String, unique=True, index=True)
+    email: Mapped[str] = mapped_column(String, index=True)
     # Lists keep the order records were added in.
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
 
@@ -242,7 +262,9 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
     name: Mapped[str]
+    # Unique across organizations, since signing in is by email alone.
     email: Mapped[str] = mapped_column(String, unique=True, index=True)
     job_title: Mapped[str | None]
     pronouns: Mapped[str | None]

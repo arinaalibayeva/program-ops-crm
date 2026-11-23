@@ -1,7 +1,8 @@
 """Who can sign in: invitations, one-time password links and removing access.
 
-A manager invites someone, which creates an account with no password and a
-one-time link. Opening the link sets the password. The same links reset a
+A manager invites someone, which creates an account in the manager's
+organization with no password and a one-time link. Managers only see and
+change accounts in their own organization. Opening the link sets the password. The same links reset a
 forgotten password. Only a hash of each token is stored.
 """
 
@@ -15,6 +16,7 @@ from sqlalchemy.orm import Session
 from .. import models as m
 from .. import schemas as s
 from ..auth import MIN_PASSWORD, as_utc, find_user, hash_password, token_hash
+from ..snapshot import current_cohort
 from .actions import EMAIL, bad_request, new_id, not_found
 
 INVITE_DAYS = 7
@@ -46,8 +48,12 @@ def member_schema(session: Session, user: m.User) -> s.TeamMember:
     return s.TeamMember(id=user.id, name=user.name, email=user.email, role=user.role, status=status)
 
 
-def members(session: Session) -> list[s.TeamMember]:
-    users = session.scalars(select(m.User).where(m.User.role != "participant").order_by(m.User.created_at))
+def members(session: Session, organization_id: str) -> list[s.TeamMember]:
+    users = session.scalars(
+        select(m.User)
+        .where(m.User.organization_id == organization_id, m.User.role != "participant")
+        .order_by(m.User.created_at)
+    )
     return [member_schema(session, u) for u in users]
 
 
@@ -59,7 +65,9 @@ def invite(session: Session, inviter: m.User, body: s.InviteCreate) -> s.InviteL
         raise bad_request("Enter a valid email.")
     if find_user(session, email):
         raise bad_request("Someone with this email already has an account.")
-    user = m.User(id=new_id("user"), name=name, email=email, role=body.role)
+    user = m.User(
+        id=new_id("user"), organization_id=inviter.organization_id, name=name, email=email, role=body.role
+    )
     session.add(user)
     session.flush()
     token = _new_link(session, user, inviter.name)
@@ -67,16 +75,16 @@ def invite(session: Session, inviter: m.User, body: s.InviteCreate) -> s.InviteL
     return s.InviteLink(member=member_schema(session, user), token=token)
 
 
-def _member(session: Session, user_id: str) -> m.User:
+def _member(session: Session, manager: m.User, user_id: str) -> m.User:
     user = session.get(m.User, user_id)
-    if user is None or user.role == "participant":
+    if user is None or user.role == "participant" or user.organization_id != manager.organization_id:
         raise not_found("Person")
     return user
 
 
 def new_link(session: Session, manager: m.User, user_id: str) -> s.InviteLink:
     """A fresh link: to resend an invite, or to reset a forgotten password."""
-    user = _member(session, user_id)
+    user = _member(session, manager, user_id)
     token = _new_link(session, user, manager.name)
     session.flush()
     return s.InviteLink(member=member_schema(session, user), token=token)
@@ -86,7 +94,10 @@ def _other_managers(session: Session, user: m.User) -> bool:
     return (
         session.scalars(
             select(m.User.id).where(
-                m.User.role == "manager", m.User.id != user.id, m.User.password_hash.is_not(None)
+                m.User.organization_id == user.organization_id,
+                m.User.role == "manager",
+                m.User.id != user.id,
+                m.User.password_hash.is_not(None),
             )
         ).first()
         is not None
@@ -94,14 +105,14 @@ def _other_managers(session: Session, user: m.User) -> bool:
 
 
 def change_role(session: Session, manager: m.User, user_id: str, role: str) -> None:
-    user = _member(session, user_id)
+    user = _member(session, manager, user_id)
     if user.role == "manager" and role != "manager" and not _other_managers(session, user):
         raise bad_request("The program needs at least one manager.")
     user.role = role
 
 
 def remove(session: Session, manager: m.User, user_id: str) -> None:
-    user = _member(session, user_id)
+    user = _member(session, manager, user_id)
     if user.id == manager.id:
         raise bad_request("You can't remove yourself.")
     session.execute(delete(m.Invite).where(m.Invite.user_id == user.id))
@@ -121,9 +132,12 @@ def _open_invite(session: Session, token: str) -> m.Invite:
     return invite_
 
 
-def invite_info(session: Session, token: str, program_name: str | None) -> s.InviteInfo:
+def invite_info(session: Session, token: str) -> s.InviteInfo:
+    """What the link page shows, naming the program of the organization the person was invited to."""
     invite_ = _open_invite(session, token)
     user = session.get(m.User, invite_.user_id)
+    cohort = current_cohort(session, user.organization_id)
+    program_name = session.get(m.Program, cohort.program_id).name if cohort else None
     return s.InviteInfo(
         name=user.name, email=user.email, program_name=program_name, is_reset=bool(user.password_hash),
         invited_by=invite_.created_by,

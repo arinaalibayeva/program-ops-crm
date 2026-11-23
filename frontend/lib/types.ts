@@ -3,6 +3,12 @@
 
 export type ISODate = string; // "2026-10-19"
 
+/** A customer of the CRM. */
+export interface Organization {
+  id: string;
+  name: string;
+}
+
 export interface Program {
   id: string;
   name: string;
@@ -400,9 +406,13 @@ export interface Nudge {
 }
 
 export interface CohortData {
+  /** Always sent by the backend; missing in the browser-only sample. */
+  organization?: Organization;
   program: Program;
   cohort: Cohort;
   today: ISODate;
+  /** Set for the demo organization, whose sample data can be reloaded. */
+  demo?: boolean;
   people: Person[];
   enrollments: Enrollment[];
   projects: Project[];

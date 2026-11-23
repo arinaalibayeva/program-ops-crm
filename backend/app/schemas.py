@@ -22,6 +22,11 @@ class CamelModel(BaseModel):
 # ---- Cohort data, as the frontend uses it ----
 
 
+class Organization(CamelModel):
+    id: str
+    name: str
+
+
 class Program(CamelModel):
     id: str
     name: str
@@ -429,9 +434,13 @@ class StaffMember(CamelModel):
 
 
 class CohortData(CamelModel):
+    # Left out of the sample file; the backend always sends it.
+    organization: Organization | None = None
     program: Program
     cohort: Cohort
     today: dt.date
+    # Set only for the demo organization, whose sample data can be reloaded.
+    demo: bool | None = None
     people: list[Person]
     enrollments: list[Enrollment]
     projects: list[Project]
