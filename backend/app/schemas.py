@@ -25,6 +25,7 @@ class CamelModel(BaseModel):
 class Organization(CamelModel):
     id: str
     name: str
+    timezone: str
 
 
 class Program(CamelModel):

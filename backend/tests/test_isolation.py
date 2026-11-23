@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from app import models as m
 from app.auth import hash_password
+from app.clock import today_in
 from app.config import settings
 from app.main import app
 from app.services import team
@@ -30,7 +31,7 @@ def org_b(session_factory):
     """A second organization with a participant, team, partner, event, note,
     requirement, field, records, calculation, rule, form and staff. Its cohort
     starts after A's, so "the newest cohort in the database" would be B's."""
-    today = settings.today()
+    today = today_in("UTC")  # B is on UTC, and uses the real date
     with session_factory() as s:
         s.add(m.Organization(id=ORG_B, name=f"Org B {SECRET}"))
         s.add(m.Program(id="orgb-prog", organization_id=ORG_B, name=f"B Program {SECRET}"))

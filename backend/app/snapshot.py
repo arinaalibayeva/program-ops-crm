@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from . import models as m
 from . import schemas as s
-from .config import settings
+from .clock import cohort_today
 
 
 def current_cohort(session: Session, organization_id: str) -> m.Cohort | None:
@@ -71,7 +71,7 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
 
     organization = session.get(m.Organization, program.organization_id)
     return s.CohortData(
-        organization=s.Organization(id=organization.id, name=organization.name),
+        organization=s.Organization(id=organization.id, name=organization.name, timezone=organization.timezone),
         program=s.Program(id=program.id, name=program.name),
         demo=True if program.organization_id == m.DEMO_ORG_ID else None,
         cohort=s.Cohort(
@@ -81,7 +81,7 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
             start_date=cohort.start_date,
             end_date=cohort.end_date,
         ),
-        today=settings.today(),
+        today=cohort_today(session, cohort),
         people=[s.Person(id=p.id, name=p.name, email=p.email) for p in people],
         enrollments=[
             s.Enrollment(

@@ -23,6 +23,9 @@ class Organization(Base):
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
     name: Mapped[str]
+    # Where the program runs, like "America/Los_Angeles". Its "today", deadlines
+    # and event times all follow this, so everyone in it sees the same date.
+    timezone: Mapped[str] = mapped_column(String, default="UTC", server_default="UTC")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 

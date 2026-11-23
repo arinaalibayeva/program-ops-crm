@@ -22,6 +22,7 @@ from .auth import (
     start_session,
     verify_password,
 )
+from .clock import cohort_today
 from .config import settings
 from .db import get_session
 from .seed import reset
@@ -90,7 +91,7 @@ def toggle_attendance(
 def toggle_completion(
     body: s.CompletionToggle, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
 ):
-    actions.toggle_completion(session, cohort, body.requirement_id, body.subject_id, settings.today())
+    actions.toggle_completion(session, cohort, body.requirement_id, body.subject_id, cohort_today(session, cohort))
     return saved(session, cohort)
 
 
@@ -131,7 +132,7 @@ def add_nudge(
     cohort: m.Cohort = Depends(cohort_dep),
     user: m.User = Depends(require_admin),
 ):
-    actions.add_nudge(session, cohort, body, user.name, settings.today())
+    actions.add_nudge(session, cohort, body, user.name, cohort_today(session, cohort))
     return saved(session, cohort)
 
 
@@ -222,7 +223,7 @@ def update_participant(
     session: Session = Depends(get_session),
     cohort: m.Cohort = Depends(cohort_dep),
 ):
-    actions.update_participant(session, cohort, enrollment_id, body, settings.today())
+    actions.update_participant(session, cohort, enrollment_id, body, cohort_today(session, cohort))
     return saved(session, cohort)
 
 
@@ -230,7 +231,7 @@ def update_participant(
 def add_participants(
     body: s.AddParticipants, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
 ):
-    added = actions.add_participants(session, cohort, body.rows, settings.today())
+    added = actions.add_participants(session, cohort, body.rows, cohort_today(session, cohort))
     return s.AddParticipantsResult(added=added, data=saved(session, cohort))
 
 
@@ -464,7 +465,7 @@ def checkin_info(token: str, session: Session = Depends(get_session)):
     cohort = session.get(m.Cohort, event.cohort_id)
     program = session.get(m.Program, cohort.program_id)
     return s.CheckinInfo(
-        program_name=program.name, cohort_name=cohort.name, today=settings.today(),
+        program_name=program.name, cohort_name=cohort.name, today=cohort_today(session, cohort),
         event=event_schema(event),
     )
 
@@ -472,7 +473,8 @@ def checkin_info(token: str, session: Session = Depends(get_session)):
 @app.post("/api/checkin/{token}", response_model=s.CheckinResult, **api)
 def checkin(token: str, body: s.CheckinRequest, session: Session = Depends(get_session)):
     event = actions.checkin_event(session, token)
-    today = settings.today()
+    # Open on the event's day where the program runs, not where the server is.
+    today = cohort_today(session, session.get(m.Cohort, event.cohort_id))
     result = actions.check_in(session, event, body.email, today)
     session.commit()
     return result

@@ -3,10 +3,12 @@
 
 export type ISODate = string; // "2026-10-19"
 
-/** A customer of the CRM. */
+/** A customer of the CRM. Its time zone sets "today" for everyone in it. */
 export interface Organization {
   id: string;
   name: string;
+  /** Like "America/Los_Angeles". */
+  timezone: string;
 }
 
 export interface Program {

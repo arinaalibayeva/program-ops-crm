@@ -11,6 +11,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { SignInRequired, USE_BACKEND, api, goToSignIn } from "./api";
@@ -26,6 +27,7 @@ import type {
   NewRule,
 } from "./record-actions";
 import { evaluateRules, withRules } from "./records";
+import { todayIn } from "./time";
 import type {
   CohortData,
   FieldDefinition,
@@ -179,6 +181,31 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     }
     setLoaded(true);
   }, []);
+
+  // Move to the new day when the date changes where the program runs, for
+  // pages left open overnight. Checked every minute and on coming back to the
+  // tab; each new date is fetched once, so a wrong computer clock can't loop.
+  const lastDateTried = useRef<string>(undefined);
+  const timezone = data.organization?.timezone;
+  useEffect(() => {
+    if (!USE_BACKEND || !loaded || data.demo || !timezone) return;
+    const zone = timezone;
+    function check() {
+      const now = todayIn(zone);
+      if (now !== data.today && now !== lastDateTried.current) {
+        lastDateTried.current = now;
+        load();
+      }
+    }
+    const timer = setInterval(check, 60_000);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [loaded, data.demo, data.today, timezone, load]);
 
   // Pick up changes saved in another tab, e.g. a check-in while the admin
   // has the event page open. Stands in for live updates from the backend.
