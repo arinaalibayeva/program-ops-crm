@@ -30,6 +30,7 @@ from .seed import reset
 from .services import actions
 from .services import records
 from .services import personal
+from .services import program_settings
 from .services import signup as signups
 from .services import team
 from .services.requirements import participant_summary, team_summary
@@ -212,6 +213,20 @@ def set_team_owner(
     team_id: str, body: s.TeamOwner, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
 ):
     actions.set_team_owner(session, cohort, team_id, body.owner_id)
+    return saved(session, cohort)
+
+
+# ---- Program settings (managers only) ----
+
+
+@admin.patch("/api/settings", response_model=s.CohortData, **api)
+def update_settings(
+    body: s.SettingsPatch,
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+    manager: m.User = Depends(require_manager),
+):
+    program_settings.update(session, cohort, body)
     return saved(session, cohort)
 
 

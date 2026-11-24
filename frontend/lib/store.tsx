@@ -50,6 +50,16 @@ export type NewPartner = Pick<Partner, "name" | "website" | "description" | "own
 export type NewContact = Omit<PartnerContact, "id">;
 export type NotePatch = Partial<Pick<Note, "body" | "followUpDone">> & { followUpDate?: string | null };
 
+/** Program settings a manager can change; only the fields given change. */
+export interface SettingsPatch {
+  organizationName?: string;
+  programName?: string;
+  cohortName?: string;
+  startDate?: string;
+  endDate?: string;
+  timezone?: string;
+}
+
 export interface NewParticipant {
   name: string;
   email: string;
@@ -93,6 +103,8 @@ interface CohortContextValue {
   deleteContact: (partnerId: string, contactId: string) => void;
   setProjectPartner: (projectId: string, partnerId: string | undefined) => void;
   setTeamOwner: (teamId: string, ownerId: string | undefined) => void;
+  /** Managers only; the backend refuses anyone else. */
+  updateSettings: (patch: SettingsPatch) => void;
   // Custom record types. Adds return the new id so pages can open it.
   addRecordType: (input: NewRecordType) => string;
   updateRecordType: (id: string, patch: Partial<NewRecordType>) => void;
@@ -511,6 +523,25 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     return id;
   }, [sync]);
 
+  const updateSettings = useCallback((patch: SettingsPatch) => {
+    setData((d) => ({
+      ...d,
+      organization: d.organization && {
+        ...d.organization,
+        ...(patch.organizationName !== undefined && { name: patch.organizationName.trim() }),
+        ...(patch.timezone !== undefined && { timezone: patch.timezone }),
+      },
+      program: { ...d.program, ...(patch.programName !== undefined && { name: patch.programName.trim() }) },
+      cohort: {
+        ...d.cohort,
+        ...(patch.cohortName !== undefined && { name: patch.cohortName.trim() }),
+        ...(patch.startDate !== undefined && { startDate: patch.startDate }),
+        ...(patch.endDate !== undefined && { endDate: patch.endDate }),
+      },
+    }));
+    sync(() => api("/settings", { method: "PATCH", body: patch }));
+  }, [sync]);
+
   const updatePartner = useCallback((id: string, patch: Partial<NewPartner>) => {
     setData((d) => ({
       ...d,
@@ -696,6 +727,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     deleteContact,
     setProjectPartner,
     setTeamOwner,
+    updateSettings,
     addRecordType,
     updateRecordType,
     deleteRecordType,

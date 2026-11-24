@@ -66,3 +66,70 @@ def test_check_in_opens_on_the_programs_own_date(anonymous):
     assert anonymous.post(f"/api/checkin/{token['Tomorrow']}", json=check_in).json()["status"] == "not_open"
 
 
+# ---- Program settings ----
+
+
+def test_a_manager_can_change_names_dates_and_time_zone(anonymous):
+    new_org(anonymous)
+    response = anonymous.patch("/api/settings", json={
+        "organizationName": " Renamed Org ", "programName": "Renamed Program", "cohortName": "Spring 2027",
+        "startDate": "2027-01-11", "endDate": "2027-05-07", "timezone": WEST,
+    })
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["organization"] == {**data["organization"], "name": "Renamed Org", "timezone": WEST}
+    assert data["program"]["name"] == "Renamed Program"
+    assert (data["cohort"]["name"], data["cohort"]["startDate"], data["cohort"]["endDate"]) == (
+        "Spring 2027", "2027-01-11", "2027-05-07",
+    )
+    assert data["today"] == today_in(WEST).isoformat()
+
+
+def test_only_the_fields_sent_change(anonymous):
+    before = new_org(anonymous)
+    data = anonymous.patch("/api/settings", json={"programName": "Just This"}).json()
+    assert data["program"]["name"] == "Just This"
+    assert data["cohort"] == before["cohort"] and data["organization"] == before["organization"]
+
+
+@pytest.mark.parametrize(
+    ("patch", "message"),
+    [
+        ({"organizationName": "  "}, "organization's name"),
+        ({"programName": ""}, "program's name"),
+        ({"cohortName": None}, "name for this cohort"),
+        ({"startDate": "2027-05-07", "endDate": "2027-01-11"}, "end date must be after"),
+        ({"endDate": None}, "start and an end date"),
+        ({"timezone": "Mars/Olympus"}, "time zone"),
+        ({"programName": "Good name", "timezone": "Nope"}, "time zone"),
+    ],
+)
+def test_bad_settings_are_refused_and_nothing_changes(anonymous, patch, message):
+    before = new_org(anonymous)
+    response = anonymous.patch("/api/settings", json=patch)
+    assert response.status_code == 400
+    assert message in response.json()["detail"]
+    after = anonymous.get("/api/cohort").json()
+    assert (after["organization"], after["program"], after["cohort"]) == (
+        before["organization"], before["program"], before["cohort"],
+    )
+
+
+def test_only_managers_can_change_settings(anonymous):
+    new_org(anonymous)
+    link = anonymous.post("/api/team/invites", json={"name": "Ada Admin", "email": "ada@neworg.example"}).json()
+    admin = TestClient(app)
+    assert admin.post(f"/api/invites/{link['token']}", json={"password": PASSWORD}).status_code == 200
+    assert admin.patch("/api/settings", json={"programName": "Not allowed"}).status_code == 403
+    assert admin.get("/api/cohort").json()["program"]["name"] == "New Program"
+
+
+def test_settings_only_change_your_own_organization(client):
+    other = TestClient(app)
+    new_org(other)
+    other.patch("/api/settings", json={"programName": "Theirs", "organizationName": "Theirs"})
+    data = client.get("/api/cohort").json()
+    assert data["program"]["name"] == "Civic Projects"
+    assert data["organization"]["name"] != "Theirs"
+
+

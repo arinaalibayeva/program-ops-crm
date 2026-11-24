@@ -5,6 +5,7 @@ import {
   Handshake,
   Rows3,
   Settings2,
+  SlidersHorizontal,
   Sun,
   Upload,
   Users,
@@ -58,5 +59,6 @@ export function navLinks(recordTypes: RecordType[]): NavLink[] {
       icon: Rows3,
     })),
     { href: "/admin/customize", label: "Customize", icon: Settings2 },
+    { href: "/admin/settings", label: "Program settings", icon: SlidersHorizontal },
   ];
 }

@@ -652,6 +652,17 @@ class LoginRequest(CamelModel):
     password: str
 
 
+class SettingsPatch(CamelModel):
+    """Program settings a manager can change. Only the fields sent are changed."""
+
+    organization_name: str | None = None
+    program_name: str | None = None
+    cohort_name: str | None = None
+    start_date: dt.date | None = None
+    end_date: dt.date | None = None
+    timezone: str | None = None
+
+
 class SignupRequest(CamelModel):
     """A new organization: its first program, and the manager who runs it."""
 
