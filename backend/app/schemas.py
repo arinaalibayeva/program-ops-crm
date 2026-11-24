@@ -650,3 +650,15 @@ class SetPassword(CamelModel):
 class LoginRequest(CamelModel):
     email: str
     password: str
+
+
+class SignupRequest(CamelModel):
+    """A new organization: its first program, and the manager who runs it."""
+
+    organization_name: str
+    program_name: str
+    name: str
+    email: str
+    password: str
+    # The browser's time zone, like "America/Los_Angeles". Missing or unknown means UTC.
+    timezone: str | None = None

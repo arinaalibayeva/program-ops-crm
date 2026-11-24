@@ -13,6 +13,7 @@ from .auth import (
     COOKIE,
     LOCK_MINUTES,
     SESSION_DAYS,
+    check_signup_limit,
     end_session,
     find_user,
     is_locked,
@@ -29,6 +30,7 @@ from .seed import reset
 from .services import actions
 from .services import records
 from .services import personal
+from .services import signup as signups
 from .services import team
 from .services.requirements import participant_summary, team_summary
 from .snapshot import build_snapshot, current_cohort, event_schema, program_cohort
@@ -378,6 +380,14 @@ def signed_in(session: Session, response: Response, user: m.User) -> s.Profile:
         path="/",
     )
     return profile_schema(user)
+
+
+@app.post("/api/auth/signup", response_model=s.Profile, **api)
+def signup(body: s.SignupRequest, request: Request, response: Response, session: Session = Depends(get_session)):
+    """A new organization with its first program, cohort and manager, who is signed in."""
+    check_signup_limit(request)
+    user = signups.create_organization(session, body)
+    return signed_in(session, response, user)
 
 
 @app.post("/api/auth/logout", status_code=204)

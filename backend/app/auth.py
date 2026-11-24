@@ -131,3 +131,37 @@ def require_manager(user: m.User = Depends(signed_in_user)) -> m.User:
 def find_user(session: Session, email: str) -> m.User | None:
     return session.scalars(select(m.User).where(func.lower(m.User.email) == email.strip().lower())).first()
 
+
+# ---- Sign-up limits ----
+# Login locks an account after too many wrong passwords. Sign-up has no account
+# to lock yet, so it limits attempts from one computer instead, with the same
+# numbers: MAX_FAILED_LOGINS tries per LOCK_MINUTES. Kept in memory, so it
+# resets when the server restarts and each server process counts on its own.
+
+_signup_attempts: dict[str, list[dt.datetime]] = {}
+LOCAL = {"127.0.0.1", "::1", "localhost", "testclient"}
+
+
+def client_key(request: Request) -> str:
+    """Who's asking. Next.js forwards the browser's address in X-Forwarded-For;
+    that header is only trusted from a proxy on this machine, since anyone can send it."""
+    host = request.client.host if request.client else "unknown"
+    forwarded = request.headers.get("x-forwarded-for")
+    if host in LOCAL and forwarded:
+        return forwarded.split(",")[0].strip()
+    return host
+
+
+def check_signup_limit(request: Request) -> None:
+    """Counts this attempt, refusing it once there have been too many recently."""
+    key = client_key(request)
+    now = dt.datetime.now(dt.timezone.utc)
+    recent = [t for t in _signup_attempts.get(key, []) if now - t < dt.timedelta(minutes=LOCK_MINUTES)]
+    if len(recent) >= MAX_FAILED_LOGINS:
+        _signup_attempts[key] = recent
+        raise HTTPException(status_code=429, detail=f"Too many sign-up attempts. Wait {LOCK_MINUTES} minutes and try again.")
+    _signup_attempts[key] = [*recent, now]
+
+
+def clear_signup_limits() -> None:
+    _signup_attempts.clear()

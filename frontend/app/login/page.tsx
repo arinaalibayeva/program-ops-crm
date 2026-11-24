@@ -146,6 +146,14 @@ export default function LoginPage() {
             </form>
           )}
         </div>
+        {USE_BACKEND && (
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            New to Program Ops?{" "}
+            <Link href="/signup" className="font-medium text-foreground underline underline-offset-4">
+              Create an organization
+            </Link>
+          </p>
+        )}
       </section>
     </main>
   );
