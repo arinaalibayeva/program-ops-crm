@@ -208,6 +208,12 @@ def set_project_partner(
     return saved(session, cohort)
 
 
+@admin.post("/api/teams", response_model=s.CohortData, **api)
+def add_team(body: s.TeamCreate, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    actions.add_team(session, cohort, body)
+    return saved(session, cohort)
+
+
 @admin.put("/api/teams/{team_id}/owner", response_model=s.CohortData, **api)
 def set_team_owner(
     team_id: str, body: s.TeamOwner, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)

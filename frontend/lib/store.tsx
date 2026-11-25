@@ -103,6 +103,8 @@ interface CohortContextValue {
   deleteContact: (partnerId: string, contactId: string) => void;
   setProjectPartner: (projectId: string, partnerId: string | undefined) => void;
   setTeamOwner: (teamId: string, ownerId: string | undefined) => void;
+  /** Returns the new team's id so pages can open it. */
+  addTeam: (name: string) => string;
   /** Managers only; the backend refuses anyone else. */
   updateSettings: (patch: SettingsPatch) => void;
   // Custom record types. Adds return the new id so pages can open it.
@@ -523,6 +525,13 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     return id;
   }, [sync]);
 
+  const addTeam = useCallback((name: string) => {
+    const id = newId("team");
+    setData((d) => ({ ...d, teams: [...d.teams, { id, cohortId: d.cohort.id, name: name.trim() }] }));
+    sync(() => api("/teams", { body: { id, name } }));
+    return id;
+  }, [sync]);
+
   const updateSettings = useCallback((patch: SettingsPatch) => {
     setData((d) => ({
       ...d,
@@ -727,6 +736,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     deleteContact,
     setProjectPartner,
     setTeamOwner,
+    addTeam,
     updateSettings,
     addRecordType,
     updateRecordType,

@@ -133,3 +133,45 @@ def test_settings_only_change_your_own_organization(client):
     assert data["organization"]["name"] != "Theirs"
 
 
+# ---- Teams made by hand ----
+
+
+def test_a_team_can_be_made_and_people_put_on_it(anonymous):
+    new_org(anonymous)
+    data = anonymous.post("/api/teams", json={"name": "  Team Otter "}).json()
+    assert [t["name"] for t in data["teams"]] == ["Team Otter"]
+    team_id = data["teams"][0]["id"]
+
+    added = anonymous.post("/api/participants", json={"rows": [{"name": "Pia", "email": "pia@x.example"}]}).json()
+    enrollment = added["data"]["enrollments"][0]
+    draft = {"name": "Pia", "email": "pia@x.example", "fields": {}, "teamId": team_id,
+             "attendedEventIds": [], "completions": {}, "exemptions": {}}
+    data = anonymous.put(f"/api/participants/{enrollment['id']}", json=draft).json()
+    assert [(m["enrollmentId"], m["teamId"]) for m in data["memberships"]] == [(enrollment["id"], team_id)]
+
+
+def test_the_browsers_id_is_kept_so_it_can_link_straight_away(anonymous):
+    new_org(anonymous)
+    data = anonymous.post("/api/teams", json={"id": "team-abc12345", "name": "Heron"}).json()
+    assert data["teams"][0]["id"] == "team-abc12345"
+
+
+@pytest.mark.parametrize(("name", "message"), [("", "Enter a team name"), ("x" * 201, "under 200"),
+                                                ("team otter", "already a team")])
+def test_bad_team_names_are_refused(anonymous, name, message):
+    new_org(anonymous)
+    anonymous.post("/api/teams", json={"name": "Team Otter"})
+    response = anonymous.post("/api/teams", json={"name": name})
+    assert response.status_code == 400
+    assert message in response.json()["detail"]
+
+
+def test_the_same_team_name_is_fine_in_another_organization(client):
+    other = TestClient(app)
+    new_org(other)
+    demo_teams = client.get("/api/cohort").json()["teams"]
+    name = demo_teams[0]["name"]
+    data = other.post("/api/teams", json={"name": name})
+    assert data.status_code == 200
+    assert [t["name"] for t in data.json()["teams"]] == [name]
+    assert client.get("/api/cohort").json()["teams"] == demo_teams

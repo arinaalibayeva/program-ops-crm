@@ -391,6 +391,21 @@ def set_project_partner(session: Session, cohort: m.Cohort, project_id: str, par
     project.partner_id = _partner(session, cohort, partner_id).id if partner_id else None
 
 
+def add_team(session: Session, cohort: m.Cohort, body: s.TeamCreate) -> None:
+    """A team made by hand. Names are unique within the cohort, ignoring capitals."""
+    name = body.name.strip()
+    if not name:
+        raise bad_request("Enter a team name.")
+    if len(name) > 200:
+        raise bad_request("Keep the team name under 200 characters.")
+    taken = session.scalars(
+        select(m.Team).where(m.Team.cohort_id == cohort.id, func.lower(m.Team.name) == name.lower())
+    ).first()
+    if taken:
+        raise bad_request("There's already a team with this name.")
+    session.add(m.Team(id=given_id(session, m.Team, body.id, "team"), cohort_id=cohort.id, name=name))
+
+
 def set_team_owner(session: Session, cohort: m.Cohort, team_id: str, owner_id: str | None) -> None:
     team = session.get(m.Team, team_id)
     if team is None or team.cohort_id != cohort.id:

@@ -663,6 +663,11 @@ class SettingsPatch(CamelModel):
     timezone: str | None = None
 
 
+class TeamCreate(CamelModel):
+    id: str | None = None
+    name: str
+
+
 class SignupRequest(CamelModel):
     """A new organization: its first program, and the manager who runs it."""
 
