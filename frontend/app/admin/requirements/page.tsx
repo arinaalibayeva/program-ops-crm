@@ -163,7 +163,9 @@ export default function RequirementsPage() {
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Add a requirement to see who meets it.
+            {data.requirements.length === 0
+              ? "Add your first requirement, like attending 3 workshops or handing in a report by a date. Then you'll see who's on track, at risk or behind."
+              : "Add a requirement to see who meets it."}
           </p>
         )}
       </div>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Search } from "lucide-react";
+import { Handshake, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/empty-state";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
@@ -62,6 +63,21 @@ export default function PartnersPage() {
         }
       />
 
+      {data.partners.length === 0 ? (
+        <EmptyState
+          icon={Handshake}
+          title="Add your first partner"
+          actions={
+            <Button onClick={() => setCreating(true)}>
+              <Plus /> New partner
+            </Button>
+          }
+        >
+          Partners are the organizations your teams work with. Add one, then link it to a
+          team&apos;s project and choose who on your staff looks after it.
+        </EmptyState>
+      ) : (
+      <>
       <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -151,6 +167,8 @@ export default function PartnersPage() {
         </Card>
       )}
 
+      </>
+      )}
       <NewPartnerDialog open={creating} onOpenChange={setCreating} />
     </>
   );

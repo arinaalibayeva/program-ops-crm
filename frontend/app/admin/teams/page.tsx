@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Plus, Upload, UsersRound } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { EmptyState } from "@/components/empty-state";
 import { Card, CardContent } from "@/components/ui/card";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
@@ -75,6 +76,27 @@ export default function TeamsPage() {
         }
       />
       <NewTeamDialog open={creating} onOpenChange={setCreating} />
+      {data.teams.length === 0 ? (
+        <EmptyState
+          icon={UsersRound}
+          title="No teams yet"
+          actions={
+            <>
+              <Link href="/admin/import" className={buttonVariants({ variant: "outline" })}>
+                <Upload />
+                Import participants with teams
+              </Link>
+              <Button onClick={() => setCreating(true)}>
+                <Plus /> New team
+              </Button>
+            </>
+          }
+        >
+          Make a team here, then put people on it from their participant page. Or import a
+          spreadsheet with a Team column to make teams and fill them in one go.
+        </EmptyState>
+      ) : (
+      <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex gap-1 rounded-lg bg-muted p-0.5">
           {FILTERS.map((f) => (
@@ -171,6 +193,8 @@ export default function TeamsPage() {
           );
         })}
       </div>
+      </>
+      )}
     </>
   );
 }

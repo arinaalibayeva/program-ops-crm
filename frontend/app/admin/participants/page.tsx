@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { Plus, Search, SlidersHorizontal, Upload } from "lucide-react";
+import { Plus, Search, SlidersHorizontal, Upload, Users } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { EmptyState } from "@/components/empty-state";
 import { FieldInput } from "@/components/field-input";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
@@ -171,6 +172,25 @@ export default function ParticipantsPage() {
         }
       />
 
+      {data.enrollments.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="Add your first participants"
+          actions={
+            <>
+              <Link href="/admin/import" className={buttonVariants({ variant: "outline" })}>
+                <Upload />
+                Import spreadsheet
+              </Link>
+              <AddParticipantDialog />
+            </>
+          }
+        >
+          Everyone in your program shows up here, with their team and whether they&apos;re on
+          track. Import a spreadsheet to add many people and their teams at once.
+        </EmptyState>
+      ) : (
+      <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -328,6 +348,8 @@ export default function ParticipantsPage() {
           </TableBody>
         </Table>
       </Card>
+      </>
+      )}
 
       {openId && (
         <ParticipantPanel enrollmentId={openId} onClose={closePanel} />

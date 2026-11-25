@@ -118,8 +118,12 @@ export function Attention({ className }: { className?: string }) {
           {teams.length} teams
         </span>
       </div>
-      {teams.length === 0 && (
-        <p className="text-sm text-ocean-700">✓ Every team is on track.</p>
+      {data.teams.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Nothing yet. Teams that are falling behind will show here once you&apos;ve added participants.
+        </p>
+      ) : (
+        teams.length === 0 && <p className="text-sm text-ocean-700">✓ Every team is on track.</p>
       )}
       <ul className="space-y-2">
         {shown.map(({ team, problems }) => (
