@@ -27,22 +27,6 @@ function safeNext(): string {
   }
 }
 
-function BrandPanel() {
-  return (
-    <section className="px-6 pt-8 text-white sm:px-10 lg:px-16 lg:pt-14">
-      <div className="text-sm font-semibold tracking-tight">Program Ops</div>
-      <div className="mt-10 max-w-lg space-y-4 lg:mt-24">
-        <h2 className="text-3xl leading-[1.1] font-semibold tracking-tight lg:text-5xl">
-          See who needs you before it&apos;s too late.
-        </h2>
-        <p className="max-w-md text-sm leading-relaxed text-white/75 lg:text-base">
-          Participants, teams, partners and events in one place, so nobody slips through the cracks.
-        </p>
-      </div>
-    </section>
-  );
-}
-
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -70,11 +54,12 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="bg-dusk grid min-h-screen content-start gap-10 pb-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:content-stretch lg:gap-0 lg:pb-0">
-      <BrandPanel />
-      <section className="flex items-center justify-center px-4 sm:px-10">
-        <div className="w-full max-w-md space-y-7 rounded-2xl bg-card p-7 shadow-[0_24px_60px_-28px_oklch(0.25_0.08_258/0.55)] sm:p-9">
-          <div className="space-y-1.5">
+    // No background of its own: the page shows the same wash as the dashboard.
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-10">
+      <div className="text-3xl font-semibold tracking-tight text-foreground">Program Ops</div>
+      <section className="w-full max-w-md">
+        <div className="w-full space-y-7 rounded-2xl border bg-card p-7 shadow-[0_12px_40px_-20px_rgb(18_40_72/0.25)] sm:p-9">
+          <div className="space-y-1.5 text-center">
             <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
             <p className="text-sm text-muted-foreground">Sign in to your program.</p>
           </div>
@@ -141,7 +126,7 @@ export default function LoginPage() {
                 {sending ? "Signing in…" : "Sign in"}
               </Button>
               <p className="text-center text-xs text-muted-foreground">
-                Trouble signing in? Ask your manager for a new link.
+                Forgot your password? Ask a manager on your team to send you a new sign-in link.
               </p>
             </form>
           )}
