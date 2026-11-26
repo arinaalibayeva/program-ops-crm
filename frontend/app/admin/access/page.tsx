@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
-import { USE_BACKEND, api } from "@/lib/api";
+import { api } from "@/lib/api";
 import { initials } from "@/lib/format";
 import { useProfile } from "@/lib/profile";
 import {
@@ -50,7 +50,7 @@ export default function AccessPage() {
   }, []);
 
   useEffect(() => {
-    if (USE_BACKEND) load();
+    load();
   }, [load]);
 
   /** Runs a change, shows any refusal, and keeps the list current. */
@@ -96,122 +96,116 @@ export default function AccessPage() {
         }
       />
 
-      {!USE_BACKEND ? (
-        <p className="text-sm text-muted-foreground">
-          Invitations need the backend to be running.
-        </p>
-      ) : (
-        <>
-          {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
-          <Card className="max-w-4xl py-0">
-            <ul className="divide-y">
-              {members?.map((member) => (
-                <li
-                  key={member.id}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
-                >
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
-                    {initials(member.name)}
+      <>
+        {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
+        <Card className="max-w-4xl py-0">
+          <ul className="divide-y">
+            {members?.map((member) => (
+              <li
+                key={member.id}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
+              >
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
+                  {initials(member.name)}
+                </div>
+                <div className="min-w-0 flex-1 basis-48">
+                  <div className="truncate text-sm font-medium">
+                    {member.name}
+                    {member.email === profile?.email && (
+                      <span className="font-normal text-muted-foreground">
+                        {" "}
+                        (you)
+                      </span>
+                    )}
                   </div>
-                  <div className="min-w-0 flex-1 basis-48">
-                    <div className="truncate text-sm font-medium">
-                      {member.name}
-                      {member.email === profile?.email && (
-                        <span className="font-normal text-muted-foreground">
-                          {" "}
-                          (you)
-                        </span>
-                      )}
-                    </div>
-                    <div className="truncate text-xs text-muted-foreground">
-                      {member.email} · {STATUS_LABELS[member.status]}
-                    </div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {member.email} · {STATUS_LABELS[member.status]}
                   </div>
-                  {isManager ? (
-                    <NativeSelect
-                      aria-label={`Role for ${member.name}`}
-                      value={member.role}
-                      onChange={(e) =>
-                        change(() =>
-                          api(`/team/${member.id}`, {
-                            method: "PATCH",
-                            body: { role: e.target.value as TeamRole },
-                          }),
-                        )
-                      }
+                </div>
+                {isManager ? (
+                  <NativeSelect
+                    aria-label={`Role for ${member.name}`}
+                    value={member.role}
+                    onChange={(e) =>
+                      change(() =>
+                        api(`/team/${member.id}`, {
+                          method: "PATCH",
+                          body: { role: e.target.value as TeamRole },
+                        }),
+                      )
+                    }
+                  >
+                    {Object.entries(ROLE_LABELS).map(([role, label]) => (
+                      <option key={role} value={role}>
+                        {label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                ) : (
+                  <span className="text-sm text-muted-foreground">
+                    {ROLE_LABELS[member.role]}
+                  </span>
+                )}
+                {isManager && (
+                  <div className="flex items-center gap-1">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => newLink(member)}
                     >
-                      {Object.entries(ROLE_LABELS).map(([role, label]) => (
-                        <option key={role} value={role}>
-                          {label}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">
-                      {ROLE_LABELS[member.role]}
-                    </span>
-                  )}
-                  {isManager && (
-                    <div className="flex items-center gap-1">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => newLink(member)}
-                      >
-                        <Link2 />{" "}
-                        {member.status === "active" ? "Reset link" : "New link"}
-                      </Button>
-                      {member.email !== profile?.email &&
-                        (confirming === member.id ? (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() =>
-                                change(() =>
-                                  api(`/team/${member.id}`, {
-                                    method: "DELETE",
-                                  }),
-                                )
-                              }
-                            >
-                              Remove
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setConfirming(undefined)}
-                            >
-                              Keep
-                            </Button>
-                          </>
-                        ) : (
+                      <Link2 />{" "}
+                      {member.status === "active" ? "Reset link" : "New link"}
+                    </Button>
+                    {member.email !== profile?.email &&
+                      (confirming === member.id ? (
+                        <>
                           <Button
-                            size="icon-sm"
-                            variant="ghost"
-                            aria-label={`Remove ${member.name}`}
-                            onClick={() => setConfirming(member.id)}
+                            size="sm"
+                            variant="destructive"
+                            onClick={() =>
+                              change(() =>
+                                api(`/team/${member.id}`, {
+                                  method: "DELETE",
+                                }),
+                              )
+                            }
                           >
-                            <Trash2 />
+                            Remove
                           </Button>
-                        ))}
-                    </div>
-                  )}
-                </li>
-              ))}
-              {!members && (
-                <li className="px-4 py-6 text-sm text-muted-foreground">
-                  Loading…
-                </li>
-              )}
-            </ul>
-          </Card>
-          <p className="mt-3 max-w-4xl text-xs text-muted-foreground">
-            Managers can invite and remove people. Team members can use the
-            whole CRM.
-          </p>
-        </>
-      )}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setConfirming(undefined)}
+                          >
+                            Keep
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label={`Remove ${member.name}`}
+                          onClick={() => setConfirming(member.id)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      ))}
+                  </div>
+                )}
+              </li>
+            ))}
+            {!members && (
+              <li className="px-4 py-6 text-sm text-muted-foreground">
+                Loading…
+              </li>
+            )}
+          </ul>
+        </Card>
+        <p className="mt-3 max-w-4xl text-xs text-muted-foreground">
+          Managers can invite and remove people. Team members can use the
+          whole CRM.
+        </p>
+      </>
 
       <Dialog open={inviting} onOpenChange={setInviting}>
         <DialogContent>

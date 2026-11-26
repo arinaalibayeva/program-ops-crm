@@ -1,9 +1,8 @@
 "use client";
 
-// Pages read data and call actions through useCohort(). With the backend on,
-// each action updates the screen right away, then sends the change to the API
-// and swaps in the saved cohort it returns. Without it, data lives in this
-// browser's storage.
+// Pages read data and call actions through useCohort(). Each action updates
+// the screen right away, then sends the change to the API and swaps in the
+// saved cohort it returns, with its statuses.
 
 import {
   createContext,
@@ -14,10 +13,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { SignInRequired, USE_BACKEND, api, goToSignIn } from "./api";
-import { buildMockCohort } from "./mock-data";
-import { applyDraft, type ParticipantDraft } from "./participant-draft";
+import { SignInRequired, api, goToSignIn } from "./api";
 import { participantStatus, teamStatus } from "./requirements";
+import { evaluateRules, withRules } from "./records";
+import { applyDraft, type ParticipantDraft } from "./participant-draft";
 import * as records from "./record-actions";
 import type {
   NewCalculation,
@@ -26,7 +25,6 @@ import type {
   NewRecordType,
   NewRule,
 } from "./record-actions";
-import { evaluateRules, withRules } from "./records";
 import { todayIn } from "./time";
 import type {
   CohortData,
@@ -41,8 +39,31 @@ import type {
   SubjectStatus,
 } from "./types";
 
-// Bump the version when CohortData changes shape so old saved data is ignored.
-const STORAGE_KEY = "program-ops-crm:cohort:v22";
+/** Stands in until the cohort loads; nothing is shown before then. */
+const NOT_LOADED: CohortData = {
+  program: { id: "", name: "" },
+  cohort: { id: "", programId: "", name: "", startDate: "", endDate: "" },
+  today: "",
+  people: [],
+  enrollments: [],
+  projects: [],
+  teams: [],
+  memberships: [],
+  events: [],
+  attendance: [],
+  requirements: [],
+  completions: [],
+  exemptions: [],
+  fields: [],
+  partners: [],
+  staff: [],
+  notes: [],
+  recordTypes: [],
+  records: [],
+  calculations: [],
+  rules: [],
+  forms: [],
+};
 
 export type NewEvent = Omit<ProgramEvent, "id" | "cohortId" | "checkinToken">;
 
@@ -72,8 +93,6 @@ interface CohortContextValue {
   participantStatuses: Map<string, SubjectStatus>;
   teamStatuses: Map<string, SubjectStatus>;
   toggleAttendance: (eventId: string, enrollmentId: string) => void;
-  /** Records a self check-in from the event link; does nothing if already recorded. */
-  checkIn: (eventId: string, enrollmentId: string) => void;
   toggleCompletion: (requirementId: string, subjectId: string) => void;
   updateParticipant: (enrollmentId: string, draft: ParticipantDraft) => void;
   /** Resolves to how many people were added (people already enrolled are skipped). */
@@ -145,7 +164,7 @@ function newToken(): string {
 }
 
 export function CohortProvider({ children }: { children: React.ReactNode }) {
-  const [data, setData] = useState<CohortData>(buildMockCohort);
+  const [data, setData] = useState<CohortData>(NOT_LOADED);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string>();
   const [syncError, setSyncError] = useState<string>();
@@ -167,7 +186,6 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
    *  says why and reloads so the screen matches the database again. */
   const sync = useCallback(
     (request: () => Promise<CohortData>) => {
-      if (!USE_BACKEND) return;
       request()
         .then(setData)
         .catch((e: Error) => {
@@ -180,21 +198,8 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    if (USE_BACKEND) load();
+    load();
   }, [load]);
-
-  // Restore edits from a previous visit. Runs after mount to avoid a
-  // server/client hydration mismatch.
-  useEffect(() => {
-    if (USE_BACKEND) return;
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) setData(JSON.parse(saved));
-    } catch {
-      // Ignore unreadable storage and keep the fresh mock data.
-    }
-    setLoaded(true);
-  }, []);
 
   // Move to the new day when the date changes where the program runs, for
   // pages left open overnight. Checked every minute and on coming back to the
@@ -202,7 +207,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
   const lastDateTried = useRef<string>(undefined);
   const timezone = data.organization?.timezone;
   useEffect(() => {
-    if (!USE_BACKEND || !loaded || data.demo || !timezone) return;
+    if (!loaded || data.demo || !timezone) return;
     const zone = timezone;
     function check() {
       const now = todayIn(zone);
@@ -220,31 +225,6 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       document.removeEventListener("visibilitychange", check);
     };
   }, [loaded, data.demo, data.today, timezone, load]);
-
-  // Pick up changes saved in another tab, e.g. a check-in while the admin
-  // has the event page open. Stands in for live updates from the backend.
-  useEffect(() => {
-    if (USE_BACKEND) return;
-    function onStorage(e: StorageEvent) {
-      if (e.key !== STORAGE_KEY || !e.newValue) return;
-      try {
-        setData(JSON.parse(e.newValue));
-      } catch {
-        // Ignore a value we can't read.
-      }
-    }
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  useEffect(() => {
-    if (!loaded || USE_BACKEND) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch {
-      // Storage can be unavailable (private mode); edits just won't persist.
-    }
-  }, [data, loaded]);
 
   const participantStatuses = useMemo(() => {
     const map = new Map<string, SubjectStatus>();
@@ -281,14 +261,6 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     sync(() => api("/attendance/toggle", { body: { eventId, enrollmentId } }));
   }, [sync]);
 
-  const checkIn = useCallback((eventId: string, enrollmentId: string) => {
-    setData((d) =>
-      d.attendance.some((a) => a.eventId === eventId && a.enrollmentId === enrollmentId)
-        ? d
-        : { ...d, attendance: [...d.attendance, { eventId, enrollmentId, source: "link" }] },
-    );
-  }, []);
-
   const toggleCompletion = useCallback((requirementId: string, subjectId: string) => {
     setData((d) => {
       const exists = d.completions.some(
@@ -316,65 +288,13 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
 
   const addParticipants = useCallback(
     async (rows: NewParticipant[]) => {
-      if (USE_BACKEND) {
-        const result = await api<{ added: number; data: CohortData }>("/participants", {
-          body: { rows },
-        });
-        setData(result.data);
-        return result.added;
-      }
-      const d = data;
-      const next = {
-        ...d,
-        people: [...d.people],
-        enrollments: [...d.enrollments],
-        memberships: [...d.memberships],
-        teams: [...d.teams],
-      };
-      let added = 0;
-      for (const row of rows) {
-        // Reuse the person record if this email already exists (returning
-        // participant), otherwise create one.
-        let person = next.people.find(
-          (p) => p.email.toLowerCase() === row.email.toLowerCase(),
-        );
-        if (!person) {
-          person = { id: newId("person"), name: row.name, email: row.email };
-          next.people.push(person);
-        }
-        const personId = person.id;
-        if (next.enrollments.some((e) => e.personId === personId)) continue;
-        const enrollment = {
-          id: newId("enr"),
-          personId,
-          cohortId: d.cohort.id,
-          status: "active" as const,
-          joinedAt: d.today,
-          fields: row.fields,
-        };
-        next.enrollments.push(enrollment);
-        added++;
-
-        const teamName = row.team?.trim();
-        if (teamName) {
-          let team = next.teams.find(
-            (t) => t.name.toLowerCase() === teamName.toLowerCase(),
-          );
-          if (!team) {
-            team = { id: newId("team"), cohortId: d.cohort.id, name: teamName };
-            next.teams.push(team);
-          }
-          next.memberships.push({
-            enrollmentId: enrollment.id,
-            teamId: team.id,
-            startDate: d.today,
-          });
-        }
-      }
-      setData(next);
-      return added;
+      const result = await api<{ added: number; data: CohortData }>("/participants", {
+        body: { rows },
+      });
+      setData(result.data);
+      return result.added;
     },
-    [data],
+    [],
   );
 
   const addEvent = useCallback<CohortContextValue["addEvent"]>((event) => {
@@ -703,8 +623,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
   }, [sync]);
 
   const reset = useCallback(() => {
-    if (USE_BACKEND) sync(() => api("/reset", { method: "POST" }));
-    else setData(buildMockCohort());
+    sync(() => api("/reset", { method: "POST" }));
   }, [sync]);
 
   const value: CohortContextValue = {
@@ -712,7 +631,6 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     participantStatuses,
     teamStatuses,
     toggleAttendance,
-    checkIn,
     toggleCompletion,
     updateParticipant,
     addParticipants,
@@ -760,7 +678,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     clearSyncError: () => setSyncError(undefined),
   };
 
-  if (USE_BACKEND && !loaded) {
+  if (!loaded) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6 text-center text-sm text-muted-foreground">
         {loadError ? (

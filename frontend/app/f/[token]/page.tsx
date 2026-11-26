@@ -6,9 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldInput } from "@/components/field-input";
-import { USE_BACKEND, api } from "@/lib/api";
+import { api } from "@/lib/api";
 import { asFieldDefinition, validateRecord } from "@/lib/records";
-import { useCohort } from "@/lib/store";
 import type { FieldValue, RecordField } from "@/lib/types";
 
 // Shared with check-in, so people only type their email once per device.
@@ -27,7 +26,7 @@ type Submit = (email: string, values: Record<string, FieldValue>) => Promise<Res
 
 export default function FormPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
-  return USE_BACKEND ? <BackendForm token={token} /> : <LocalForm token={token} />;
+  return <BackendForm token={token} />;
 }
 
 function BackendForm({ token }: { token: string }) {
@@ -46,47 +45,6 @@ function BackendForm({ token }: { token: string }) {
 }
 
 /** Without the backend, the form adds to this browser's sample data. */
-function LocalForm({ token }: { token: string }) {
-  const { data, addRecord } = useCohort();
-  const form = data.forms.find((f) => f.token === token);
-  const type = form && data.recordTypes.find((t) => t.id === form.typeId);
-
-  const submit: Submit = async (email, values) => {
-    if (!form || !type) return { status: "not_found" };
-    if (!form.isOpen) return { status: "closed" };
-    const asked = Object.fromEntries(Object.entries(values).filter(([k]) => form.fieldIds.includes(k)));
-    let name: string | undefined;
-    if (form.roster) {
-      const person = data.people.find((p) => p.email.toLowerCase() === email.trim().toLowerCase());
-      const enrollment = person && data.enrollments.find((e) => e.personId === person.id && e.status === "active");
-      if (!person || !enrollment) return { status: "not_found" };
-      name = person.name;
-      const teamId = data.memberships.find((m) => m.enrollmentId === enrollment.id && !m.endDate)?.teamId;
-      for (const f of type.fields) {
-        if (f.type !== "link") continue;
-        const id = f.linkTo === "participant" ? enrollment.id : f.linkTo === "team" ? teamId : undefined;
-        if (id) asked[f.id] = f.multiple ? [id] : id;
-      }
-    }
-    addRecord(type.id, asked);
-    return { status: "saved", name };
-  };
-
-  const info: FormInfo | null =
-    form && type
-      ? {
-          title: form.title,
-          description: form.description,
-          programName: data.program.name,
-          roster: form.roster,
-          fields: form.fieldIds
-            .map((id) => type.fields.find((f) => f.id === id))
-            .filter((f): f is RecordField => !!f),
-        }
-      : null;
-  return <FormView info={info} submit={submit} />;
-}
-
 function Shell({ subtitle, children }: { subtitle?: string; children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-4 py-10 sm:py-16">

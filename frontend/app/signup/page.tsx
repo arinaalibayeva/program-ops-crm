@@ -10,7 +10,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { USE_BACKEND, api } from "@/lib/api";
+import { api } from "@/lib/api";
 import { browserTimeZone } from "@/lib/time";
 
 /** Matches the backend's MIN_PASSWORD. */
@@ -24,7 +24,13 @@ interface Fields {
   password: string;
 }
 
-const EMPTY: Fields = { organizationName: "", programName: "", name: "", email: "", password: "" };
+const EMPTY: Fields = {
+  organizationName: "",
+  programName: "",
+  name: "",
+  email: "",
+  password: "",
+};
 
 /** Checks what the browser can, so most mistakes show before anything is sent. */
 function problem(f: Fields): string | undefined {
@@ -40,7 +46,6 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
-
   function set<K extends keyof Fields>(key: K) {
     return (e: React.ChangeEvent<HTMLInputElement>) => setFields((f) => ({ ...f, [key]: e.target.value }));
   }
@@ -73,106 +78,95 @@ export default function SignupPage() {
             <p className="text-sm text-muted-foreground">Set up a space for your program and team.</p>
           </div>
 
-          {!USE_BACKEND ? (
-            <p className="text-sm text-muted-foreground">
-              This copy runs on sample data in your browser, so there&apos;s nothing to sign up for.{" "}
-              <Link href="/admin" className="font-medium text-foreground underline">
-                Open the app
-              </Link>
-            </p>
-          ) : (
-            <form onSubmit={submit} noValidate className="space-y-5">
-              <div className="space-y-1.5">
-                <Label htmlFor="organization">Organization name</Label>
+          <form onSubmit={submit} noValidate className="space-y-5">
+            <div className="space-y-1.5">
+              <Label htmlFor="organization">Organization name</Label>
+              <Input
+                id="organization"
+                autoComplete="organization"
+                autoFocus
+                maxLength={200}
+                value={fields.organizationName}
+                onChange={set("organizationName")}
+                placeholder="Riverside University"
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="program">Program name</Label>
+              <Input
+                id="program"
+                maxLength={200}
+                value={fields.programName}
+                onChange={set("programName")}
+                placeholder="Civic Projects Fellowship"
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="name">Your name</Label>
+              <Input
+                id="name"
+                autoComplete="name"
+                maxLength={200}
+                value={fields.name}
+                onChange={set("name")}
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                value={fields.email}
+                onChange={set("email")}
+                placeholder="you@example.com"
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Password</Label>
+              <div className="relative">
                 <Input
-                  id="organization"
-                  autoComplete="organization"
-                  autoFocus
-                  maxLength={200}
-                  value={fields.organizationName}
-                  onChange={set("organizationName")}
-                  placeholder="Riverside University"
-                  className="h-11"
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  aria-describedby="password-hint"
+                  value={fields.password}
+                  onChange={set("password")}
+                  className="h-11 pr-10"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="program">Program name</Label>
-                <Input
-                  id="program"
-                  maxLength={200}
-                  value={fields.programName}
-                  onChange={set("programName")}
-                  placeholder="Civic Projects Fellowship"
-                  className="h-11"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="name">Your name</Label>
-                <Input
-                  id="name"
-                  autoComplete="name"
-                  maxLength={200}
-                  value={fields.name}
-                  onChange={set("name")}
-                  className="h-11"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  value={fields.email}
-                  onChange={set("email")}
-                  placeholder="you@example.com"
-                  className="h-11"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    aria-describedby="password-hint"
-                    value={fields.password}
-                    onChange={set("password")}
-                    className="h-11 pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:text-foreground"
-                  >
-                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                  </button>
-                </div>
-                <p id="password-hint" className="text-xs text-muted-foreground">
-                  At least {MIN_PASSWORD} characters.
-                </p>
-              </div>
-              {error && (
-                <p role="alert" className="text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-              <Button type="submit" size="lg" disabled={sending} className="h-11 w-full">
-                {sending ? "Creating your organization…" : "Create organization"}
-              </Button>
-            </form>
-          )}
+              <p id="password-hint" className="text-xs text-muted-foreground">
+                At least {MIN_PASSWORD} characters.
+              </p>
+            </div>
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            <Button type="submit" size="lg" disabled={sending} className="h-11 w-full">
+              {sending ? "Creating your organization…" : "Create organization"}
+            </Button>
+          </form>
         </div>
-        {USE_BACKEND && (
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
-              Sign in
-            </Link>
-          </p>
-        )}
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Already have an account?{" "}
+          <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
+            Sign in
+          </Link>
+        </p>
       </section>
     </main>
   );

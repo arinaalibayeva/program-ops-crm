@@ -2,11 +2,8 @@
 // forwards them to the backend (see next.config.ts), so phones on the same
 // network and the hosted site need no extra setup.
 
-/** Off: the app runs on sample data saved in this browser, with no backend. */
-export const USE_BACKEND = process.env.NEXT_PUBLIC_USE_BACKEND === "true";
-
 /** Off: the site opens without signing in. Turn on together with the backend's REQUIRE_SIGN_IN. */
-export const REQUIRE_SIGN_IN = USE_BACKEND && process.env.NEXT_PUBLIC_REQUIRE_SIGN_IN === "true";
+export const REQUIRE_SIGN_IN = process.env.NEXT_PUBLIC_REQUIRE_SIGN_IN === "true";
 
 /** Thrown when the session is missing or expired. */
 export class SignInRequired extends Error {}

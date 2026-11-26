@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { REQUIRE_SIGN_IN, USE_BACKEND, signOut } from "@/lib/api";
+import { REQUIRE_SIGN_IN, signOut } from "@/lib/api";
 import { useCohort, usePeopleIndex } from "@/lib/store";
 import { formatDate } from "@/lib/format";
 import { navLinks } from "@/lib/nav";
@@ -118,7 +118,7 @@ function CommandList({ close }: { close: () => void }) {
         run: go(`/admin/records/${r.typeId}/${r.id}`),
       })),
       // Only the demo can be reset; a real organization's data is never wiped.
-      ...(!USE_BACKEND || data.demo
+      ...(data.demo
         ? [{ id: "reset", group: "Actions", label: "Reset demo data", icon: RotateCcw, run: reset }]
         : []),
       ...(REQUIRE_SIGN_IN
@@ -200,6 +200,11 @@ function CommandList({ close }: { close: () => void }) {
             </button>
           </div>
         ))}
+      </div>
+      {/* Where you are, so people in more than one organization can tell. */}
+      <div className="truncate border-t px-4 py-2 text-xs text-muted-foreground">
+        {data.organization ? `${data.organization.name} · ` : ""}
+        {data.program.name}, {data.cohort.name}
       </div>
     </div>
   );

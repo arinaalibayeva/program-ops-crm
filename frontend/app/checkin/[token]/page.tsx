@@ -5,8 +5,7 @@ import { Check, Clock, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { USE_BACKEND, api } from "@/lib/api";
-import { useCohort } from "@/lib/store";
+import { api } from "@/lib/api";
 import { formatEventTime } from "@/lib/events";
 import { formatDate } from "@/lib/format";
 import type { ProgramEvent } from "@/lib/types";
@@ -18,7 +17,7 @@ type Result =
   | { kind: "checked_in"; firstName: string; already: boolean }
   | { kind: "not_found" | "not_open" | "closed" };
 
-/** What the page shows, from the backend or from this browser's sample data. */
+/** What the page shows, from the backend. */
 interface CheckinInfo {
   programName: string;
   cohortName: string;
@@ -30,7 +29,7 @@ type Submit = (email: string) => Promise<Result>;
 
 export default function CheckinPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
-  return USE_BACKEND ? <BackendCheckin token={token} /> : <LocalCheckin token={token} />;
+  return <BackendCheckin token={token} />;
 }
 
 function BackendCheckin({ token }: { token: string }) {
@@ -51,29 +50,6 @@ function BackendCheckin({ token }: { token: string }) {
   }
 
   if (info === undefined) return <Shell>{null}</Shell>;
-  return <CheckinView info={info} submit={submit} />;
-}
-
-function LocalCheckin({ token }: { token: string }) {
-  const { data, checkIn } = useCohort();
-  const event = data.events.find((e) => e.checkinToken === token);
-
-  async function submit(email: string): Promise<Result> {
-    const person = data.people.find((p) => p.email.toLowerCase() === email.trim().toLowerCase());
-    const enrollment = person
-      ? data.enrollments.find((en) => en.personId === person.id && en.status === "active")
-      : undefined;
-    if (!event || !person || !enrollment) return { kind: "not_found" };
-    const already = data.attendance.some(
-      (a) => a.eventId === event.id && a.enrollmentId === enrollment.id,
-    );
-    checkIn(event.id, enrollment.id);
-    return { kind: "checked_in", firstName: person.name.split(" ")[0], already };
-  }
-
-  const info = event
-    ? { programName: data.program.name, cohortName: data.cohort.name, today: data.today, event }
-    : null;
   return <CheckinView info={info} submit={submit} />;
 }
 

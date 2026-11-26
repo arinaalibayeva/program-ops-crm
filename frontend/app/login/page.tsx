@@ -6,7 +6,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { USE_BACKEND, api } from "@/lib/api";
+import { api } from "@/lib/api";
 
 interface SignedIn {
   name: string;
@@ -64,14 +64,7 @@ export default function LoginPage() {
             <p className="text-sm text-muted-foreground">Sign in to your program.</p>
           </div>
 
-          {!USE_BACKEND ? (
-            <p className="text-sm text-muted-foreground">
-              This copy runs on sample data in your browser, so there&apos;s nothing to sign in to.{" "}
-              <Link href="/admin" className="font-medium text-foreground underline">
-                Open the app
-              </Link>
-            </p>
-          ) : participant ? (
+          {participant ? (
             <div className="space-y-1 rounded-xl border p-5">
               <h2 className="font-semibold">Hi {participant}, you&apos;re signed in</h2>
               <p className="text-sm text-muted-foreground">
@@ -131,14 +124,12 @@ export default function LoginPage() {
             </form>
           )}
         </div>
-        {USE_BACKEND && (
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            New to Program Ops?{" "}
-            <Link href="/signup" className="font-medium text-foreground underline underline-offset-4">
-              Create an organization
-            </Link>
-          </p>
-        )}
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          New to Program Ops?{" "}
+          <Link href="/signup" className="font-medium text-foreground underline underline-offset-4">
+            Create an organization
+          </Link>
+        </p>
       </section>
     </main>
   );

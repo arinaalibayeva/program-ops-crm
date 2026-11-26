@@ -1,10 +1,9 @@
 "use client";
 
-// Someone's own to-dos and quick notes on Today. Saved to their account when
-// the backend is on, otherwise in this browser.
+// Someone's own to-dos and quick notes on Today, saved to their account.
 
 import { useCallback, useEffect, useState } from "react";
-import { USE_BACKEND, api } from "./api";
+import { api } from "./api";
 
 export interface PersonalItem {
   id: string;
@@ -15,26 +14,8 @@ export interface PersonalItem {
   createdAt: string;
 }
 
-const KEY = "program-ops-crm:personal-items";
-
 function newId(): string {
   return `item-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function readLocal(): PersonalItem[] {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "[]");
-  } catch {
-    return [];
-  }
-}
-
-function writeLocal(items: PersonalItem[]) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(items));
-  } catch {
-    // Not kept after a reload; nothing else to do.
-  }
 }
 
 export function usePersonalItems() {
@@ -42,13 +23,9 @@ export function usePersonalItems() {
   const [error, setError] = useState<string>();
 
   useEffect(() => {
-    if (USE_BACKEND) {
-      api<PersonalItem[]>("/me/items")
-        .then(setItems)
-        .catch((e: Error) => setError(e.message));
-    } else {
-      setItems(readLocal());
-    }
+    api<PersonalItem[]>("/me/items")
+      .then(setItems)
+      .catch((e: Error) => setError(e.message));
   }, []);
 
   /** Shows the change right away, then swaps in what was saved. */
@@ -57,12 +34,7 @@ export function usePersonalItems() {
       next: (current: PersonalItem[]) => PersonalItem[],
       send: () => Promise<PersonalItem[]>,
     ) => {
-      setItems((current) => {
-        const updated = next(current ?? []);
-        if (!USE_BACKEND) writeLocal(updated);
-        return updated;
-      });
-      if (!USE_BACKEND) return;
+      setItems((current) => next(current ?? []));
       setError(undefined);
       send()
         .then(setItems)
