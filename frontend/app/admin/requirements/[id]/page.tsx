@@ -11,12 +11,12 @@ import { StatusBadge } from "@/components/status-badge";
 import {
   describeRule,
   linkLabel,
-  ruleMatches,
   targetHref,
   targetName,
   typeById,
 } from "@/lib/records";
 import { describeRequirement } from "@/lib/requirements";
+import { ruleMatches } from "@/lib/statuses";
 import { useCohort } from "@/lib/store";
 import type { Requirement, Rule, Status } from "@/lib/types";
 

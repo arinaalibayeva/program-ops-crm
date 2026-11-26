@@ -6,14 +6,13 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  calculate,
-  evaluateRules,
   formatCalculation,
   formatRecordValue,
   incomingLinks,
   linkedIds,
   recordTitle,
 } from "@/lib/records";
+import { calculated, ruleFlags } from "@/lib/statuses";
 import { useCohort } from "@/lib/store";
 import type { CustomRecord, RecordField, RecordType } from "@/lib/types";
 import { RecordDialog } from "./record-dialog";
@@ -121,7 +120,7 @@ export function TrackedNumbers({ on, id }: { on: string; id: string }) {
   const calcs = data.calculations.filter((c) => c.on === on);
   if (calcs.length === 0) return null;
   const flagged = new Map(
-    evaluateRules(data, on, id).map((r) => [data.rules.find((x) => x.id === r.ruleId)?.calculationId, r]),
+    ruleFlags(data, on, id).map((r) => [data.rules.find((x) => x.id === r.ruleId)?.calculationId, r]),
   );
 
   return (
@@ -140,9 +139,9 @@ export function TrackedNumbers({ on, id }: { on: string; id: string }) {
                   {/* The reason is in Requirements; here a dot just marks the number behind it. */}
                   <dd className="shrink-0 font-medium" title={flag?.reason}>
                     {flag && (
-                      <span className={`mr-1.5 inline-block size-1.5 rounded-full align-middle ${flag.status === "missing" ? "bg-ocean-900" : "bg-ocean-500"}`} />
+                      <span className={`mr-1.5 inline-block size-1.5 rounded-full align-middle ${flag.status === "missing" ? "bg-bad" : "bg-warn"}`} />
                     )}
-                    {formatCalculation(c, calculate(data, c, id))}
+                    {formatCalculation(c, calculated(data, c.id, id))}
                   </dd>
                 </div>
 

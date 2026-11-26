@@ -1,8 +1,10 @@
-"""Requirement and rule evaluation, ported 1:1 from frontend/lib/requirements.ts
-and the calculations in frontend/lib/records.ts.
+"""Requirement and rule evaluation: the only place statuses are worked out.
+
+The frontend doesn't compute statuses; every response that carries a cohort
+also carries all_statuses() for it, and the frontend only shows them.
 
 Every function is pure: it reads a CohortData snapshot and returns a status,
-so it's easy to test and gives the same answers as the frontend.
+so it's easy to test.
 """
 
 import datetime as dt
@@ -18,8 +20,10 @@ from ..schemas import (
     RequirementResult,
     RuleResult,
     Status,
+    Statuses,
     SubjectStatus,
     Team,
+    WeekPoint,
 )
 
 STATUS_RANK: dict[str, int] = {"met": 0, "on_track": 1, "at_risk": 2, "missing": 3}
@@ -108,7 +112,10 @@ def _complete_by(data: CohortData, req: Requirement, subject_id: str) -> Require
     )
     if done:
         return RequirementResult(
-            requirement_id=req.id, status="met", reason=f"{req.name} done on {plain_date(done.completed_at)}"
+            requirement_id=req.id,
+            status="met",
+            reason=f"{req.name} done on {plain_date(done.completed_at)}",
+            done_on=done.completed_at,
         )
     due = req.params["dueDate"]
     days_left = (_as_date(due) - data.today).days
@@ -154,17 +161,32 @@ def _record_progress(data: CohortData, req: Requirement, subject_id: str) -> str
     return "late" if late else "on_time"
 
 
+def _handed_in(data: CohortData, record: CustomRecord, date_field: str | None) -> dt.date:
+    value = record.values.get(date_field) if date_field else None
+    if isinstance(value, str) and value:
+        return _as_date(value[:10])
+    created = record.created_at
+    if created.tzinfo is not None:
+        created = created.astimezone(dt.timezone.utc)
+    return created.date()
+
+
 def _record_by(data: CohortData, req: Requirement, subject_id: str) -> RequirementResult:
     p = req.params
     count = len(_linked_records(data, req, subject_id))
     logged = f"{count} of {p['minCount']} logged"
     progress = _record_progress(data, req, subject_id)
     days_left = (_as_date(p["dueDate"]) - data.today).days
-    if progress == "on_time":
-        status, reason = "met", f"{req.name} logged ({count})"
-    elif progress == "late":
-        status, reason = "met", f"{req.name} logged late, after {plain_date(p['dueDate'])}"
-    elif progress == "missing":
+    if progress in ("on_time", "late"):
+        # Handed in on the earliest record's own date, or the day it was entered.
+        done_on = min(_handed_in(data, r, p.get("dateFieldId")) for r in _linked_records(data, req, subject_id))
+        reason = (
+            f"{req.name} logged ({count})"
+            if progress == "on_time"
+            else f"{req.name} logged late, after {plain_date(p['dueDate'])}"
+        )
+        return RequirementResult(requirement_id=req.id, status="met", reason=reason, done_on=done_on)
+    if progress == "missing":
         status, reason = "missing", f"{req.name} overdue by {-days_left} days, {logged}"
     elif days_left <= DUE_SOON_DAYS:
         status, reason = "at_risk", f"{req.name} due in {days_left} days, {logged}"
@@ -353,3 +375,117 @@ def participant_summary(data: CohortData, enrollment_id: str) -> SubjectStatus:
 def team_summary(data: CohortData, team: Team) -> SubjectStatus:
     """Everything that decides a team's status: requirements and rules."""
     return with_rules(team_status(data, team), evaluate_rules(data, "team", team.id))
+
+
+# ---- Everything the frontend shows ----
+
+
+def _calculation_subjects(data: CohortData, on: str) -> list[str]:
+    """The ids a calculation on `on` is worked out for: participant, team or a record type id."""
+    if on == "participant":
+        return [e.id for e in data.enrollments if e.status == "active"]
+    if on == "team":
+        return [t.id for t in data.teams]
+    return [r.id for r in data.records if r.type_id == on]
+
+
+def all_statuses(data: CohortData) -> Statuses:
+    """Every status, rule flag and calculated number, so the frontend only shows them."""
+    participants = {
+        e.id: participant_summary(data, e.id) for e in data.enrollments if e.status == "active"
+    }
+    teams = {t.id: team_summary(data, t) for t in data.teams}
+    record_types = {c.on for c in data.calculations} - {"participant", "team"}
+    records: dict[str, list[RuleResult]] = {}
+    for r in data.records:
+        if r.type_id in record_types:
+            flags = evaluate_rules(data, r.type_id, r.id)
+            if flags:
+                records[r.id] = flags
+    calculations = {
+        c.id: {subject: calculate(data, c, subject) for subject in _calculation_subjects(data, c.on)}
+        for c in data.calculations
+    }
+    return Statuses(participants=participants, teams=teams, records=records, calculations=calculations)
+
+
+# ---- Status over time ----
+#
+# History is worked out, not stored: the rules are re-run "as of" earlier dates
+# using only the attendance, completions, records and memberships that existed
+# by then. Rules are judged as they are written today.
+
+
+def week_of(data: CohortData, date: dt.date) -> int:
+    return (date - data.cohort.start_date).days // 7 + 1
+
+
+def record_date(data: CohortData, record: CustomRecord) -> dt.date:
+    """The record's own date (a meeting's date), or the day it was entered if it has none."""
+    record_type = next((t for t in data.record_types if t.id == record.type_id), None)
+    field = next((f for f in record_type.fields if f.type == "date"), None) if record_type else None
+    return _handed_in(data, record, field.id if field else None)
+
+
+def data_as_of(data: CohortData, date: dt.date) -> CohortData:
+    """The program as it stood at the end of `date`."""
+    enrollments = [
+        # Someone who left after this date was still active then.
+        e.model_copy(update={"status": "active"}) if e.status == "withdrawn" and e.left_at and e.left_at > date else e
+        for e in data.enrollments
+        if e.joined_at <= date
+    ]
+    memberships = [
+        m.model_copy(update={"end_date": None}) if m.end_date and m.end_date > date else m
+        for m in data.memberships
+        if m.start_date <= date
+    ]
+    return data.model_copy(
+        update={
+            "today": date,
+            "enrollments": enrollments,
+            "memberships": memberships,
+            "completions": [c for c in data.completions if c.completed_at <= date],
+            "records": [r for r in data.records if record_date(data, r) <= date],
+        }
+    )
+
+
+def _is_ok(status: Status) -> bool:
+    return not needs_attention(status)
+
+
+def weekly_history(data: CohortData) -> list[WeekPoint]:
+    """One point per finished week, plus today. Empty in the first week."""
+    current = week_of(data, data.today)
+    if current < 2:
+        return []
+    dates = [data.cohort.start_date + dt.timedelta(days=w * 7 - 1) for w in range(1, current)]
+    dates.append(data.today)
+    points: list[WeekPoint] = []
+    for i, date in enumerate(dates):
+        then = data_as_of(data, date)
+        by_rule: dict[str, list[bool]] = {r.id: [] for r in then.requirements}
+        fine = people = 0
+        for e in then.enrollments:
+            if e.status != "active":
+                continue
+            s = participant_status(then, e.id)
+            people += 1
+            if all(_is_ok(r.status) for r in s.results):
+                fine += 1
+            for r in s.results:
+                by_rule.setdefault(r.requirement_id, []).append(_is_ok(r.status))
+        for t in then.teams:
+            # Only the team's own rules; the member roll-up is shown separately.
+            for r in team_status(then, t).results:
+                by_rule.setdefault(r.requirement_id, []).append(_is_ok(r.status))
+        points.append(
+            WeekPoint(
+                week=i + 1,
+                date=date,
+                people_on_track=fine / people if people else 1,
+                rules={rid: (sum(oks) / len(oks) if oks else 1) for rid, oks in by_rule.items()},
+            )
+        )
+    return points

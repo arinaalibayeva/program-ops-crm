@@ -33,7 +33,7 @@ from .services import personal
 from .services import program_settings
 from .services import signup as signups
 from .services import team
-from .services.requirements import participant_summary, team_summary
+from .services.requirements import all_statuses, participant_summary, weekly_history
 from .snapshot import build_snapshot, current_cohort, event_schema, program_cohort
 
 app = FastAPI(title="Program Ops API")
@@ -51,9 +51,16 @@ def cohort_dep(session: Session = Depends(get_session), user: m.User = Depends(r
     return cohort
 
 
+def with_statuses(session: Session, cohort: m.Cohort) -> s.CohortData:
+    """The cohort with every status worked out, which is how the frontend gets them."""
+    data = build_snapshot(session, cohort)
+    data.statuses = all_statuses(data)
+    return data
+
+
 def saved(session: Session, cohort: m.Cohort) -> s.CohortData:
     session.commit()
-    return build_snapshot(session, cohort)
+    return with_statuses(session, cohort)
 
 
 # Responses leave out empty optional fields, like the frontend's optional types.
@@ -67,16 +74,18 @@ def health() -> dict:
 
 @admin.get("/api/cohort", response_model=s.CohortData, **api)
 def get_cohort(session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
-    return build_snapshot(session, cohort)
+    return with_statuses(session, cohort)
 
 
 @admin.get("/api/statuses", response_model=s.Statuses, **api)
 def get_statuses(session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
-    data = build_snapshot(session, cohort)
-    return s.Statuses(
-        participants={e.id: participant_summary(data, e.id) for e in data.enrollments if e.status == "active"},
-        teams={t.id: team_summary(data, t) for t in data.teams},
-    )
+    return all_statuses(build_snapshot(session, cohort))
+
+
+@admin.get("/api/history", response_model=list[s.WeekPoint], **api)
+def get_history(session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    """How the cohort stood at the end of each finished week, for the Requirements page's chart."""
+    return weekly_history(build_snapshot(session, cohort))
 
 
 # ---- Attendance and requirements ----
@@ -96,6 +105,8 @@ def toggle_completion(
 ):
     actions.toggle_completion(session, cohort, body.requirement_id, body.subject_id, cohort_today(session, cohort))
     return saved(session, cohort)
+
+
 
 
 @admin.post("/api/requirements", response_model=s.CohortData, **api)
@@ -214,6 +225,12 @@ def add_team(body: s.TeamCreate, session: Session = Depends(get_session), cohort
     return saved(session, cohort)
 
 
+
+
+
+
+
+
 @admin.put("/api/teams/{team_id}/owner", response_model=s.CohortData, **api)
 def set_team_owner(
     team_id: str, body: s.TeamOwner, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
@@ -236,6 +253,18 @@ def update_settings(
     return saved(session, cohort)
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 # ---- Participants ----
 
 
@@ -248,6 +277,29 @@ def update_participant(
 ):
     actions.update_participant(session, cohort, enrollment_id, body, cohort_today(session, cohort))
     return saved(session, cohort)
+
+
+@admin.post("/api/participants/{enrollment_id}/preview", response_model=s.SubjectStatus, **api)
+def preview_participant(
+    enrollment_id: str,
+    body: s.ParticipantDraft,
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+):
+    """The participant's status if edit mode were saved now, without saving it."""
+    enrollment = session.get(m.Enrollment, enrollment_id)
+    if enrollment is None or enrollment.cohort_id != cohort.id:
+        raise HTTPException(status_code=404, detail="Participant not found.")
+    # Statuses don't depend on name, email or profile fields, so a half-typed
+    # email doesn't stop the preview: those keep their saved values.
+    person = session.get(m.Person, enrollment.person_id)
+    body = body.model_copy(update={"name": person.name, "email": person.email, "fields": enrollment.fields or {}})
+    try:
+        actions.update_participant(session, cohort, enrollment_id, body, cohort_today(session, cohort))
+        session.flush()
+        return participant_summary(build_snapshot(session, cohort), enrollment_id)
+    finally:
+        session.rollback()
 
 
 @admin.post("/api/participants", response_model=s.AddParticipantsResult, **api)
@@ -367,6 +419,8 @@ def update_me(body: s.ProfileIn, session: Session = Depends(get_session), user: 
     return profile_schema(user)
 
 
+
+
 # ---- Sign in ----
 
 
@@ -409,6 +463,14 @@ def signup(body: s.SignupRequest, request: Request, response: Response, session:
     check_signup_limit(request)
     user = signups.create_organization(session, body)
     return signed_in(session, response, user)
+
+
+
+
+
+
+
+
 
 
 @app.post("/api/auth/logout", status_code=204)
@@ -467,6 +529,8 @@ def change_member_role(
     return team.members(session, manager.organization_id)
 
 
+
+
 @admin.delete("/api/team/{user_id}", response_model=list[s.TeamMember], **api)
 def remove_member(user_id: str, session: Session = Depends(get_session), manager: m.User = Depends(require_manager)):
     team.remove(session, manager, user_id)
@@ -484,7 +548,7 @@ def reset_demo(session: Session = Depends(get_session), user: m.User = Depends(r
         raise HTTPException(status_code=403, detail="Resetting is turned off here.")
     reset(session)
     session.commit()
-    return build_snapshot(session, current_cohort(session, m.DEMO_ORG_ID))
+    return with_statuses(session, current_cohort(session, m.DEMO_ORG_ID))
 
 
 # ---- Public check-in (no login, reveals nothing about participants) ----

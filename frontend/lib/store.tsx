@@ -14,8 +14,6 @@ import {
   useState,
 } from "react";
 import { SignInRequired, api, goToSignIn } from "./api";
-import { participantStatus, teamStatus } from "./requirements";
-import { evaluateRules, withRules } from "./records";
 import { applyDraft, type ParticipantDraft } from "./participant-draft";
 import * as records from "./record-actions";
 import type {
@@ -38,6 +36,9 @@ import type {
   Requirement,
   SubjectStatus,
 } from "./types";
+
+/** For something added a moment ago, until the backend sends its status back. */
+const NO_STATUS_YET: SubjectStatus = { status: "on_track", results: [], flags: [] };
 
 /** Stands in until the cohort loads; nothing is shown before then. */
 const NOT_LOADED: CohortData = {
@@ -226,22 +227,20 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     };
   }, [loaded, data.demo, data.today, timezone, load]);
 
+  // Statuses come from the backend with the data (see lib/statuses.ts). A change
+  // shows right away and its statuses follow when the backend replies.
+  const { enrollments, teams: teamList, statuses } = data;
   const participantStatuses = useMemo(() => {
     const map = new Map<string, SubjectStatus>();
-    for (const e of data.enrollments) {
-      if (e.status === "active") {
-        map.set(e.id, withRules(participantStatus(data, e.id), evaluateRules(data, "participant", e.id)));
-      }
+    for (const e of enrollments) {
+      if (e.status === "active") map.set(e.id, statuses?.participants[e.id] ?? NO_STATUS_YET);
     }
     return map;
-  }, [data]);
+  }, [enrollments, statuses]);
 
   const teamStatuses = useMemo(
-    () =>
-      new Map(
-        data.teams.map((t) => [t.id, withRules(teamStatus(data, t), evaluateRules(data, "team", t.id))]),
-      ),
-    [data],
+    () => new Map(teamList.map((t) => [t.id, statuses?.teams[t.id] ?? NO_STATUS_YET])),
+    [teamList, statuses],
   );
 
   const toggleAttendance = useCallback((eventId: string, enrollmentId: string) => {

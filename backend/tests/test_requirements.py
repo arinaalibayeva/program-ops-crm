@@ -1,4 +1,6 @@
-"""The Python requirement rules must agree with the frontend's TypeScript ones."""
+"""The requirement rules, checked against the sample cohort's saved statuses
+(app/sample/expected_statuses.json; regenerate with `python -m app.export_statuses`
+after changing a rule on purpose) and small hand-built cases."""
 
 import json
 from pathlib import Path
@@ -20,13 +22,13 @@ def dump(status):
     return status.model_dump(mode="json", by_alias=True, exclude_none=True)
 
 
-def test_participant_statuses_match_frontend():
+def test_participant_statuses_match_saved():
     data = load_sample()
     for enrollment_id, expected in EXPECTED["participants"].items():
         assert dump(participant_summary(data, enrollment_id)) == expected, enrollment_id
 
 
-def test_team_statuses_match_frontend():
+def test_team_statuses_match_saved():
     data = load_sample()
     for team in data.teams:
         assert dump(team_summary(data, team)) == EXPECTED["teams"][team.id], team.id

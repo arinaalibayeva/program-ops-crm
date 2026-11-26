@@ -103,7 +103,7 @@ function Trend({ req, history }: { req: Requirement; history: WeekPoint[] }) {
   const points = history.map((p) => ({
     week: p.week,
     date: p.date,
-    v: p.rules.get(req.id) ?? 1,
+    v: p.rules[req.id] ?? 1,
   }));
   if (points.length < 2) return null;
 

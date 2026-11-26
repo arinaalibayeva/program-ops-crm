@@ -67,7 +67,7 @@ def test_new_organization_starts_empty_with_no_demo_data(anonymous):
     assert "demo" not in data
     # Nothing from the sample cohort anywhere.
     assert "prog-civic" not in response.text and "Civic Projects" not in response.text
-    assert anonymous.get("/api/statuses").json() == {"participants": {}, "teams": {}}
+    assert anonymous.get("/api/statuses").json() == {"participants": {}, "teams": {}, "records": {}, "calculations": {}}
     assert [x["email"] for x in anonymous.get("/api/team").json()] == ["founder@neworg.example"]
 
 

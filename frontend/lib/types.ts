@@ -408,7 +408,7 @@ export interface Nudge {
 }
 
 export interface CohortData {
-  /** Always sent by the backend; missing in the browser-only sample. */
+  /** Always sent by the backend; left out of the sample file. */
   organization?: Organization;
   program: Program;
   cohort: Cohort;
@@ -437,6 +437,30 @@ export interface CohortData {
   calculations: Calculation[];
   rules: Rule[];
   forms: RecordForm[];
+  /** Worked out by the backend for this exact data and sent with it. Left out
+   *  of the sample file and exports. */
+  statuses?: CohortStatuses;
+}
+
+/** Every status, rule flag and calculated number, as the backend worked them out. */
+export interface CohortStatuses {
+  /** Active participants only. */
+  participants: Record<string, SubjectStatus>;
+  teams: Record<string, SubjectStatus>;
+  /** Record id -> flags from rules on its record type; records with none are left out. */
+  records?: Record<string, RuleResult[]>;
+  /** Calculation id -> subject id -> value; missing when there's nothing to go on. */
+  calculations?: Record<string, Record<string, number | string | null>>;
+}
+
+/** How the program stood at the end of one week, from the backend's /history. */
+export interface WeekPoint {
+  week: number;
+  date: ISODate;
+  /** Share of participants on track for every participant requirement. */
+  peopleOnTrack: number;
+  /** Requirement id -> share of its participants or teams on track. */
+  rules: Record<string, number>;
 }
 
 // ---- Computed status ----
@@ -450,6 +474,8 @@ export interface RequirementResult {
   reason: string;
   /** Counted as met because the subject was excused. */
   excused?: boolean;
+  /** For deadlines that are done: the day it was handed in. */
+  doneOn?: ISODate;
 }
 
 export interface RuleResult {

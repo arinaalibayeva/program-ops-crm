@@ -442,6 +442,8 @@ class CohortData(CamelModel):
     today: dt.date
     # Set only for the demo organization, whose sample data can be reloaded.
     demo: bool | None = None
+    # Every status, worked out on the server. Left out of the sample file and exports.
+    statuses: "Statuses | None" = None
     people: list[Person]
     enrollments: list[Enrollment]
     projects: list[Project]
@@ -472,6 +474,8 @@ class RequirementResult(CamelModel):
     status: Status
     reason: str
     excused: bool | None = None
+    # For deadlines that are done: the day it was handed in.
+    done_on: dt.date | None = None
 
 
 class RuleResult(CamelModel):
@@ -488,8 +492,29 @@ class SubjectStatus(CamelModel):
 
 
 class Statuses(CamelModel):
+    """Worked out on the server from the cohort it comes with; the frontend only shows these."""
+
     participants: dict[str, SubjectStatus]
     teams: dict[str, SubjectStatus]
+    # Record id -> flags from rules on its record type (records with none are left out).
+    records: dict[str, list[RuleResult]] = {}
+    # Calculation id -> subject id -> value; None when there's nothing to go on.
+    calculations: dict[str, dict[str, int | str | None]] = {}
+
+
+class WeekPoint(CamelModel):
+    """How the program stood at the end of one week."""
+
+    week: int
+    date: dt.date
+    # Share of participants on track for every participant requirement.
+    people_on_track: float
+    # Requirement id -> share of its participants or teams on track.
+    rules: dict[str, float]
+
+
+# CohortData mentions Statuses before it's defined.
+CohortData.model_rebuild()
 
 
 # ---- Requests ----
@@ -503,6 +528,8 @@ class AttendanceToggle(CamelModel):
 class CompletionToggle(CamelModel):
     requirement_id: str
     subject_id: str
+
+
 
 
 class ParticipantDraft(CamelModel):
@@ -666,6 +693,24 @@ class SettingsPatch(CamelModel):
 class TeamCreate(CamelModel):
     id: str | None = None
     name: str
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 class SignupRequest(CamelModel):

@@ -1941,17 +1941,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13"
+          "reason": "Project brief done on Oct 13",
+          "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15"
+          "reason": "User research plan done on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-01"
         },
         {
           "requirementId": "req-8",
@@ -1987,22 +1990,26 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 12"
+          "reason": "Project brief done on Oct 12",
+          "doneOn": "2026-10-12"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15"
+          "reason": "User research plan done on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-02"
         },
         {
           "requirementId": "req-8",
           "status": "met",
-          "reason": "October Meeting Report logged (1)"
+          "reason": "October Meeting Report logged (1)",
+          "doneOn": "2026-10-16"
         },
         {
           "requirementId": "req-9",
@@ -2035,17 +2042,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 12"
+          "reason": "Project brief done on Oct 12",
+          "doneOn": "2026-10-12"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15"
+          "reason": "User research plan done on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-03"
         },
         {
           "requirementId": "req-8",
@@ -2073,15 +2083,15 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": [
-        "No partner meeting in over 2 weeks"
-      ],
       "ruleResults": [
         {
           "ruleId": "rule-meeting-gap",
           "status": "at_risk",
           "reason": "No partner meeting in over 2 weeks"
         }
+      ],
+      "flags": [
+        "No partner meeting in over 2 weeks"
       ]
     },
     "team-4": {
@@ -2090,7 +2100,8 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 11"
+          "reason": "Project brief done on Oct 11",
+          "doneOn": "2026-10-11"
         },
         {
           "requirementId": "req-6",
@@ -2100,7 +2111,8 @@
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-04"
         },
         {
           "requirementId": "req-8",
@@ -2138,17 +2150,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14"
+          "reason": "Project brief done on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 14"
+          "reason": "User research plan done on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-01"
         },
         {
           "requirementId": "req-8",
@@ -2176,15 +2191,15 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": [
-        "Has an open issue"
-      ],
       "ruleResults": [
         {
           "ruleId": "rule-open-issue",
           "status": "at_risk",
           "reason": "Has an open issue"
         }
+      ],
+      "flags": [
+        "Has an open issue"
       ]
     },
     "team-6": {
@@ -2193,22 +2208,26 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 12"
+          "reason": "Project brief done on Oct 12",
+          "doneOn": "2026-10-12"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 14"
+          "reason": "User research plan done on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-02"
         },
         {
           "requirementId": "req-8",
           "status": "met",
-          "reason": "October Meeting Report logged (1)"
+          "reason": "October Meeting Report logged (1)",
+          "doneOn": "2026-10-17"
         },
         {
           "requirementId": "req-9",
@@ -2239,17 +2258,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14"
+          "reason": "Project brief done on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 14"
+          "reason": "User research plan done on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged late, after Oct 5"
+          "reason": "September Meeting Report logged late, after Oct 5",
+          "doneOn": "2026-10-07"
         },
         {
           "requirementId": "req-8",
@@ -2287,7 +2309,8 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14"
+          "reason": "Project brief done on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-6",
@@ -2297,7 +2320,8 @@
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-04"
         },
         {
           "requirementId": "req-8",
@@ -2335,17 +2359,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13"
+          "reason": "Project brief done on Oct 13",
+          "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 16"
+          "reason": "User research plan done on Oct 16",
+          "doneOn": "2026-10-16"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-01"
         },
         {
           "requirementId": "req-8",
@@ -2386,7 +2413,8 @@
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15"
+          "reason": "User research plan done on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-7",
@@ -2419,12 +2447,6 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": [
-        "Project brief overdue by 3 days",
-        "September Meeting Report overdue by 14 days, 0 of 1 logged",
-        "No partner meeting in over 2 weeks",
-        "Has an open issue"
-      ],
       "ruleResults": [
         {
           "ruleId": "rule-meeting-gap",
@@ -2436,6 +2458,12 @@
           "status": "at_risk",
           "reason": "Has an open issue"
         }
+      ],
+      "flags": [
+        "Project brief overdue by 3 days",
+        "September Meeting Report overdue by 14 days, 0 of 1 logged",
+        "No partner meeting in over 2 weeks",
+        "Has an open issue"
       ]
     },
     "team-11": {
@@ -2444,7 +2472,8 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14"
+          "reason": "Project brief done on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-6",
@@ -2454,7 +2483,8 @@
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-03"
         },
         {
           "requirementId": "req-8",
@@ -2492,17 +2522,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13"
+          "reason": "Project brief done on Oct 13",
+          "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15"
+          "reason": "User research plan done on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-04"
         },
         {
           "requirementId": "req-8",
@@ -2530,10 +2563,6 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": [
-        "No partner meeting in over 2 weeks",
-        "Has an open issue"
-      ],
       "ruleResults": [
         {
           "ruleId": "rule-meeting-gap",
@@ -2545,6 +2574,10 @@
           "status": "at_risk",
           "reason": "Has an open issue"
         }
+      ],
+      "flags": [
+        "No partner meeting in over 2 weeks",
+        "Has an open issue"
       ]
     },
     "team-13": {
@@ -2553,17 +2586,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14"
+          "reason": "Project brief done on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 18"
+          "reason": "User research plan done on Oct 18",
+          "doneOn": "2026-10-18"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged late, after Oct 5"
+          "reason": "September Meeting Report logged late, after Oct 5",
+          "doneOn": "2026-10-07"
         },
         {
           "requirementId": "req-8",
@@ -2599,22 +2635,26 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14"
+          "reason": "Project brief done on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 17"
+          "reason": "User research plan done on Oct 17",
+          "doneOn": "2026-10-17"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-02"
         },
         {
           "requirementId": "req-8",
           "status": "met",
-          "reason": "October Meeting Report logged (1)"
+          "reason": "October Meeting Report logged (1)",
+          "doneOn": "2026-10-18"
         },
         {
           "requirementId": "req-9",
@@ -2645,17 +2685,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13"
+          "reason": "Project brief done on Oct 13",
+          "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15"
+          "reason": "User research plan done on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-03"
         },
         {
           "requirementId": "req-8",
@@ -2691,12 +2734,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13"
+          "reason": "Project brief done on Oct 13",
+          "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 18"
+          "reason": "User research plan done on Oct 18",
+          "doneOn": "2026-10-18"
         },
         {
           "requirementId": "req-7",
@@ -2729,16 +2774,16 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": [
-        "September Meeting Report overdue by 14 days, 0 of 1 logged",
-        "Has an open issue"
-      ],
       "ruleResults": [
         {
           "ruleId": "rule-open-issue",
           "status": "at_risk",
           "reason": "Has an open issue"
         }
+      ],
+      "flags": [
+        "September Meeting Report overdue by 14 days, 0 of 1 logged",
+        "Has an open issue"
       ]
     },
     "team-17": {
@@ -2747,17 +2792,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 12"
+          "reason": "Project brief done on Oct 12",
+          "doneOn": "2026-10-12"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 16"
+          "reason": "User research plan done on Oct 16",
+          "doneOn": "2026-10-16"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-01"
         },
         {
           "requirementId": "req-8",
@@ -2793,17 +2841,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13"
+          "reason": "Project brief done on Oct 13",
+          "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15"
+          "reason": "User research plan done on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged late, after Oct 5"
+          "reason": "September Meeting Report logged late, after Oct 5",
+          "doneOn": "2026-10-09"
         },
         {
           "requirementId": "req-8",
@@ -2839,17 +2890,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14"
+          "reason": "Project brief done on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15"
+          "reason": "User research plan done on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-03"
         },
         {
           "requirementId": "req-8",
@@ -2885,17 +2939,20 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 11"
+          "reason": "Project brief done on Oct 11",
+          "doneOn": "2026-10-11"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 17"
+          "reason": "User research plan done on Oct 17",
+          "doneOn": "2026-10-17"
         },
         {
           "requirementId": "req-7",
           "status": "met",
-          "reason": "September Meeting Report logged (1)"
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-04"
         },
         {
           "requirementId": "req-8",

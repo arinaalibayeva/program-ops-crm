@@ -1,9 +1,8 @@
-// Custom record types: labels, links, calculations and rules. Everything here
-// is worked out from CohortData, so pages and the store share one definition.
+// Custom record types: labels, links, and how calculations and rules read.
+// Their values and flags are worked out by the backend; see lib/statuses.ts.
 
 import { formatFieldValue, isEmptyValue } from "./fields";
 import { formatDate } from "./format";
-import { worstStatus } from "./requirements";
 import type {
   BuiltInTarget,
   Calculation,
@@ -19,8 +18,6 @@ import type {
   RecordType,
   Rule,
   RuleOp,
-  RuleResult,
-  SubjectStatus,
 } from "./types";
 
 export const RECORD_FIELD_TYPE_LABELS: Record<RecordFieldType, string> = {
@@ -182,26 +179,6 @@ export function formatRecordValue(
   return formatFieldValue(asFieldDefinition(field), value);
 }
 
-/** Does a record's value satisfy a condition? Lists match if any item does. */
-export function matches(
-  data: CohortData,
-  record: CustomRecord,
-  condition: Condition,
-): boolean {
-  const value = record.values[condition.fieldId];
-  if (condition.op === "is_empty")
-    return isEmptyValue(value) || value === false;
-  if (condition.op === "is_not_empty")
-    return !(isEmptyValue(value) || value === false);
-  const wanted = (condition.value ?? "").toLowerCase();
-  const values = Array.isArray(value) ? value : [value];
-  const hit = values.some((v) => {
-    if (typeof v === "boolean") return (v ? "yes" : "no") === wanted;
-    return String(v ?? "").toLowerCase() === wanted;
-  });
-  return condition.op === "is" ? hit : !hit;
-}
-
 export function describeCondition(
   data: CohortData,
   type: RecordType | undefined,
@@ -216,53 +193,6 @@ export function describeCondition(
       ? linkLabel(data, field.linkTo!, c.value)
       : c.value;
   return `${label} ${CONDITION_LABELS[c.op]} ${value || "(blank)"}`;
-}
-
-/** Records of the calculation's source type that link to this subject. */
-export function sourceRecords(
-  data: CohortData,
-  calc: Calculation,
-  subjectId: string,
-): CustomRecord[] {
-  return data.records.filter(
-    (r) =>
-      r.typeId === calc.sourceTypeId &&
-      linkedIds(r.values[calc.viaFieldId]).includes(subjectId),
-  );
-}
-
-function daysBetween(from: string, to: string): number {
-  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-}
-
-/** A number for count, percent and days_since; an ISO date for latest; undefined when there's nothing to go on. */
-export function calculate(
-  data: CohortData,
-  calc: Calculation,
-  subjectId: string,
-): number | string | undefined {
-  const records = sourceRecords(data, calc, subjectId);
-  const matching = calc.filter
-    ? records.filter((r) => matches(data, r, calc.filter!))
-    : records;
-  switch (calc.kind) {
-    case "count":
-      return matching.length;
-    case "percent":
-      return records.length
-        ? Math.round((100 * matching.length) / records.length)
-        : undefined;
-    case "latest":
-    case "days_since": {
-      const dates = matching
-        .map((r) => r.values[calc.dateFieldId ?? ""])
-        .filter((v): v is string => typeof v === "string" && v !== "")
-        .sort();
-      const latest = dates.at(-1);
-      if (!latest) return undefined;
-      return calc.kind === "latest" ? latest : daysBetween(latest, data.today);
-    }
-  }
 }
 
 export function formatCalculation(
@@ -307,80 +237,6 @@ export function describeCalculation(
 /** Only numbers can cross a threshold. */
 export function canHaveRules(kind: CalculationKind): boolean {
   return kind !== "latest";
-}
-
-function crosses(op: RuleOp, value: number, threshold: number): boolean {
-  if (op === "gt") return value > threshold;
-  if (op === "gte") return value >= threshold;
-  if (op === "lt") return value < threshold;
-  if (op === "lte") return value <= threshold;
-  return value === threshold;
-}
-
-/** Rules that flag this subject. `on` is participant, team or a record type id. */
-export function evaluateRules(
-  data: CohortData,
-  on: string,
-  subjectId: string,
-): RuleResult[] {
-  const results: RuleResult[] = [];
-  for (const rule of data.rules) {
-    const calc = data.calculations.find((c) => c.id === rule.calculationId);
-    if (!calc || calc.on !== on || !canHaveRules(calc.kind)) continue;
-    const value = calculate(data, calc, subjectId);
-    const flagged =
-      value === undefined
-        ? rule.whenEmpty
-        : crosses(rule.op, Number(value), rule.value);
-    if (flagged)
-      results.push({
-        ruleId: rule.id,
-        status: rule.status,
-        reason: rule.message,
-      });
-  }
-  return results;
-}
-
-/** Everything a rule is flagging right now. */
-export function ruleMatches(
-  data: CohortData,
-  rule: Rule,
-): { id: string; label: string; href: string; status: RuleResult["status"] }[] {
-  const on = data.calculations.find((c) => c.id === rule.calculationId)?.on;
-  if (!on) return [];
-  const subjects =
-    on === "participant"
-      ? data.enrollments.filter((e) => e.status === "active")
-      : on === "team"
-        ? data.teams
-        : data.records.filter((r) => r.typeId === on);
-  return subjects.flatMap(({ id }) =>
-    evaluateRules(data, on, id).some((r) => r.ruleId === rule.id)
-      ? [
-          {
-            id,
-            label: linkLabel(data, on, id),
-            href: targetHref(on, id),
-            status: rule.status,
-          },
-        ]
-      : [],
-  );
-}
-
-/** Adds rule flags to a requirement-based status. */
-export function withRules(
-  status: SubjectStatus,
-  rules: RuleResult[],
-): SubjectStatus {
-  if (rules.length === 0) return status;
-  return {
-    ...status,
-    status: worstStatus([status.status, ...rules.map((r) => r.status)]),
-    ruleResults: rules,
-    flags: [...status.flags, ...rules.map((r) => r.reason)],
-  };
 }
 
 export function describeRule(

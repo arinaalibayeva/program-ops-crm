@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 import {
   problemScore,
   ruleRows,
-  weeklyHistory,
   type SubjectRow,
 } from "@/lib/requirement-insights";
+import { useWeeklyHistory } from "@/lib/statuses";
 import { useCohort } from "@/lib/store";
 import { useUrlParam } from "@/lib/url-param";
 import type { CohortData, Requirement } from "@/lib/types";
@@ -83,7 +83,7 @@ export default function RequirementsPage() {
       ),
     [data, statuses],
   );
-  const history = useMemo(() => weeklyHistory(data), [data]);
+  const history = useWeeklyHistory();
 
   const sorted = [...data.requirements].sort(
     (a, b) =>
