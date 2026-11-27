@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
@@ -14,6 +14,7 @@ import {
   ruleRows,
   type SubjectRow,
 } from "@/lib/requirement-insights";
+import { markRequirementsReviewed } from "@/lib/onboarding";
 import { useWeeklyHistory } from "@/lib/statuses";
 import { useCohort } from "@/lib/store";
 import { useUrlParam } from "@/lib/url-param";
@@ -64,6 +65,8 @@ function exportCsv(
 
 export default function RequirementsPage() {
   const { data, participantStatuses, teamStatuses } = useCohort();
+  // Ticks "Review your requirements" off the Get started checklist.
+  useEffect(() => markRequirementsReviewed(data.cohort.id), [data.cohort.id]);
   const [filter, setFilter] = useState<Filter>("all");
   const [picked, setPicked] = useState<string>();
   // Calendar deadlines link here with ?rule=, opening that rule.

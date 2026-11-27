@@ -16,12 +16,23 @@ import { browserTimeZone } from "@/lib/time";
 /** Matches the backend's MIN_PASSWORD. */
 const MIN_PASSWORD = 10;
 
+type Template = "blank" | "fellowship" | "hackathon" | "course";
+
+/** Starting requirements and participant fields; they match backend/app/services/templates.py. */
+const TEMPLATES: { value: Template; label: string; hint: string }[] = [
+  { value: "fellowship", label: "Fellowship", hint: "Workshops, mentoring, team projects with partners" },
+  { value: "hackathon", label: "Hackathon", hint: "Kickoff, teams of 2+, project submission" },
+  { value: "course", label: "University course", hint: "Office hours, midterm and final projects" },
+  { value: "blank", label: "Start blank", hint: "Add your own requirements and fields" },
+];
+
 interface Fields {
   organizationName: string;
   programName: string;
   name: string;
   email: string;
   password: string;
+  template: Template;
 }
 
 const EMPTY: Fields = {
@@ -30,6 +41,7 @@ const EMPTY: Fields = {
   name: "",
   email: "",
   password: "",
+  template: "fellowship",
 };
 
 /** Checks what the browser can, so most mistakes show before anything is sent. */
@@ -103,6 +115,33 @@ export default function SignupPage() {
                 className="h-11"
               />
             </div>
+            <fieldset className="space-y-1.5">
+              <legend className="mb-1.5 text-sm font-medium">Start from</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {TEMPLATES.map((t) => (
+                  <label
+                    key={t.value}
+                    className="flex cursor-pointer gap-2 rounded-xl border p-3 text-sm has-checked:border-primary has-checked:bg-muted/50"
+                  >
+                    <input
+                      type="radio"
+                      name="template"
+                      value={t.value}
+                      checked={fields.template === t.value}
+                      onChange={() => setFields((f) => ({ ...f, template: t.value }))}
+                      className="mt-0.5"
+                    />
+                    <span>
+                      <span className="font-medium">{t.label}</span>
+                      <span className="block text-xs text-muted-foreground">{t.hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Gives you starting requirements and participant fields. You can change or delete them later.
+              </p>
+            </fieldset>
             <div className="space-y-1.5">
               <Label htmlFor="name">Your name</Label>
               <Input

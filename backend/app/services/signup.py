@@ -1,7 +1,7 @@
 """Sign-up: a new organization gets its own empty space and its first manager.
 
 It starts with one program and a first cohort, so every admin page works
-straight away, and nothing else. It never sees the demo organization's data.
+straight away, plus the requirements and fields of the template chosen, if any. It never sees the demo organization's data.
 """
 
 import datetime as dt
@@ -12,6 +12,7 @@ from .. import models as m
 from .. import schemas as s
 from ..auth import MIN_PASSWORD, find_user, hash_password
 from ..clock import DEFAULT_TIMEZONE, today_in, valid_timezone
+from . import templates
 from .actions import EMAIL, bad_request, new_id
 
 MAX_NAME = 200
@@ -66,5 +67,7 @@ def create_organization(session: Session, body: s.SignupRequest) -> m.User:
     session.add_all([program, user])
     session.flush()
     session.add(cohort)
+    session.flush()
+    templates.apply(session, cohort, body.template)
     session.flush()
     return user

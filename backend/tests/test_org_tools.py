@@ -45,6 +45,36 @@ def active_team(data: dict, enrollment_id: str) -> str | None:
     )
 
 
+# ---- Templates ----
+
+
+def test_templates_give_fields_and_requirements(anonymous):
+    sign_up(anonymous, template="fellowship")
+    data = anonymous.get("/api/cohort").json()
+    assert [f["label"] for f in data["fields"]] == ["Organization", "Pronouns", "Phone", "LinkedIn"]
+    names = [r["name"] for r in data["requirements"]]
+    assert "Attend 3 workshops" in names and "Final presentation" in names
+    final = next(r for r in data["requirements"] if r["name"] == "Final presentation")
+    assert final["params"]["dueDate"] == (dt.date.fromisoformat(data["cohort"]["endDate"]) - dt.timedelta(weeks=1)).isoformat()
+    # The statuses work out with them.
+    assert anonymous.get("/api/statuses").status_code == 200
+
+
+@pytest.mark.parametrize("template", ["hackathon", "course"])
+def test_other_templates(anonymous, template):
+    sign_up(anonymous, template=template)
+    data = anonymous.get("/api/cohort").json()
+    assert data["fields"] and data["requirements"]
+
+
+def test_blank_and_unknown_templates(anonymous):
+    sign_up(anonymous)
+    assert anonymous.get("/api/cohort").json()["requirements"] == []
+    body = {"organizationName": "O", "programName": "P", "name": "N", "email": "x@y.example",
+            "password": NEW_PASSWORD, "template": "rocket"}
+    assert TestClient(app).post("/api/auth/signup", json=body).status_code == 422
+
+
 # ---- Password reset by email ----
 
 

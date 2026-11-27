@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { hasReviewedRequirements } from "@/lib/onboarding";
 import { useCohort } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +15,25 @@ import { cn } from "@/lib/utils";
  */
 export function GetStarted() {
   const { data } = useCohort();
+  // Read after loading, since the server can't see this browser's storage.
+  const [reviewed, setReviewed] = useState(false);
+  useEffect(() => setReviewed(hasReviewedRequirements(data.cohort.id)), [data.cohort.id]);
+  // A sign-up template adds requirements nobody has looked at yet, so that step
+  // asks for a review instead of counting as done.
+  const count = data.requirements.length;
+  const example = data.requirements[0]?.name;
+  const requirementsStep =
+    count === 0
+      ? {
+          title: "Set requirements",
+          detail: "Like attending 3 workshops, so you can see who's on track.",
+          done: false,
+        }
+      : {
+          title: "Review your requirements",
+          detail: `You have ${count}${example ? `, like "${example}"` : ""}. Change or remove any that don't fit your program.`,
+          done: reviewed,
+        };
   const steps = [
     {
       title: "Add your first participants",
@@ -26,12 +47,7 @@ export function GetStarted() {
       href: "/admin/events",
       done: data.events.length > 0,
     },
-    {
-      title: "Set requirements",
-      detail: "Like attending 3 workshops, so you can see who's on track.",
-      href: "/admin/requirements",
-      done: data.requirements.length > 0,
-    },
+    { ...requirementsStep, href: "/admin/requirements" },
     {
       title: "Invite your team",
       detail: "Send staff a link to sign in and help look after teams.",

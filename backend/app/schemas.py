@@ -716,6 +716,7 @@ class ForgotPassword(CamelModel):
 
 
 
+Template = Literal["blank", "fellowship", "hackathon", "course"]
 
 
 class SignupRequest(CamelModel):
@@ -728,3 +729,5 @@ class SignupRequest(CamelModel):
     password: str
     # The browser's time zone, like "America/Los_Angeles". Missing or unknown means UTC.
     timezone: str | None = None
+    # Starting requirements and participant fields; blank means none.
+    template: Template = "blank"
