@@ -20,6 +20,7 @@ def sign_in_required(monkeypatch):
     # The tests cover the real sign-in rules, which the hosted demo turns off.
     monkeypatch.setattr(settings, "require_sign_in", True)
     # The defaults, whatever a local .env says, and no emails written to its mail file.
+    monkeypatch.setattr(settings, "public_demo", False)
     monkeypatch.setattr(settings, "attempt_limit", 5)
     monkeypatch.setattr(settings, "smtp_host", None)
     monkeypatch.setattr(settings, "mail_file", None)

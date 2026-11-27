@@ -16,6 +16,7 @@ from .auth import (
     check_limit,
     check_signup_limit,
     client_key,
+    demo_user,
     end_session,
     find_user,
     is_locked,
@@ -40,6 +41,8 @@ from .services.requirements import all_statuses, participant_summary, weekly_his
 from .snapshot import build_snapshot, current_cohort, event_schema, program_cohort
 
 app = FastAPI(title="Program Ops API")
+# The account visitors use when the public demo is on (settings.public_demo).
+DEMO_VISITOR_ID = "user-demo-visitor"
 # Everything except health, sign-in and check-in needs a signed-in admin.
 admin = APIRouter(dependencies=[Depends(require_admin)])
 
@@ -483,8 +486,27 @@ def signup(body: s.SignupRequest, request: Request, response: Response, session:
     return signed_in(session, response, user)
 
 
+@app.get("/api/auth/options", response_model=s.AuthOptions)
+def auth_options():
+    return s.AuthOptions(public_demo=settings.public_demo)
 
 
+@app.post("/api/auth/demo", response_model=s.Profile, **api)
+def explore_demo(response: Response, session: Session = Depends(get_session)):
+    """Signs in to the demo organization as its visitor account, an admin, so
+    visitors can't invite people, change roles or change settings."""
+    if not settings.public_demo:
+        raise HTTPException(status_code=404, detail="The demo isn't open here.")
+    visitor = session.get(m.User, DEMO_VISITOR_ID)
+    if visitor is None:
+        demo_user(session)  # there must be a demo organization with a manager
+        visitor = m.User(
+            id=DEMO_VISITOR_ID, organization_id=m.DEMO_ORG_ID, name="Demo visitor",
+            email="visitor@demo.invalid", role="admin",
+        )
+        session.add(visitor)
+        session.flush()
+    return signed_in(session, response, visitor)
 
 
 @app.post("/api/auth/forgot", status_code=204)

@@ -155,3 +155,23 @@ def test_accepting_an_invite_confirms_the_email(client):
     token = client.post("/api/team/invites", json={"name": "Ivy", "email": "ivy@example.edu"}).json()["token"]
     browser = TestClient(app)
     assert browser.post(f"/api/invites/{token}", json={"password": NEW_PASSWORD}).json()["emailVerified"] is True
+
+
+# ---- Public demo ----
+
+
+def test_public_demo_is_off_by_default(anonymous):
+    assert anonymous.get("/api/auth/options").json() == {"publicDemo": False}
+    assert anonymous.post("/api/auth/demo").status_code == 404
+
+
+def test_public_demo_signs_in_as_an_admin_visitor(anonymous, monkeypatch):
+    monkeypatch.setattr(settings, "public_demo", True)
+    profile = anonymous.post("/api/auth/demo").json()
+    assert (profile["name"], profile["role"]) == ("Demo visitor", "admin")
+    assert anonymous.get("/api/cohort").json()["organization"]["id"] == m.DEMO_ORG_ID
+    # Visitors can't invite people or change settings.
+    assert anonymous.post("/api/team/invites", json={"name": "X", "email": "x@x.example"}).status_code == 403
+    assert anonymous.patch("/api/settings", json={"programName": "Mine"}).status_code == 403
+    # A second visitor reuses the same account.
+    assert TestClient(app).post("/api/auth/demo").json()["id"] == profile["id"]

@@ -4,7 +4,7 @@
 // organization, its first program and cohort, and the person as its manager,
 // then opens their new, empty dashboard.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -58,6 +58,24 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
+
+  useEffect(() => {
+    api<{ publicDemo: boolean }>("/auth/options")
+      .then((o) => setDemoOpen(o.publicDemo))
+      .catch(() => {});
+  }, []);
+
+  async function exploreDemo() {
+    setError(undefined);
+    try {
+      await api("/auth/demo", { method: "POST" });
+      window.location.href = "/admin";
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
   function set<K extends keyof Fields>(key: K) {
     return (e: React.ChangeEvent<HTMLInputElement>) => setFields((f) => ({ ...f, [key]: e.target.value }));
   }
@@ -206,6 +224,19 @@ export default function SignupPage() {
             Sign in
           </Link>
         </p>
+        {demoOpen && (
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            Just looking?{" "}
+            <button
+              type="button"
+              onClick={exploreDemo}
+              className="font-medium text-foreground underline underline-offset-4"
+            >
+              Explore the demo
+            </button>{" "}
+            with sample data first.
+          </p>
+        )}
       </section>
     </main>
   );

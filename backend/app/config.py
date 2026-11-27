@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     # Off: nobody signs in and every request acts as the program manager, so
     # the hosted demo opens straight on the dashboard. Turn on to require it.
     require_sign_in: bool = False
+    # Lets anyone open the demo organization from the sign-up page, signed in
+    # as a "Demo visitor" admin. Visitors can see and change the sample data
+    # and the demo's staff list, so only turn it on where that's fine.
+    public_demo: bool = False
+
     # Sign-ups and reset emails allowed from one computer every 15 minutes.
     attempt_limit: int = 5
 

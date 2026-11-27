@@ -714,6 +714,10 @@ class ForgotPassword(CamelModel):
 
 
 
+class AuthOptions(CamelModel):
+    """What the sign-in and sign-up pages can offer."""
+
+    public_demo: bool
 
 
 Template = Literal["blank", "fellowship", "hackathon", "course"]
