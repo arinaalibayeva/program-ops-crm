@@ -2,7 +2,7 @@
 
 import datetime as dt
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
@@ -274,6 +274,10 @@ class User(Base):
     phone: Mapped[str | None]
     # manager: everything, plus inviting people. admin: the whole CRM. participant: no CRM.
     role: Mapped[str] = mapped_column(String, default="admin")
+    # False until they open the link emailed to them. Only people who signed up
+    # themselves or changed their email start unconfirmed: an invite link
+    # reaches their inbox, so accepting it confirms the address too.
+    email_verified: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     # scrypt hash; None means the account can't sign in yet.
     password_hash: Mapped[str | None]
     failed_logins: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
@@ -406,3 +410,27 @@ class PersonalItem(Base):
     description: Mapped[str | None] = mapped_column(Text)
     done: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class EmailToken(Base):
+    """A one-time link emailed to confirm an address. The id is a hash of the link's token."""
+
+    __tablename__ = "email_tokens"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    # The address it was sent to, so changing your email again makes it useless.
+    email: Mapped[str]
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+
+
+class RateLimitHit(Base):
+    """One attempt at something limited, like signing up or asking for a reset
+    email. Kept in the database so limits survive restarts and every server
+    process shares them."""
+
+    __tablename__ = "rate_limit_hits"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    key: Mapped[str] = mapped_column(String, index=True)
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)

@@ -4,18 +4,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import models as m
-from app.auth import clear_signup_limits
 from app.config import settings
 from app.main import app
 
 NEW_PASSWORD = "a long new password"
-
-
-@pytest.fixture(autouse=True)
-def fresh_limits():
-    clear_signup_limits()
-    yield
-    clear_signup_limits()
 
 
 def sign_up(browser, email="founder@neworg.example", organization="New Org", program="New Program", **changes):

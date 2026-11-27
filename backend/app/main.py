@@ -13,7 +13,9 @@ from .auth import (
     COOKIE,
     LOCK_MINUTES,
     SESSION_DAYS,
+    check_limit,
     check_signup_limit,
+    client_key,
     end_session,
     find_user,
     is_locked,
@@ -27,6 +29,7 @@ from .clock import cohort_today
 from .config import settings
 from .db import get_session
 from .seed import reset
+from .services import accounts
 from .services import actions
 from .services import records
 from .services import personal
@@ -372,7 +375,7 @@ def delete_field(field_id: str, session: Session = Depends(get_session), cohort:
 def profile_schema(user: m.User) -> s.Profile:
     return s.Profile(
         id=user.id, name=user.name, email=user.email, job_title=user.job_title,
-        pronouns=user.pronouns, phone=user.phone, role=user.role,
+        pronouns=user.pronouns, phone=user.phone, role=user.role, email_verified=user.email_verified,
     )
 
 
@@ -414,11 +417,24 @@ def get_me(user: m.User = Depends(require_admin)):
 
 @admin.put("/api/me", response_model=s.Profile, **api)
 def update_me(body: s.ProfileIn, session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    old_email = user.email
     actions.update_profile(session, user, body)
+    # A new address needs confirming, like at sign-up.
+    if user.email.lower() != old_email.lower():
+        user.email_verified = False
+        accounts.send_confirmation(session, user)
     session.commit()
     return profile_schema(user)
 
 
+@admin.post("/api/me/confirm-email", status_code=204)
+def resend_confirmation(session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    """Sends the confirmation link again."""
+    if user.email_verified:
+        return
+    check_limit(session, f"confirm:{user.id}", f"Too many emails sent. Wait {LOCK_MINUTES} minutes and try again.")
+    accounts.send_confirmation(session, user)
+    session.commit()
 
 
 # ---- Sign in ----
@@ -429,7 +445,8 @@ def login(body: s.LoginRequest, response: Response, session: Session = Depends(g
     user = find_user(session, body.email)
     if user is not None and is_locked(user):
         raise HTTPException(
-            status_code=429, detail=f"Too many tries. Wait {LOCK_MINUTES} minutes, or ask your manager for a new link."
+            status_code=429,
+            detail=f"Too many tries. Wait {LOCK_MINUTES} minutes, or reset your password from the sign-in page."
         )
     correct = user is not None and verify_password(body.password, user.password_hash)
     if user is not None:
@@ -460,8 +477,9 @@ def signed_in(session: Session, response: Response, user: m.User) -> s.Profile:
 @app.post("/api/auth/signup", response_model=s.Profile, **api)
 def signup(body: s.SignupRequest, request: Request, response: Response, session: Session = Depends(get_session)):
     """A new organization with its first program, cohort and manager, who is signed in."""
-    check_signup_limit(request)
+    check_signup_limit(session, request)
     user = signups.create_organization(session, body)
+    accounts.send_confirmation(session, user)
     return signed_in(session, response, user)
 
 
@@ -469,8 +487,22 @@ def signup(body: s.SignupRequest, request: Request, response: Response, session:
 
 
 
+@app.post("/api/auth/forgot", status_code=204)
+def forgot_password(body: s.ForgotPassword, request: Request, session: Session = Depends(get_session)):
+    """Emails a reset link. Answers the same whether or not the account exists."""
+    check_limit(
+        session, f"forgot:{client_key(request)}",
+        f"Too many reset emails asked for. Wait {LOCK_MINUTES} minutes and try again.",
+    )
+    accounts.send_reset(session, body.email)
+    session.commit()
 
 
+@app.post("/api/auth/confirm/{token}", response_model=s.Profile, **api)
+def confirm_email(token: str, session: Session = Depends(get_session)):
+    user = accounts.confirm(session, token)
+    session.commit()
+    return profile_schema(user)
 
 
 @app.post("/api/auth/logout", status_code=204)

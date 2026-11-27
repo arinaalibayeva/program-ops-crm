@@ -11,7 +11,7 @@ import hmac
 import secrets
 
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from . import models as m
@@ -132,13 +132,13 @@ def find_user(session: Session, email: str) -> m.User | None:
     return session.scalars(select(m.User).where(func.lower(m.User.email) == email.strip().lower())).first()
 
 
-# ---- Sign-up limits ----
-# Login locks an account after too many wrong passwords. Sign-up has no account
-# to lock yet, so it limits attempts from one computer instead, with the same
-# numbers: MAX_FAILED_LOGINS tries per LOCK_MINUTES. Kept in memory, so it
-# resets when the server restarts and each server process counts on its own.
+# ---- Limits on public actions ----
+# Login locks an account after too many wrong passwords. Sign-up and reset
+# emails have no account to lock, so they limit attempts from one computer
+# instead: settings.attempt_limit tries (5 unless changed) per LOCK_MINUTES.
+# Attempts are kept in the database, so the limits survive restarts and are
+# shared by every server process.
 
-_signup_attempts: dict[str, list[dt.datetime]] = {}
 LOCAL = {"127.0.0.1", "::1", "localhost", "testclient"}
 
 
@@ -152,16 +152,21 @@ def client_key(request: Request) -> str:
     return host
 
 
-def check_signup_limit(request: Request) -> None:
-    """Counts this attempt, refusing it once there have been too many recently."""
-    key = client_key(request)
-    now = dt.datetime.now(dt.timezone.utc)
-    recent = [t for t in _signup_attempts.get(key, []) if now - t < dt.timedelta(minutes=LOCK_MINUTES)]
-    if len(recent) >= MAX_FAILED_LOGINS:
-        _signup_attempts[key] = recent
-        raise HTTPException(status_code=429, detail=f"Too many sign-up attempts. Wait {LOCK_MINUTES} minutes and try again.")
-    _signup_attempts[key] = [*recent, now]
+def check_limit(session: Session, key: str, message: str) -> None:
+    """Counts this attempt and commits it, so it counts even if the request
+    then fails; refuses it once there have been too many recently."""
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=LOCK_MINUTES)
+    session.execute(delete(m.RateLimitHit).where(m.RateLimitHit.at < since))
+    recent = session.scalar(select(func.count()).select_from(m.RateLimitHit).where(m.RateLimitHit.key == key))
+    if recent >= settings.attempt_limit:
+        session.commit()
+        raise HTTPException(status_code=429, detail=message)
+    session.add(m.RateLimitHit(key=key))
+    session.commit()
 
 
-def clear_signup_limits() -> None:
-    _signup_attempts.clear()
+def check_signup_limit(session: Session, request: Request) -> None:
+    check_limit(
+        session, f"signup:{client_key(request)}",
+        f"Too many sign-up attempts. Wait {LOCK_MINUTES} minutes and try again.",
+    )

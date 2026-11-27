@@ -26,14 +26,14 @@ def _expired(invite: m.Invite) -> bool:
     return as_utc(invite.expires_at) < m.now()
 
 
-def _new_link(session: Session, user: m.User, created_by: str) -> str:
+def new_password_link(session: Session, user: m.User, created_by: str | None, hours: int = INVITE_DAYS * 24) -> str:
     """Replaces any earlier link for this person and returns the new token."""
     session.execute(delete(m.Invite).where(m.Invite.user_id == user.id))
     token = secrets.token_urlsafe(32)
     session.add(
         m.Invite(
             id=token_hash(token), user_id=user.id, created_by=created_by,
-            expires_at=m.now() + dt.timedelta(days=INVITE_DAYS),
+            expires_at=m.now() + dt.timedelta(hours=hours),
         )
     )
     return token
@@ -45,7 +45,10 @@ def member_schema(session: Session, user: m.User) -> s.TeamMember:
         status = "active"
     else:
         status = "expired" if invite is None or _expired(invite) else "invited"
-    return s.TeamMember(id=user.id, name=user.name, email=user.email, role=user.role, status=status)
+    return s.TeamMember(
+        id=user.id, name=user.name, email=user.email, role=user.role, status=status,
+        email_verified=None if user.email_verified else False,
+    )
 
 
 def members(session: Session, organization_id: str) -> list[s.TeamMember]:
@@ -70,7 +73,7 @@ def invite(session: Session, inviter: m.User, body: s.InviteCreate) -> s.InviteL
     )
     session.add(user)
     session.flush()
-    token = _new_link(session, user, inviter.name)
+    token = new_password_link(session, user, inviter.name)
     session.flush()
     return s.InviteLink(member=member_schema(session, user), token=token)
 
@@ -85,7 +88,7 @@ def _member(session: Session, manager: m.User, user_id: str) -> m.User:
 def new_link(session: Session, manager: m.User, user_id: str) -> s.InviteLink:
     """A fresh link: to resend an invite, or to reset a forgotten password."""
     user = _member(session, manager, user_id)
-    token = _new_link(session, user, manager.name)
+    token = new_password_link(session, user, manager.name)
     session.flush()
     return s.InviteLink(member=member_schema(session, user), token=token)
 
@@ -111,11 +114,14 @@ def change_role(session: Session, manager: m.User, user_id: str, role: str) -> N
     user.role = role
 
 
+
+
 def remove(session: Session, manager: m.User, user_id: str) -> None:
     user = _member(session, manager, user_id)
     if user.id == manager.id:
         raise bad_request("You can't remove yourself.")
     session.execute(delete(m.Invite).where(m.Invite.user_id == user.id))
+    session.execute(delete(m.EmailToken).where(m.EmailToken.user_id == user.id))
     session.execute(delete(m.UserSession).where(m.UserSession.user_id == user.id))
     session.execute(delete(m.PersonalItem).where(m.PersonalItem.user_id == user.id))
     session.execute(update(m.Team).where(m.Team.owner_id == user.id).values(owner_id=None))
@@ -128,7 +134,10 @@ def _open_invite(session: Session, token: str) -> m.Invite:
     if invite_ is None:
         raise HTTPException(status_code=404, detail="This link isn't valid or has already been used.")
     if _expired(invite_):
-        raise HTTPException(status_code=410, detail="This link has expired. Ask your manager for a new one.")
+        raise HTTPException(
+            status_code=410,
+            detail="This link has expired. Ask for a new one from the sign-in page, or ask a manager on your team.",
+        )
     return invite_
 
 
@@ -151,6 +160,8 @@ def accept(session: Session, token: str, password: str) -> m.User:
         raise bad_request(f"Use at least {MIN_PASSWORD} characters.")
     user = session.get(m.User, invite_.user_id)
     user.password_hash = hash_password(password)
+    # The link reached their inbox, so the address is theirs.
+    user.email_verified = True
     user.failed_logins = 0
     user.locked_until = None
     session.delete(invite_)

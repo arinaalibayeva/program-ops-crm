@@ -15,6 +15,8 @@ export interface Profile {
   phone?: string;
   /** From the backend: manager, admin or participant. */
   role?: string;
+  /** False until they open the confirmation link emailed to them. */
+  emailVerified?: boolean;
 }
 
 // Shown if the backend can't say who's signed in, e.g. with sign-in turned off.

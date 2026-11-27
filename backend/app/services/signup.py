@@ -56,9 +56,10 @@ def create_organization(session: Session, body: s.SignupRequest) -> m.User:
         id=new_id("cohort"), program_id=program.id, name=term_name(today),
         start_date=today, end_date=today + dt.timedelta(weeks=FIRST_COHORT_WEEKS),
     )
+    # Unconfirmed until they open the link emailed to them.
     user = m.User(
         id=new_id("user"), organization_id=organization.id, name=name, email=email, role="manager",
-        password_hash=hash_password(body.password),
+        password_hash=hash_password(body.password), email_verified=False,
     )
     session.add(organization)
     session.flush()

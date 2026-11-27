@@ -610,6 +610,7 @@ class ProfileIn(CamelModel):
 class Profile(ProfileIn):
     id: str
     role: str
+    email_verified: bool = True
 
 
 class PersonalItem(CamelModel):
@@ -643,6 +644,8 @@ class TeamMember(CamelModel):
     email: str
     role: str
     status: Literal["active", "invited", "expired"]
+    # False while they haven't confirmed their email; left out once they have.
+    email_verified: bool | None = None
 
 
 class InviteCreate(CamelModel):
@@ -703,6 +706,8 @@ class TeamCreate(CamelModel):
 
 
 
+class ForgotPassword(CamelModel):
+    email: str
 
 
 

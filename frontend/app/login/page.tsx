@@ -118,8 +118,10 @@ export default function LoginPage() {
               <Button type="submit" size="lg" disabled={sending} className="h-11 w-full">
                 {sending ? "Signing in…" : "Sign in"}
               </Button>
-              <p className="text-center text-xs text-muted-foreground">
-                Forgot your password? Ask a manager on your team to send you a new sign-in link.
+              <p className="text-center text-sm">
+                <Link href="/forgot" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  Forgot your password?
+                </Link>
               </p>
             </form>
           )}

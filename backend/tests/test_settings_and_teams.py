@@ -5,7 +5,6 @@ import datetime as dt
 import pytest
 from fastapi.testclient import TestClient
 
-from app.auth import clear_signup_limits
 from app.clock import today_in
 from app.config import settings
 from app.main import app
@@ -13,13 +12,6 @@ from app.main import app
 PASSWORD = "a long new password"
 # Far apart, so they're often on different dates.
 EAST, WEST = "Pacific/Kiritimati", "Pacific/Pago_Pago"
-
-
-@pytest.fixture(autouse=True)
-def fresh_limits():
-    clear_signup_limits()
-    yield
-    clear_signup_limits()
 
 
 def new_org(browser: TestClient, email="boss@neworg.example", timezone: str | None = EAST) -> dict:
