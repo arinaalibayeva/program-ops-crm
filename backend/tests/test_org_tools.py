@@ -271,3 +271,41 @@ def test_teams_that_lose_members_cannot_meet_their_size_rule(client, session_fac
     status = client.get("/api/statuses").json()["teams"]["team-1"]
     result = next(r for r in status["results"] if r["reason"].startswith("Down to"))
     assert result["status"] == "missing"
+
+
+# ---- Importing participant fields ----
+
+
+def test_import_keeps_field_values(anonymous):
+    sign_up(anonymous, template="hackathon")
+    fields = {f["label"]: f["id"] for f in anonymous.get("/api/cohort").json()["fields"]}
+    row = {"name": "Ada", "email": "ada@x.example", "fields": {
+        fields["Skills"]: ["Design", "Data"], fields["T-shirt size"]: "M", fields["Dietary needs"]: "Vegan",
+        "field-from-elsewhere": "dropped",
+    }}
+    data = anonymous.post("/api/participants", json={"rows": [row]}).json()["data"]
+    saved = data["enrollments"][0]["fields"]
+    assert saved == {fields["Skills"]: ["Design", "Data"], fields["T-shirt size"]: "M", fields["Dietary needs"]: "Vegan"}
+
+
+@pytest.mark.parametrize(
+    ("label", "value"),
+    [("T-shirt size", "Huge"), ("Skills", ["Juggling"]), ("T-shirt size", 3)],
+)
+def test_import_refuses_values_that_dont_fit(anonymous, label, value):
+    sign_up(anonymous, template="hackathon")
+    fields = {f["label"]: f["id"] for f in anonymous.get("/api/cohort").json()["fields"]}
+    row = {"name": "Ada", "email": "ada@x.example", "fields": {fields[label]: value}}
+    response = anonymous.post("/api/participants", json={"rows": [row]})
+    assert response.status_code == 400 and label in response.json()["detail"]
+    assert anonymous.get("/api/cohort").json()["enrollments"] == []  # nothing half-imported
+
+
+def test_import_needs_required_fields(client):
+    field = client.post("/api/fields", json={"label": "Student ID", "type": "text", "required": True}).json()["fields"]
+    field_id = next(f["id"] for f in field if f["label"] == "Student ID")
+    missing = client.post("/api/participants", json={"rows": [{"name": "Ada", "email": "ada@x.example"}]})
+    assert missing.status_code == 400 and "Student ID" in missing.json()["detail"]
+    ok = client.post("/api/participants", json={"rows": [{"name": "Ada", "email": "ada@x.example",
+                                                          "fields": {field_id: "S123"}}]})
+    assert ok.json()["added"] == 1

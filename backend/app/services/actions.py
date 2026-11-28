@@ -585,19 +585,55 @@ def update_participant(
         session.add(m.Exemption(requirement_id=requirement_id, subject_id=enrollment.id, reason=reason.strip() or None))
 
 
+def _valid_value(field: m.FieldDefinition, value: object) -> bool:
+    """Whether a value suits the field's type, like a number for a number field."""
+    if field.type == "checkbox":
+        return isinstance(value, bool)
+    if field.type == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if field.type == "multi_select":
+        return isinstance(value, list) and all(v in (field.options or []) for v in value)
+    if not isinstance(value, str):
+        return False
+    if field.type == "select":
+        return value in (field.options or [])
+    if field.type == "date":
+        try:
+            dt.date.fromisoformat(value)
+        except ValueError:
+            return False
+    return True
 
 
+def _imported_fields(fields: list[m.FieldDefinition], values: dict, who: str) -> dict:
+    """An imported person's field values: only this program's fields, each of the
+    right type, and every required one filled in."""
+    by_id = {f.id: f for f in fields}
+    kept = {k: v for k, v in values.items() if k in by_id and not _is_empty(v)}
+    for key, value in kept.items():
+        if not _valid_value(by_id[key], value):
+            raise bad_request(f"{who}: {by_id[key].label} isn't filled in the right way.")
+    missing = [f.label for f in fields if f.required and f.type != "checkbox" and f.id not in kept]
+    if missing:
+        raise bad_request(f"{who}: fill in {', '.join(missing)}.")
+    return kept
 
 
 def add_participants(session: Session, cohort: m.Cohort, rows: list[s.NewParticipant], today: dt.date) -> int:
     """Adds people to the cohort, reusing the organization's person record when
     the email exists (a returning participant). Returns how many enrollments were created."""
     organization_id = organization_of(session, cohort)
+    fields = session.scalars(
+        select(m.FieldDefinition).where(
+            m.FieldDefinition.program_id == cohort.program_id, m.FieldDefinition.archived.is_(False)
+        )
+    ).all()
     added = 0
     for row in rows:
         name, email = row.name.strip(), row.email.strip()
         if not name or not EMAIL.match(email):
             raise bad_request(f"Each person needs a name and a valid email ({email or 'missing email'}).")
+        field_values = _imported_fields(fields, row.fields or {}, name)
         person = session.scalars(
             select(m.Person).where(m.Person.organization_id == organization_id, func.lower(m.Person.email) == email.lower())
         ).first()
@@ -612,7 +648,7 @@ def add_participants(session: Session, cohort: m.Cohort, rows: list[s.NewPartici
             continue
         enrollment = m.Enrollment(
             id=new_id("enr"), person_id=person.id, cohort_id=cohort.id, status="active",
-            joined_at=today, fields={k: v for k, v in (row.fields or {}).items() if not _is_empty(v)},
+            joined_at=today, fields=field_values,
         )
         session.add(enrollment)
         session.flush()

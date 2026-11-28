@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CheckCircle2, FileSpreadsheet, XCircle } from "lucide-react";
+import { CheckCircle2, Download, FileSpreadsheet, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -16,7 +16,10 @@ import {
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
 import { parseCsv } from "@/lib/csv";
+import { activeFields, formatFieldValue } from "@/lib/fields";
+import { csvCell, exampleValue, guessColumn, readFieldValue } from "@/lib/import-fields";
 import { useCohort } from "@/lib/store";
+import type { FieldDefinition, FieldValue } from "@/lib/types";
 
 type Field = "name" | "email" | "team";
 
@@ -54,10 +57,25 @@ Bruno Mensah,bruno.mensah@example.edu,Lantern,M27
 Noah Bergström,noah.bergstrom@example.edu,Kestrel,M28
 Noah Bergström,noah.bergstrom@example.edu,Kestrel,M28`;
 
+/** A spreadsheet with the columns this page reads, your own fields included, and an example row to replace. */
+function downloadTemplate(fields: FieldDefinition[]) {
+  const header = ["Name", "Email", "Team", ...fields.map((f) => f.label)];
+  const example = ["Ada Example", "ada@example.edu", "Otters", ...fields.map(exampleValue)];
+  const text = [header, example].map((row) => row.map(csvCell).join(",")).join("\n") + "\n";
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "participants-template.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 interface RowCheck {
   values: Record<Field, string>;
+  /** Participant field values read from the row, by field id. */
+  fields: Record<string, FieldValue>;
   error?: string;
-  warning?: string;
+  warnings: string[];
 }
 
 export default function ImportPage() {
@@ -69,6 +87,9 @@ export default function ImportPage() {
     email: -1,
     team: -1,
   });
+  // Which column fills each participant field, by field id; -1 is none.
+  const fields = useMemo(() => activeFields(data), [data]);
+  const [fieldMapping, setFieldMapping] = useState<Record<string, number>>({});
   const [result, setResult] = useState<number>();
   const [importError, setImportError] = useState<string>();
 
@@ -83,6 +104,7 @@ export default function ImportPage() {
     for (const f of FIELDS)
       guess[f.key] = lower.findIndex((h) => f.guesses.includes(h));
     setMapping(guess);
+    setFieldMapping(Object.fromEntries(fields.map((f) => [f.id, guessColumn(parsed.headers, f)])));
   }
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -105,6 +127,16 @@ export default function ImportPage() {
         email: (row[mapping.email] ?? "").trim(),
         team: (row[mapping.team] ?? "").trim(),
       };
+      const read: Record<string, FieldValue> = {};
+      const warnings: string[] = [];
+      const missing: string[] = [];
+      for (const field of fields) {
+        const column = fieldMapping[field.id] ?? -1;
+        const { value, problem } = column >= 0 ? readFieldValue(field, row[column] ?? "") : {};
+        if (value !== undefined) read[field.id] = value;
+        if (problem) warnings.push(`${problem}; left empty`);
+        if (field.required && field.type !== "checkbox" && value === undefined) missing.push(field.label);
+      }
       const email = values.email.toLowerCase();
       let error: string | undefined;
       if (!values.name) error = "Missing name";
@@ -112,14 +144,15 @@ export default function ImportPage() {
       else if (!/^\S+@\S+\.\S+$/.test(email)) error = "Invalid email";
       else if (seen.has(email)) error = "Duplicate row in file";
       else if (existingEmails.has(email)) error = "Already in this cohort";
+      else if (missing.length) error = `Missing ${missing.join(", ")}`;
       seen.add(email);
-      const warning =
-        !error && values.team && !teamNames.has(values.team.toLowerCase())
-          ? `New team "${values.team}" will be created`
-          : undefined;
-      return { values, error, warning };
+      if (values.team && !teamNames.has(values.team.toLowerCase())) {
+        warnings.push(`New team "${values.team}" will be created`);
+      }
+      return { values, fields: read, error, warnings };
     });
-  }, [csv, mapping, data]);
+  }, [csv, mapping, fieldMapping, fields, data]);
+  const shownFields = fields.filter((f) => (fieldMapping[f.id] ?? -1) >= 0);
 
   const valid = checked.filter((r) => !r.error);
   const mappingComplete = FIELDS.every(
@@ -129,7 +162,7 @@ export default function ImportPage() {
   async function runImport() {
     setImportError(undefined);
     try {
-      setResult(await addParticipants(valid.map((r) => r.values)));
+      setResult(await addParticipants(valid.map((r) => ({ ...r.values, fields: r.fields }))));
       setCsv(undefined);
     } catch (e) {
       setImportError((e as Error).message);
@@ -171,6 +204,9 @@ export default function ImportPage() {
               className="hidden"
             />
           </label>
+          <Button variant="outline" onClick={() => downloadTemplate(fields)}>
+            <Download /> Download template
+          </Button>
           <Button
             variant="ghost"
             onClick={() => load(SAMPLE_CSV, "sample.csv")}
@@ -178,7 +214,8 @@ export default function ImportPage() {
             Use a sample file
           </Button>
           <span className="text-xs text-muted-foreground">
-            Excel files: use File → Save as → CSV for now.
+            The template has a column for Name, Email, Team and each of your participant fields. Only
+            Name and Email are needed. Excel files: use File → Save as → CSV for now.
           </span>
         </CardContent>
       </Card>
@@ -212,12 +249,43 @@ export default function ImportPage() {
                   </NativeSelect>
                 </label>
               ))}
+              {fields.length > 0 && (
+                <div className="space-y-3 border-t pt-4 sm:col-span-3">
+                  <div className="text-sm font-medium">Your participant fields</div>
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    {fields.map((f) => (
+                      <label key={f.id} className="space-y-1.5 text-sm">
+                        <span>
+                          {f.label}
+                          {f.required && <span className="text-muted-foreground"> (required)</span>}
+                        </span>
+                        <NativeSelect
+                          value={fieldMapping[f.id] ?? -1}
+                          onChange={(e) => setFieldMapping({ ...fieldMapping, [f.id]: Number(e.target.value) })}
+                          className="w-full"
+                        >
+                          <option value={-1}>— Not in file —</option>
+                          {csv.headers.map((h, i) => (
+                            <option key={i} value={i}>
+                              {h}
+                            </option>
+                          ))}
+                        </NativeSelect>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
               <p className="text-xs text-muted-foreground sm:col-span-3">
-                Other columns (
+                Columns not used (
                 {csv.headers
-                  .filter((_, i) => !Object.values(mapping).includes(i))
+                  .filter((_, i) => !Object.values(mapping).includes(i) && !Object.values(fieldMapping).includes(i))
                   .join(", ") || "none"}
-                ) will be kept as extra profile fields once the backend exists.
+                ) are left out. To keep one, first{" "}
+                <Link href="/admin/participants/fields" className="underline">
+                  add it as a participant field
+                </Link>
+                .
               </p>
             </CardContent>
           </Card>
@@ -251,6 +319,9 @@ export default function ImportPage() {
                       <TableHead>Name</TableHead>
                       <TableHead>Email</TableHead>
                       <TableHead>Team</TableHead>
+                      {shownFields.map((f) => (
+                        <TableHead key={f.id}>{f.label}</TableHead>
+                      ))}
                       <TableHead className="pr-4">Check</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -270,15 +341,22 @@ export default function ImportPage() {
                         <TableCell>{row.values.name || "—"}</TableCell>
                         <TableCell>{row.values.email || "—"}</TableCell>
                         <TableCell>{row.values.team || "—"}</TableCell>
+                        {shownFields.map((f) => (
+                          <TableCell key={f.id}>{formatFieldValue(f, row.fields[f.id])}</TableCell>
+                        ))}
                         <TableCell className="pr-4 text-xs">
                           {row.error ? (
                             <span className="flex items-center gap-1 text-red-700 dark:text-red-400">
                               <XCircle className="size-3.5" /> {row.error}
                             </span>
                           ) : (
-                            <span className="flex items-center gap-1 text-primary">
-                              <CheckCircle2 className="size-3.5" />{" "}
-                              {row.warning ?? "Ready"}
+                            <span className="flex items-start gap-1 text-primary">
+                              <CheckCircle2 className="mt-px size-3.5 shrink-0" />
+                              <span>
+                                {row.warnings.length === 0
+                                  ? "Ready"
+                                  : row.warnings.map((w) => <span key={w} className="block">{w}</span>)}
+                              </span>
                             </span>
                           )}
                         </TableCell>
