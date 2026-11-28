@@ -201,13 +201,20 @@ export function deleteForm(d: CohortData, id: string): CohortData {
 }
 
 export function deleteEvent(d: CohortData, id: string): CohortData {
+  return {
+    ...unlinkRecords(d, "event", id),
+    events: d.events.filter((e) => e.id !== id),
+    attendance: d.attendance.filter((a) => a.eventId !== id),
+  };
+}
+
+/** Takes an event or team out of every record field that links to it. */
+export function unlinkRecords(d: CohortData, linkTo: "event" | "team", id: string): CohortData {
   const linkFields = new Set(
-    d.recordTypes.flatMap((t) => t.fields.filter((f) => f.type === "link" && f.linkTo === "event").map((f) => f.id)),
+    d.recordTypes.flatMap((t) => t.fields.filter((f) => f.type === "link" && f.linkTo === linkTo).map((f) => f.id)),
   );
   return {
     ...d,
-    events: d.events.filter((e) => e.id !== id),
-    attendance: d.attendance.filter((a) => a.eventId !== id),
     records: d.records.map((r) => {
       const hit = Object.keys(r.values).some((key) => linkFields.has(key) && linkedIds(r.values[key]).includes(id));
       if (!hit) return r;

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { use } from "react";
 import { ArrowLeft } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Notes } from "@/components/notes";
 import { OwnerSelect } from "@/components/owner-select";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { StatusCard } from "@/components/status-card";
+import { DeleteTeamButton, ManageMembersButton, RenameTeamButton } from "@/components/team-manage";
 import { Timeline } from "@/components/timeline";
 import { LinkedRecords, TrackedNumbers } from "@/components/records/related";
 import { formatEventTime, takesAttendance } from "@/lib/events";
@@ -51,13 +52,17 @@ export default function TeamPage({
           </span>
         }
         actions={
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            Assigned to
-            <OwnerSelect
-              value={team.ownerId}
-              onChange={(ownerId) => setTeamOwner(id, ownerId)}
-            />
-          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              Assigned to
+              <OwnerSelect
+                value={team.ownerId}
+                onChange={(ownerId) => setTeamOwner(id, ownerId)}
+              />
+            </label>
+            <RenameTeamButton team={team} />
+            <DeleteTeamButton team={team} />
+          </div>
         }
       />
 
@@ -86,8 +91,16 @@ export default function TeamPage({
             <Card>
               <CardHeader>
                 <CardTitle>Members ({members.length})</CardTitle>
+                <CardAction>
+                  <ManageMembersButton team={team} />
+                </CardAction>
               </CardHeader>
               <CardContent className="px-0">
+                {members.length === 0 && (
+                  <p className="px-4 text-sm text-muted-foreground">
+                    No one yet. Choose Change members to add people.
+                  </p>
+                )}
                 <ul className="divide-y">
                   {members.map((m) => {
                     const person = personFor(m.id)!;

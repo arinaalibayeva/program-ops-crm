@@ -23,6 +23,7 @@ import type {
   NewRecordType,
   NewRule,
 } from "./record-actions";
+import * as teams from "./team-actions";
 import { todayIn } from "./time";
 import type {
   CohortData,
@@ -125,6 +126,11 @@ interface CohortContextValue {
   setTeamOwner: (teamId: string, ownerId: string | undefined) => void;
   /** Returns the new team's id so pages can open it. */
   addTeam: (name: string) => string;
+  renameTeam: (teamId: string, name: string) => void;
+  /** Makes these the team's members; others leave it, and people added leave their old team. */
+  setTeamMembers: (teamId: string, enrollmentIds: string[]) => void;
+  /** Its members stay in the cohort without a team. */
+  deleteTeam: (teamId: string) => void;
   /** Managers only; the backend refuses anyone else. */
   updateSettings: (patch: SettingsPatch) => void;
   // Custom record types. Adds return the new id so pages can open it.
@@ -451,6 +457,21 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     return id;
   }, [sync]);
 
+  const renameTeam = useCallback((teamId: string, name: string) => {
+    setData((d) => teams.renameTeam(d, teamId, name));
+    sync(() => api(`/teams/${teamId}`, { method: "PATCH", body: { name } }));
+  }, [sync]);
+
+  const setTeamMembers = useCallback((teamId: string, enrollmentIds: string[]) => {
+    setData((d) => teams.setTeamMembers(d, teamId, enrollmentIds));
+    sync(() => api(`/teams/${teamId}/members`, { method: "PUT", body: { enrollmentIds } }));
+  }, [sync]);
+
+  const deleteTeam = useCallback((teamId: string) => {
+    setData((d) => teams.deleteTeam(d, teamId));
+    sync(() => api(`/teams/${teamId}`, { method: "DELETE" }));
+  }, [sync]);
+
   const updateSettings = useCallback((patch: SettingsPatch) => {
     setData((d) => ({
       ...d,
@@ -654,6 +675,9 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     setProjectPartner,
     setTeamOwner,
     addTeam,
+    renameTeam,
+    setTeamMembers,
+    deleteTeam,
     updateSettings,
     addRecordType,
     updateRecordType,

@@ -196,12 +196,23 @@ def _record_by(data: CohortData, req: Requirement, subject_id: str) -> Requireme
 
 
 def _team_min_size(data: CohortData, req: Requirement, team_id: str) -> RequirementResult:
-    count = len(active_members(data, team_id))
+    """Met at the minimum. Below it, a team that has lost members can't meet it,
+    but one still being put together is only at risk, or on track while empty."""
+    active = active_members(data, team_id)
+    count = len(active)
     min_active = req.params["minActive"]
     if count >= min_active:
         return RequirementResult(requirement_id=req.id, status="met", reason=f"{count} active members")
+    active_ids = {e.id for e in active}
+    lost_members = any(m.team_id == team_id and m.enrollment_id not in active_ids for m in data.memberships)
+    if lost_members:
+        return RequirementResult(
+            requirement_id=req.id, status="missing", reason=f"Down to {count} active members (min {min_active})"
+        )
+    if count == 0:
+        return RequirementResult(requirement_id=req.id, status="on_track", reason=f"No members yet (needs {min_active})")
     return RequirementResult(
-        requirement_id=req.id, status="missing", reason=f"Down to {count} active members (min {min_active})"
+        requirement_id=req.id, status="at_risk", reason=f"{count} of {min_active} members so far"
     )
 
 

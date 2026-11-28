@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { Plus, Upload, UsersRound } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -92,7 +93,7 @@ export default function TeamsPage() {
             </>
           }
         >
-          Make a team here, then put people on it from their participant page. Or import a
+          Make a team here, then add people to it from the team&apos;s page. Or import a
           spreadsheet with a Team column to make teams and fill them in one go.
         </EmptyState>
       ) : (
@@ -199,7 +200,7 @@ export default function TeamsPage() {
   );
 }
 
-/** Makes an empty team. People join it from their participant page (Edit, then Team). */
+/** Makes an empty team and opens it, so people can be added straight away. */
 function NewTeamDialog({
   open,
   onOpenChange,
@@ -208,6 +209,7 @@ function NewTeamDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { data, addTeam } = useCohort();
+  const router = useRouter();
   const [name, setName] = useState("");
   const [error, setError] = useState<string>();
 
@@ -226,8 +228,9 @@ function NewTeamDialog({
     if (data.teams.some((t) => t.name.toLowerCase() === trimmed.toLowerCase())) {
       return setError("There's already a team with this name.");
     }
-    addTeam(trimmed);
+    const id = addTeam(trimmed);
     close(false);
+    router.push(`/admin/teams/${id}`);
   }
 
   return (
@@ -237,7 +240,7 @@ function NewTeamDialog({
           <DialogHeader>
             <DialogTitle>New team</DialogTitle>
             <DialogDescription>
-              To put someone on it, open their participant page, choose Edit, then pick the team.
+              After creating it, choose Change members on the team&apos;s page to add people.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">

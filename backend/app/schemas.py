@@ -698,8 +698,14 @@ class TeamCreate(CamelModel):
     name: str
 
 
+class TeamRename(CamelModel):
+    name: str
 
 
+class TeamMembers(CamelModel):
+    """Who's on a team now. Anyone left out leaves it; anyone added leaves their old team."""
+
+    enrollment_ids: list[str]
 
 
 

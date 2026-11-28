@@ -45,6 +45,64 @@ def active_team(data: dict, enrollment_id: str) -> str | None:
     )
 
 
+# ---- Teams ----
+
+
+def test_rename_a_team(client):
+    data = client.patch("/api/teams/team-1", json={"name": "  Lighthouse "}).json()
+    assert next(t for t in data["teams"] if t["id"] == "team-1")["name"] == "Lighthouse"
+    other = data["teams"][1]["name"]
+    refused = client.patch("/api/teams/team-1", json={"name": other.upper()})
+    assert refused.status_code == 400 and "already a team" in refused.json()["detail"]
+    assert client.patch("/api/teams/team-1", json={"name": " "}).status_code == 400
+    # Keeping its own name in other capitals is fine.
+    assert client.patch("/api/teams/team-1", json={"name": "LIGHTHOUSE"}).status_code == 200
+
+
+def test_set_team_members_keeps_history(client):
+    before = client.get("/api/cohort").json()
+    other_team = before["teams"][1]["id"]
+    mover = next(x["enrollmentId"] for x in before["memberships"] if x["teamId"] == other_team and not x.get("endDate"))
+    current = [x["enrollmentId"] for x in before["memberships"] if x["teamId"] == "team-1" and not x.get("endDate")]
+    leaving = current[0]
+
+    data = client.put("/api/teams/team-1/members", json={"enrollmentIds": [*current[1:], mover]}).json()
+    assert active_team(data, mover) == "team-1"
+    assert active_team(data, leaving) is None
+    # The old memberships are ended, not deleted.
+    today = data["today"]
+    ended = [x for x in data["memberships"] if x["enrollmentId"] in (mover, leaving) and x.get("endDate")]
+    assert {x["endDate"] for x in ended} == {today}
+    assert {x["teamId"] for x in ended} == {"team-1", other_team}
+
+
+def test_set_team_members_refuses_unknown_people(client):
+    assert client.put("/api/teams/team-1/members", json={"enrollmentIds": ["enr-nope"]}).status_code == 404
+
+
+def test_delete_a_team(client, session_factory):
+    client.post("/api/notes", json={"subjectType": "team", "subjectId": "team-1", "body": "About Harbor"})
+    data = client.delete("/api/teams/team-1").json()
+    assert "team-1" not in {t["id"] for t in data["teams"]}
+    assert not [x for x in data["memberships"] if x["teamId"] == "team-1"]
+    assert not [n for n in data["notes"] if n["subjectId"] == "team-1"]
+    # Its members are still in the cohort, now without a team.
+    assert "enr-1" in {e["id"] for e in data["enrollments"]}
+    assert active_team(data, "enr-1") is None
+    assert client.delete("/api/teams/team-1").status_code == 404
+
+
+def test_teams_of_another_organization_are_out_of_reach(client):
+    other = TestClient(app)
+    sign_up(other)
+    team_id = other.post("/api/teams", json={"name": "Otters"}).json()["teams"][0]["id"]
+    assert client.patch(f"/api/teams/{team_id}", json={"name": "Mine"}).status_code == 404
+    assert client.put(f"/api/teams/{team_id}/members", json={"enrollmentIds": []}).status_code == 404
+    assert client.delete(f"/api/teams/{team_id}").status_code == 404
+    # And the other way round: they can't put the demo's people on their team.
+    assert other.put(f"/api/teams/{team_id}/members", json={"enrollmentIds": ["enr-1"]}).status_code == 404
+
+
 # ---- Templates ----
 
 
@@ -175,3 +233,41 @@ def test_public_demo_signs_in_as_an_admin_visitor(anonymous, monkeypatch):
     assert anonymous.patch("/api/settings", json={"programName": "Mine"}).status_code == 403
     # A second visitor reuses the same account.
     assert TestClient(app).post("/api/auth/demo").json()["id"] == profile["id"]
+
+
+# ---- Team size while a team is being put together ----
+
+
+def test_new_teams_are_not_failing_their_size_rule(anonymous):
+    sign_up(anonymous, template="fellowship")  # needs teams of at least 3
+    for name, email in [("Ada", "ada@x.example"), ("Grace", "grace@x.example")]:
+        anonymous.post("/api/participants", json={"rows": [{"name": name, "email": email}]})
+    data = anonymous.post("/api/teams", json={"name": "Otters"}).json()
+    team = data["teams"][0]["id"]
+    people = [e["id"] for e in data["enrollments"]]
+
+    def size_result():
+        status = anonymous.get("/api/statuses").json()["teams"][team]
+        return next(r for r in status["results"] if r["reason"].count("member"))
+
+    empty = size_result()
+    assert (empty["status"], empty["reason"]) == ("on_track", "No members yet (needs 3)")
+
+    anonymous.put(f"/api/teams/{team}/members", json={"enrollmentIds": people})
+    growing = size_result()
+    assert (growing["status"], growing["reason"]) == ("at_risk", "2 of 3 members so far")
+
+    # Someone who joined today and leaves today never really joined, so it's still growing.
+    anonymous.put(f"/api/teams/{team}/members", json={"enrollmentIds": people[:1]})
+    assert size_result()["status"] == "at_risk"
+
+
+def test_teams_that_lose_members_cannot_meet_their_size_rule(client, session_factory):
+    client.post("/api/requirements", json={"name": "Team of 6", "scope": "team", "type": "team_min_size",
+                                           "params": {"minActive": 6}})
+    data = client.get("/api/cohort").json()
+    members = [x["enrollmentId"] for x in data["memberships"] if x["teamId"] == "team-1" and not x.get("endDate")]
+    client.put("/api/teams/team-1/members", json={"enrollmentIds": members[1:]})
+    status = client.get("/api/statuses").json()["teams"]["team-1"]
+    result = next(r for r in status["results"] if r["reason"].startswith("Down to"))
+    assert result["status"] == "missing"
