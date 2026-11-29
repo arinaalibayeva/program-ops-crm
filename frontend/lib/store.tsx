@@ -23,6 +23,7 @@ import type {
   NewRecordType,
   NewRule,
 } from "./record-actions";
+import { startNextCohort as nextCohort, type NewCohort } from "./next-cohort";
 import * as teams from "./team-actions";
 import { todayIn } from "./time";
 import type {
@@ -133,6 +134,8 @@ interface CohortContextValue {
   deleteTeam: (teamId: string) => void;
   /** Managers only; the backend refuses anyone else. */
   updateSettings: (patch: SettingsPatch) => void;
+  /** Managers only. The app then shows the new cohort; the old one's data is kept. */
+  startNextCohort: (cohort: NewCohort) => void;
   // Custom record types. Adds return the new id so pages can open it.
   addRecordType: (input: NewRecordType) => string;
   updateRecordType: (id: string, patch: Partial<NewRecordType>) => void;
@@ -472,6 +475,11 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     sync(() => api(`/teams/${teamId}`, { method: "DELETE" }));
   }, [sync]);
 
+  const startNextCohort = useCallback((cohort: NewCohort) => {
+    setData((d) => nextCohort(d, cohort, newId));
+    sync(() => api("/cohorts", { body: cohort }));
+  }, [sync]);
+
   const updateSettings = useCallback((patch: SettingsPatch) => {
     setData((d) => ({
       ...d,
@@ -679,6 +687,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     setTeamMembers,
     deleteTeam,
     updateSettings,
+    startNextCohort,
     addRecordType,
     updateRecordType,
     deleteRecordType,

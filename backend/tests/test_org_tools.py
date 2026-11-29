@@ -103,6 +103,66 @@ def test_teams_of_another_organization_are_out_of_reach(client):
     assert other.put(f"/api/teams/{team_id}/members", json={"enrollmentIds": ["enr-1"]}).status_code == 404
 
 
+# ---- Next cohort ----
+
+
+def next_cohort(client, **changes):
+    body = {"name": "Spring 2027", "startDate": "2027-01-11", "endDate": "2027-05-07", **changes}
+    return client.post("/api/cohorts", json=body)
+
+
+def test_start_next_cohort_with_copies(client):
+    before = client.get("/api/cohort").json()
+    response = next_cohort(client, copyRequirements=True, copyEvents=True, carryParticipants=True)
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["cohort"]["name"] == "Spring 2027"
+    assert client.get("/api/cohort").json()["cohort"]["id"] == data["cohort"]["id"]  # it's current now
+
+    gap = dt.date(2027, 1, 11) - dt.date.fromisoformat(before["cohort"]["startDate"])
+    assert [r["name"] for r in data["requirements"]] == [r["name"] for r in before["requirements"]]
+    old_due = next(r for r in before["requirements"] if r["id"] == "req-6")["params"]["dueDate"]
+    new_due = next(r for r in data["requirements"] if r["name"] == "User research plan")["params"]["dueDate"]
+    assert dt.date.fromisoformat(new_due) == dt.date.fromisoformat(old_due) + gap
+
+    assert len(data["events"]) == len(before["events"])
+    assert not {e["checkinToken"] for e in data["events"]} & {e["checkinToken"] for e in before["events"]}
+    assert data["events"][0]["date"] == (dt.date.fromisoformat(before["events"][0]["date"]) + gap).isoformat()
+
+    active = [e for e in before["enrollments"] if e["status"] == "active"]
+    assert len(data["enrollments"]) == len(active)
+    assert {e["personId"] for e in data["enrollments"]} == {e["personId"] for e in active}
+    # Teams, attendance and ticked requirements start fresh; partners and fields carry over.
+    assert data["teams"] == [] and data["attendance"] == [] and data["completions"] == []
+    assert len(data["partners"]) == len(before["partners"]) and len(data["fields"]) == len(before["fields"])
+
+
+def test_start_next_cohort_empty(client):
+    data = next_cohort(client, copyRequirements=False).json()
+    assert data["requirements"] == [] and data["events"] == [] and data["enrollments"] == []
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"name": " "}, "Enter a name"),
+        ({"name": "fall 2026"}, "already has a cohort"),
+        ({"endDate": "2027-01-01"}, "end date must be after"),
+        ({"startDate": "2026-08-01", "endDate": "2026-12-01"}, "must start after"),
+    ],
+)
+def test_next_cohort_checks(client, changes, message):
+    response = next_cohort(client, **changes)
+    assert response.status_code == 400 and message in response.json()["detail"]
+
+
+def test_only_managers_start_cohorts(client, session_factory):
+    with session_factory() as s:
+        s.get(m.User, "user-admin").role = "admin"
+        s.commit()
+    assert next_cohort(client).status_code == 403
+
+
 # ---- Templates ----
 
 

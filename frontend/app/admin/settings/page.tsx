@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
+import { NextCohortCard } from "@/components/settings/next-cohort";
 import { formatDate } from "@/lib/format";
 import { useProfile } from "@/lib/profile";
 import { useCohort, type SettingsPatch } from "@/lib/store";
@@ -37,11 +38,15 @@ export default function SettingsPage() {
         title="Program settings"
         description={
           canEdit
-            ? "Names, dates and time zone for your program."
-            : "Only a manager can change these. Ask one if something needs updating."
+              ? "Names, dates and time zone for your program."
+              : "Only a manager can change these. Ask one if something needs updating."
         }
       />
-      <SettingsForm saved={saved} canEdit={canEdit} />
+      {/* Keyed by cohort, so starting the next one resets the form to its values. */}
+      <SettingsForm key={data.cohort.id} saved={saved} canEdit={canEdit} />
+      <div className="mt-5 space-y-5">
+        <NextCohortCard canEdit={canEdit} />
+      </div>
     </div>
   );
 }

@@ -708,6 +708,17 @@ class TeamMembers(CamelModel):
     enrollment_ids: list[str]
 
 
+class NewCohort(CamelModel):
+    """The next cohort of the program. Fields, partners and record types belong to
+    the program, so they carry over by themselves; these say what else to bring."""
+
+    name: str
+    start_date: dt.date
+    end_date: dt.date
+    copy_requirements: bool = True
+    copy_events: bool = False
+    # Enroll everyone still active in the current cohort.
+    carry_participants: bool = False
 
 
 

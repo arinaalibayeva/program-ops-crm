@@ -32,6 +32,7 @@ from .db import get_session
 from .seed import reset
 from .services import accounts
 from .services import actions
+from .services import cohorts
 from .services import records
 from .services import personal
 from .services import program_settings
@@ -281,6 +282,15 @@ def update_settings(
 
 
 
+@admin.post("/api/cohorts", response_model=s.CohortData, **api)
+def start_next_cohort(
+    body: s.NewCohort,
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+    manager: m.User = Depends(require_manager),
+):
+    """Starts the program's next cohort, which the app then shows instead of this one."""
+    return saved(session, cohorts.start_next(session, cohort, body))
 
 
 
