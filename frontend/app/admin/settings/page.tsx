@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
+import { CohortListCard } from "@/components/settings/cohort-list";
 import { NextCohortCard } from "@/components/settings/next-cohort";
 import { formatDate } from "@/lib/format";
 import { useProfile } from "@/lib/profile";
@@ -18,10 +19,11 @@ import { useCohort, type SettingsPatch } from "@/lib/store";
 import { allTimeZones, timeZoneLabel } from "@/lib/time";
 
 export default function SettingsPage() {
-  const { data } = useCohort();
+  const { data, viewing } = useCohort();
   const { profile } = useProfile();
   // Without the backend there's no sign-in, so the one person here can change everything.
-  const canEdit = !profile?.role || profile.role === "manager";
+  // A past cohort can only be looked at.
+  const canEdit = (!profile?.role || profile.role === "manager") && !viewing;
 
   // What's saved. The form starts from it and compares against it to know what changed.
   const saved = {
@@ -37,7 +39,9 @@ export default function SettingsPage() {
       <PageHeader
         title="Program settings"
         description={
-          canEdit
+          viewing
+            ? "You're looking at a past cohort, so these can't be changed."
+            : canEdit
               ? "Names, dates and time zone for your program."
               : "Only a manager can change these. Ask one if something needs updating."
         }
@@ -45,7 +49,8 @@ export default function SettingsPage() {
       {/* Keyed by cohort, so starting the next one resets the form to its values. */}
       <SettingsForm key={data.cohort.id} saved={saved} canEdit={canEdit} />
       <div className="mt-5 space-y-5">
-        <NextCohortCard canEdit={canEdit} />
+        <CohortListCard />
+        {!viewing && <NextCohortCard canEdit={canEdit} />}
       </div>
     </div>
   );

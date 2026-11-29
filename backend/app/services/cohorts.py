@@ -10,6 +10,7 @@ are copied only when asked, with dates moved by the gap between the two starts.
 import datetime as dt
 import secrets
 
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -29,8 +30,27 @@ def _shift(value: str | None, by: dt.timedelta) -> str | None:
         return value
 
 
+def all_cohorts(session: Session, organization_id: str, current: m.Cohort) -> list[s.CohortSummary]:
+    """Every cohort of the organization's programs, newest first."""
+    cohorts = session.scalars(
+        select(m.Cohort)
+        .join(m.Program, m.Program.id == m.Cohort.program_id)
+        .where(m.Program.organization_id == organization_id)
+        .order_by(m.Cohort.start_date.desc())
+    )
+    return [
+        s.CohortSummary(id=c.id, name=c.name, start_date=c.start_date, end_date=c.end_date, current=c.id == current.id)
+        for c in cohorts
+    ]
 
 
+def past_cohort(session: Session, organization_id: str, cohort_id: str) -> m.Cohort:
+    """One of the organization's cohorts, to look at; 404 for anyone else's."""
+    cohort = session.get(m.Cohort, cohort_id)
+    program = session.get(m.Program, cohort.program_id) if cohort else None
+    if program is None or program.organization_id != organization_id:
+        raise HTTPException(status_code=404, detail="Cohort not found.")
+    return cohort
 
 
 def start_next(session: Session, current: m.Cohort, body: s.NewCohort) -> m.Cohort:

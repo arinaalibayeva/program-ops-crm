@@ -721,6 +721,13 @@ class NewCohort(CamelModel):
     carry_participants: bool = False
 
 
+class CohortSummary(CamelModel):
+    id: str
+    name: str
+    start_date: dt.date
+    end_date: dt.date
+    # The one the app shows and changes; the rest can only be looked at.
+    current: bool
 
 
 class ForgotPassword(CamelModel):

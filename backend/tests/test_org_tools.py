@@ -369,3 +369,30 @@ def test_import_needs_required_fields(client):
     ok = client.post("/api/participants", json={"rows": [{"name": "Ada", "email": "ada@x.example",
                                                           "fields": {field_id: "S123"}}]})
     assert ok.json()["added"] == 1
+
+
+# ---- Looking at past cohorts ----
+
+
+def test_list_and_view_past_cohorts(client):
+    old = client.get("/api/cohort").json()
+    new = next_cohort(client).json()
+    listed = client.get("/api/cohorts").json()
+    assert [(c["name"], c["current"]) for c in listed] == [("Spring 2027", True), ("Fall 2026", False)]
+
+    past = client.get(f"/api/cohorts/{old['cohort']['id']}").json()
+    assert past["cohort"]["name"] == "Fall 2026" and len(past["enrollments"]) == 120
+    # Changes still go to the current cohort.
+    assert client.get("/api/cohort").json()["cohort"]["id"] == new["cohort"]["id"]
+
+
+def test_other_organizations_cohorts_are_out_of_reach(client):
+    other = TestClient(app)
+    sign_up(other)
+    demo_cohort = client.get("/api/cohort").json()["cohort"]["id"]
+    assert other.get(f"/api/cohorts/{demo_cohort}").status_code == 404
+    assert other.get(f"/api/cohorts/{demo_cohort}/history").status_code == 404
+    # The demo's own admin can look at its history.
+    assert client.get(f"/api/cohorts/{demo_cohort}/history").json() == client.get("/api/history").json()
+    assert demo_cohort not in {c["id"] for c in other.get("/api/cohorts").json()}
+    assert other.get("/api/cohorts/cohort-nope").status_code == 404

@@ -76,11 +76,11 @@ export function useParticipantStatus(enrollmentId: string, draft?: ParticipantDr
 
 /** One point per finished week, plus today, fetched again after every change. */
 export function useWeeklyHistory(): WeekPoint[] {
-  const { data } = useCohort();
+  const { data, viewing } = useCohort();
   const [history, setHistory] = useState<WeekPoint[]>([]);
   // A new statuses object means the backend saved something.
   const version = data.statuses;
-  const path = "/history";
+  const path = viewing ? `/cohorts/${viewing.id}/history` : "/history";
 
   useEffect(() => {
     if (!version) return;

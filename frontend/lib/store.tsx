@@ -39,8 +39,20 @@ import type {
   SubjectStatus,
 } from "./types";
 
+const PAST_COHORT = "You're looking at a past cohort. Go back to the current one to make changes.";
+
 /** For something added a moment ago, until the backend sends its status back. */
 const NO_STATUS_YET: SubjectStatus = { status: "on_track", results: [], flags: [] };
+
+/** One of the organization's cohorts, for choosing which to look at. */
+export interface CohortSummary {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  /** The one the app shows and changes. */
+  current: boolean;
+}
 
 /** Stands in until the cohort loads; nothing is shown before then. */
 const NOT_LOADED: CohortData = {
@@ -156,6 +168,10 @@ interface CohortContextValue {
   updateForm: (id: string, patch: Partial<NewRecordForm>) => void;
   deleteForm: (id: string) => void;
   reset: () => void;
+  /** Set while a past cohort is open to look at; nothing can be changed then. */
+  viewing?: CohortSummary;
+  /** Opens a cohort to look at, or goes back to the current one. */
+  viewCohort: (cohort: CohortSummary) => Promise<void>;
   /** The last change the backend refused, shown until dismissed. */
   syncError?: string;
   clearSyncError: () => void;
@@ -179,10 +195,26 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
   const [loadError, setLoadError] = useState<string>();
   const [syncError, setSyncError] = useState<string>();
 
+  // A past cohort being looked at. Changes always go to the current cohort,
+  // so nothing can be changed until going back to it.
+  const [viewing, setViewing] = useState<CohortSummary>();
+  const readOnly = useRef(false);
+
+  /** Applies a change on screen, unless a past cohort is open. */
+  const change = useCallback((update: (d: CohortData) => CohortData) => {
+    if (readOnly.current) {
+      setSyncError(PAST_COHORT);
+      return;
+    }
+    setData(update);
+  }, []);
+
   const load = useCallback(() => {
     setLoadError(undefined);
     api<CohortData>("/cohort")
       .then((saved) => {
+        readOnly.current = false;
+        setViewing(undefined);
         setData(saved);
         setLoaded(true);
       })
@@ -196,6 +228,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
    *  says why and reloads so the screen matches the database again. */
   const sync = useCallback(
     (request: () => Promise<CohortData>) => {
+      if (readOnly.current) return;
       request()
         .then(setData)
         .catch((e: Error) => {
@@ -211,13 +244,24 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     load();
   }, [load]);
 
+  const viewCohort = useCallback(
+    async (cohort: CohortSummary) => {
+      if (cohort.current) return load();
+      const past = await api<CohortData>(`/cohorts/${cohort.id}`);
+      readOnly.current = true;
+      setViewing(cohort);
+      setData(past);
+    },
+    [load],
+  );
+
   // Move to the new day when the date changes where the program runs, for
   // pages left open overnight. Checked every minute and on coming back to the
   // tab; each new date is fetched once, so a wrong computer clock can't loop.
   const lastDateTried = useRef<string>(undefined);
   const timezone = data.organization?.timezone;
   useEffect(() => {
-    if (!loaded || data.demo || !timezone) return;
+    if (!loaded || data.demo || !timezone || viewing) return;
     const zone = timezone;
     function check() {
       const now = todayIn(zone);
@@ -234,7 +278,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("focus", check);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [loaded, data.demo, data.today, timezone, load]);
+  }, [loaded, data.demo, data.today, timezone, viewing, load]);
 
   // Statuses come from the backend with the data (see lib/statuses.ts). A change
   // shows right away and its statuses follow when the backend replies.
@@ -253,7 +297,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
   );
 
   const toggleAttendance = useCallback((eventId: string, enrollmentId: string) => {
-    setData((d) => {
+    change((d) => {
       const exists = d.attendance.some(
         (a) => a.eventId === eventId && a.enrollmentId === enrollmentId,
       );
@@ -267,10 +311,10 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       };
     });
     sync(() => api("/attendance/toggle", { body: { eventId, enrollmentId } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const toggleCompletion = useCallback((requirementId: string, subjectId: string) => {
-    setData((d) => {
+    change((d) => {
       const exists = d.completions.some(
         (c) => c.requirementId === requirementId && c.subjectId === subjectId,
       );
@@ -284,18 +328,19 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       };
     });
     sync(() => api("/completions/toggle", { body: { requirementId, subjectId } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const updateParticipant = useCallback(
     (enrollmentId: string, draft: ParticipantDraft) => {
-      setData((d) => applyDraft(d, enrollmentId, draft));
+      change((d) => applyDraft(d, enrollmentId, draft));
       sync(() => api(`/participants/${enrollmentId}`, { method: "PUT", body: draft }));
     },
-    [sync],
+    [change, sync],
   );
 
   const addParticipants = useCallback(
     async (rows: NewParticipant[]) => {
+      if (readOnly.current) throw new Error(PAST_COHORT);
       const result = await api<{ added: number; data: CohortData }>("/participants", {
         body: { rows },
       });
@@ -306,7 +351,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addEvent = useCallback<CohortContextValue["addEvent"]>((event) => {
-    setData((d) => {
+    change((d) => {
       const id = newId("ev");
       const newEvent: ProgramEvent = {
         ...event,
@@ -320,10 +365,10 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       };
     });
     sync(() => api("/events", { body: event }));
-  }, [sync]);
+  }, [change, sync]);
 
   const updateEvent = useCallback<CohortContextValue["updateEvent"]>((id, event) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       events: d.events
         .map((e) => (e.id === id ? { ...e, ...event } : e))
@@ -332,52 +377,52 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     // Undefined means "clear this"; JSON would leave it out, so it's sent as null.
     const body = Object.fromEntries(Object.entries(event).map(([k, v]) => [k, v ?? null]));
     sync(() => api(`/events/${id}`, { method: "PATCH", body }));
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteEvent = useCallback((id: string) => {
-    setData((d) => records.deleteEvent(d, id));
+    change((d) => records.deleteEvent(d, id));
     sync(() => api(`/events/${id}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addRequirement = useCallback((req: Omit<Requirement, "id">) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       requirements: [...d.requirements, { ...req, id: newId("req") } as Requirement],
     }));
     sync(() => api("/requirements", { body: req }));
-  }, [sync]);
+  }, [change, sync]);
 
   const updateRequirement = useCallback((req: Requirement) => {
-    setData((d) => ({ ...d, requirements: d.requirements.map((r) => (r.id === req.id ? req : r)) }));
+    change((d) => ({ ...d, requirements: d.requirements.map((r) => (r.id === req.id ? req : r)) }));
     const { id, ...body } = req;
     sync(() => api(`/requirements/${id}`, { method: "PUT", body }));
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteRequirement = useCallback((id: string) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       requirements: d.requirements.filter((r) => r.id !== id),
       completions: d.completions.filter((c) => c.requirementId !== id),
       exemptions: d.exemptions.filter((x) => x.requirementId !== id),
     }));
     sync(() => api(`/requirements/${id}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addField = useCallback((field: Omit<FieldDefinition, "id">) => {
-    setData((d) => ({ ...d, fields: [...d.fields, { ...field, id: newId("field") }] }));
+    change((d) => ({ ...d, fields: [...d.fields, { ...field, id: newId("field") }] }));
     sync(() => api("/fields", { body: field }));
-  }, [sync]);
+  }, [change, sync]);
 
   const updateField = useCallback<CohortContextValue["updateField"]>((id, patch) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       fields: d.fields.map((f) => (f.id === id ? { ...f, ...patch } : f)),
     }));
     sync(() => api(`/fields/${id}`, { method: "PATCH", body: patch }));
-  }, [sync]);
+  }, [change, sync]);
 
   const moveField = useCallback((id: string, toIndex: number) => {
-    setData((d) => {
+    change((d) => {
       const fields = [...d.fields];
       const from = fields.findIndex((f) => f.id === id);
       if (from === -1 || from === toIndex) return d;
@@ -386,11 +431,11 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       return { ...d, fields };
     });
     sync(() => api(`/fields/${id}/move`, { body: { toIndex } }));
-  }, [sync]);
+  }, [change, sync]);
 
   // Permanent: also removes every participant's value for the field.
   const deleteField = useCallback((id: string) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       fields: d.fields.filter((f) => f.id !== id),
       enrollments: d.enrollments.map((e) => {
@@ -401,16 +446,16 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       }),
     }));
     sync(() => api(`/fields/${id}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addNudge = useCallback<CohortContextValue["addNudge"]>((subjectId, requirementId) => {
     const id = newId("nudge");
-    setData((d) => ({
+    change((d) => ({
       ...d,
       nudges: [...(d.nudges ?? []), { id, subjectId, requirementId, sentOn: d.today }],
     }));
     sync(() => api("/nudges", { body: { id, subjectId, requirementId } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addNote = useCallback<CohortContextValue["addNote"]>((subjectType, subjectId, body, followUpDate) => {
     const id = newId("note");
@@ -423,12 +468,12 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       followUpDone: false,
       createdAt: new Date().toISOString(),
     };
-    setData((d) => ({ ...d, notes: [note, ...d.notes] }));
+    change((d) => ({ ...d, notes: [note, ...d.notes] }));
     sync(() => api("/notes", { body: { id, subjectType, subjectId, body, followUpDate } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const updateNote = useCallback<CohortContextValue["updateNote"]>((id, patch) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       notes: d.notes.map((n) => {
         if (n.id !== id) return n;
@@ -439,49 +484,49 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       }),
     }));
     sync(() => api(`/notes/${id}`, { method: "PATCH", body: patch }));
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteNote = useCallback((id: string) => {
-    setData((d) => ({ ...d, notes: d.notes.filter((n) => n.id !== id) }));
+    change((d) => ({ ...d, notes: d.notes.filter((n) => n.id !== id) }));
     sync(() => api(`/notes/${id}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addPartner = useCallback((partner: NewPartner) => {
     const id = newId("partner");
-    setData((d) => ({ ...d, partners: [...d.partners, { ...partner, id, programId: d.program.id, contacts: [] }] }));
+    change((d) => ({ ...d, partners: [...d.partners, { ...partner, id, programId: d.program.id, contacts: [] }] }));
     sync(() => api("/partners", { body: { id, ...partner } }));
     return id;
-  }, [sync]);
+  }, [change, sync]);
 
   const addTeam = useCallback((name: string) => {
     const id = newId("team");
-    setData((d) => ({ ...d, teams: [...d.teams, { id, cohortId: d.cohort.id, name: name.trim() }] }));
+    change((d) => ({ ...d, teams: [...d.teams, { id, cohortId: d.cohort.id, name: name.trim() }] }));
     sync(() => api("/teams", { body: { id, name } }));
     return id;
-  }, [sync]);
+  }, [change, sync]);
 
   const renameTeam = useCallback((teamId: string, name: string) => {
-    setData((d) => teams.renameTeam(d, teamId, name));
+    change((d) => teams.renameTeam(d, teamId, name));
     sync(() => api(`/teams/${teamId}`, { method: "PATCH", body: { name } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const setTeamMembers = useCallback((teamId: string, enrollmentIds: string[]) => {
-    setData((d) => teams.setTeamMembers(d, teamId, enrollmentIds));
+    change((d) => teams.setTeamMembers(d, teamId, enrollmentIds));
     sync(() => api(`/teams/${teamId}/members`, { method: "PUT", body: { enrollmentIds } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteTeam = useCallback((teamId: string) => {
-    setData((d) => teams.deleteTeam(d, teamId));
+    change((d) => teams.deleteTeam(d, teamId));
     sync(() => api(`/teams/${teamId}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const startNextCohort = useCallback((cohort: NewCohort) => {
-    setData((d) => nextCohort(d, cohort, newId));
+    change((d) => nextCohort(d, cohort, newId));
     sync(() => api("/cohorts", { body: cohort }));
-  }, [sync]);
+  }, [change, sync]);
 
   const updateSettings = useCallback((patch: SettingsPatch) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       organization: d.organization && {
         ...d.organization,
@@ -497,54 +542,54 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       },
     }));
     sync(() => api("/settings", { method: "PATCH", body: patch }));
-  }, [sync]);
+  }, [change, sync]);
 
   const updatePartner = useCallback((id: string, patch: Partial<NewPartner>) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       partners: d.partners.map((p) => (p.id === id ? { ...p, ...patch } : p)),
     }));
     // Undefined means "clear this"; JSON would leave it out, so it's sent as null.
     const body = Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v ?? null]));
     sync(() => api(`/partners/${id}`, { method: "PATCH", body }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addContact = useCallback((partnerId: string, contact: NewContact) => {
     const id = newId("contact");
-    setData((d) => ({
+    change((d) => ({
       ...d,
       partners: d.partners.map((p) =>
         p.id === partnerId ? { ...p, contacts: [...p.contacts, { ...contact, id }] } : p,
       ),
     }));
     sync(() => api(`/partners/${partnerId}/contacts`, { body: { id, ...contact } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteContact = useCallback((partnerId: string, contactId: string) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       partners: d.partners.map((p) =>
         p.id === partnerId ? { ...p, contacts: p.contacts.filter((c) => c.id !== contactId) } : p,
       ),
     }));
     sync(() => api(`/partner-contacts/${contactId}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const setProjectPartner = useCallback((projectId: string, partnerId: string | undefined) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       projects: d.projects.map((p) => (p.id === projectId ? { ...p, partnerId } : p)),
     }));
     sync(() => api(`/projects/${projectId}/partner`, { method: "PUT", body: { partnerId: partnerId ?? null } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const setTeamOwner = useCallback((teamId: string, ownerId: string | undefined) => {
-    setData((d) => ({
+    change((d) => ({
       ...d,
       teams: d.teams.map((t) => (t.id === teamId ? { ...t, ownerId } : t)),
     }));
     sync(() => api(`/teams/${teamId}/owner`, { method: "PUT", body: { ownerId: ownerId ?? null } }));
-  }, [sync]);
+  }, [change, sync]);
 
   // ---- Custom record types ----
   // Each applies the change here, then sends it with the same id so the
@@ -552,105 +597,106 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
 
   const addRecordType = useCallback((input: NewRecordType) => {
     const id = newId("rt");
-    setData((d) => records.addRecordType(d, id, input));
+    change((d) => records.addRecordType(d, id, input));
     sync(() => api("/record-types", { body: { id, ...input } }));
     return id;
-  }, [sync]);
+  }, [change, sync]);
 
   const updateRecordType = useCallback((id: string, patch: Partial<NewRecordType>) => {
-    setData((d) => records.updateRecordType(d, id, patch));
+    change((d) => records.updateRecordType(d, id, patch));
     sync(() => api(`/record-types/${id}`, { method: "PATCH", body: patch }));
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteRecordType = useCallback((id: string) => {
-    setData((d) => records.deleteRecordType(d, id));
+    change((d) => records.deleteRecordType(d, id));
     sync(() => api(`/record-types/${id}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addRecordField = useCallback((typeId: string, field: NewRecordField) => {
     const id = newId("rf");
-    setData((d) => records.addRecordField(d, typeId, id, field));
+    change((d) => records.addRecordField(d, typeId, id, field));
     sync(() => api(`/record-types/${typeId}/fields`, { body: { id, ...field } }));
     return id;
-  }, [sync]);
+  }, [change, sync]);
 
   const updateRecordField = useCallback(
     (typeId: string, fieldId: string, patch: Partial<NewRecordField>) => {
-      setData((d) => records.updateRecordField(d, typeId, fieldId, patch));
+      change((d) => records.updateRecordField(d, typeId, fieldId, patch));
       sync(() => api(`/record-fields/${fieldId}`, { method: "PATCH", body: patch }));
     },
-    [sync],
+    [change, sync],
   );
 
   const moveRecordField = useCallback((typeId: string, fieldId: string, toIndex: number) => {
-    setData((d) => records.moveRecordField(d, typeId, fieldId, toIndex));
+    change((d) => records.moveRecordField(d, typeId, fieldId, toIndex));
     sync(() => api(`/record-fields/${fieldId}/move`, { body: { toIndex } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteRecordField = useCallback((typeId: string, fieldId: string) => {
-    setData((d) => records.deleteRecordField(d, typeId, fieldId));
+    change((d) => records.deleteRecordField(d, typeId, fieldId));
     sync(() => api(`/record-fields/${fieldId}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addRecord = useCallback((typeId: string, values: Record<string, FieldValue>) => {
     const id = newId("rec");
-    setData((d) => records.addRecord(d, id, typeId, values));
+    change((d) => records.addRecord(d, id, typeId, values));
     sync(() => api("/records", { body: { id, typeId, values } }));
     return id;
-  }, [sync]);
+  }, [change, sync]);
 
   const updateRecord = useCallback((id: string, values: Record<string, FieldValue>) => {
-    setData((d) => records.updateRecord(d, id, values));
+    change((d) => records.updateRecord(d, id, values));
     sync(() => api(`/records/${id}`, { method: "PUT", body: { values } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteRecord = useCallback((id: string) => {
-    setData((d) => records.deleteRecord(d, id));
+    change((d) => records.deleteRecord(d, id));
     sync(() => api(`/records/${id}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addCalculation = useCallback((calc: NewCalculation) => {
     const id = newId("calc");
-    setData((d) => records.addCalculation(d, id, calc));
+    change((d) => records.addCalculation(d, id, calc));
     sync(() => api("/calculations", { body: { id, ...calc } }));
     return id;
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteCalculation = useCallback((id: string) => {
-    setData((d) => records.deleteCalculation(d, id));
+    change((d) => records.deleteCalculation(d, id));
     sync(() => api(`/calculations/${id}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addRule = useCallback((rule: NewRule) => {
     const id = newId("rule");
-    setData((d) => records.addRule(d, id, rule));
+    change((d) => records.addRule(d, id, rule));
     sync(() => api("/rules", { body: { id, ...rule } }));
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteRule = useCallback((id: string) => {
-    setData((d) => records.deleteRule(d, id));
+    change((d) => records.deleteRule(d, id));
     sync(() => api(`/rules/${id}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const addForm = useCallback((form: NewRecordForm) => {
     const id = newId("form");
     const token = newToken();
-    setData((d) => records.addForm(d, id, token, form));
+    change((d) => records.addForm(d, id, token, form));
     sync(() => api("/forms", { body: { id, token, ...form } }));
     return id;
-  }, [sync]);
+  }, [change, sync]);
 
   const updateForm = useCallback((id: string, patch: Partial<NewRecordForm>) => {
-    setData((d) => records.updateForm(d, id, patch));
+    change((d) => records.updateForm(d, id, patch));
     sync(() => api(`/forms/${id}`, { method: "PATCH", body: patch }));
-  }, [sync]);
+  }, [change, sync]);
 
   const deleteForm = useCallback((id: string) => {
-    setData((d) => records.deleteForm(d, id));
+    change((d) => records.deleteForm(d, id));
     sync(() => api(`/forms/${id}`, { method: "DELETE" }));
-  }, [sync]);
+  }, [change, sync]);
 
   const reset = useCallback(() => {
+    if (readOnly.current) return setSyncError(PAST_COHORT);
     sync(() => api("/reset", { method: "POST" }));
   }, [sync]);
 
@@ -706,6 +752,8 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     updateForm,
     deleteForm,
     reset,
+    viewing,
+    viewCohort,
     syncError,
     clearSyncError: () => setSyncError(undefined),
   };

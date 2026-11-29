@@ -276,10 +276,27 @@ def update_settings(
     return saved(session, cohort)
 
 
+@admin.get("/api/cohorts", response_model=list[s.CohortSummary], **api)
+def list_cohorts(
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+    user: m.User = Depends(require_admin),
+):
+    return cohorts.all_cohorts(session, user.organization_id, cohort)
 
 
+@admin.get("/api/cohorts/{cohort_id}/history", response_model=list[s.WeekPoint], **api)
+def view_cohort_history(
+    cohort_id: str, session: Session = Depends(get_session), user: m.User = Depends(require_admin)
+):
+    """The weekly history of any of the organization's cohorts, for looking back at a past one."""
+    return weekly_history(build_snapshot(session, cohorts.past_cohort(session, user.organization_id, cohort_id)))
 
 
+@admin.get("/api/cohorts/{cohort_id}", response_model=s.CohortData, **api)
+def view_cohort(cohort_id: str, session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    """Any of the organization's cohorts, to look at. Changes always go to the current one."""
+    return with_statuses(session, cohorts.past_cohort(session, user.organization_id, cohort_id))
 
 
 @admin.post("/api/cohorts", response_model=s.CohortData, **api)
