@@ -295,6 +295,22 @@ def test_public_demo_signs_in_as_an_admin_visitor(anonymous, monkeypatch):
     assert TestClient(app).post("/api/auth/demo").json()["id"] == profile["id"]
 
 
+# ---- Handing over ----
+
+
+def test_hand_over_the_manager_role(client):
+    token = client.post("/api/team/invites", json={"name": "Ivy", "email": "ivy@example.edu"}).json()
+    refused = client.post("/api/team/handover", json={"userId": token["member"]["id"]})
+    assert refused.status_code == 400 and "accept their invite" in refused.json()["detail"]
+    TestClient(app).post(f"/api/invites/{token['token']}", json={"password": NEW_PASSWORD})
+
+    members = client.post("/api/team/handover", json={"userId": token["member"]["id"]}).json()
+    roles = {x["email"]: x["role"] for x in members}
+    assert roles["ivy@example.edu"] == "manager" and roles["admin@example.edu"] == "admin"
+    # The old manager can't manage access any more.
+    assert client.post("/api/team/handover", json={"userId": token["member"]["id"]}).status_code == 403
+
+
 # ---- Team size while a team is being put together ----
 
 

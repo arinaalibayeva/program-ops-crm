@@ -734,6 +734,8 @@ class ForgotPassword(CamelModel):
     email: str
 
 
+class Handover(CamelModel):
+    user_id: str
 
 
 

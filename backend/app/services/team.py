@@ -114,6 +114,15 @@ def change_role(session: Session, manager: m.User, user_id: str, role: str) -> N
     user.role = role
 
 
+def hand_over(session: Session, manager: m.User, user_id: str) -> None:
+    """Makes someone else a manager and the person handing over an admin, in one step."""
+    user = _member(session, manager, user_id)
+    if user.id == manager.id:
+        raise bad_request("Choose someone else to hand over to.")
+    if not user.password_hash:
+        raise bad_request("They need to accept their invite before they can become the manager.")
+    user.role = "manager"
+    manager.role = "admin"
 
 
 def remove(session: Session, manager: m.User, user_id: str) -> None:

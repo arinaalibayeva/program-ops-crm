@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Link2, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Crown, Link2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -42,6 +43,7 @@ export default function AccessPage() {
   const [link, setLink] = useState<InviteLink>();
   const [linkOpen, setLinkOpen] = useState(false);
   const [confirming, setConfirming] = useState<string>();
+  const [handingOver, setHandingOver] = useState<TeamMember>();
 
   const load = useCallback(() => {
     api<TeamMember[]>("/team")
@@ -62,6 +64,18 @@ export default function AccessPage() {
       setError((e as Error).message);
     }
     setConfirming(undefined);
+  }
+
+  /** You become a team member, so the page reloads to show what you can do now. */
+  async function handOver(member: TeamMember) {
+    setError(undefined);
+    try {
+      await api("/team/handover", { body: { userId: member.id } });
+      window.location.reload();
+    } catch (e) {
+      setError((e as Error).message);
+      setHandingOver(undefined);
+    }
   }
 
   async function newLink(member: TeamMember) {
@@ -148,6 +162,11 @@ export default function AccessPage() {
                 )}
                 {isManager && (
                   <div className="flex items-center gap-1">
+                    {member.email !== profile?.email && member.status === "active" && (
+                      <Button size="sm" variant="ghost" onClick={() => setHandingOver(member)}>
+                        <Crown /> Hand over
+                      </Button>
+                    )}
                     <Button
                       size="sm"
                       variant="ghost"
@@ -203,8 +222,25 @@ export default function AccessPage() {
         </Card>
         <p className="mt-3 max-w-4xl text-xs text-muted-foreground">
           Managers can invite and remove people. Team members can use the
-          whole CRM.
+          whole CRM. To leave the program, hand over to someone first.
         </p>
+        <Dialog open={Boolean(handingOver)} onOpenChange={(open) => !open && setHandingOver(undefined)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Hand over to {handingOver?.name}?</DialogTitle>
+              <DialogDescription>
+                {handingOver?.name} becomes a manager and you become a team member. You&apos;ll keep using the
+                whole CRM, but only managers can invite people, change roles and change program settings.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setHandingOver(undefined)}>
+                Cancel
+              </Button>
+              <Button onClick={() => handingOver && handOver(handingOver)}>Hand over</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </>
 
       <Dialog open={inviting} onOpenChange={setInviting}>

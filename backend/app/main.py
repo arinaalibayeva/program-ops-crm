@@ -626,6 +626,12 @@ def change_member_role(
     return team.members(session, manager.organization_id)
 
 
+@admin.post("/api/team/handover", response_model=list[s.TeamMember], **api)
+def hand_over(body: s.Handover, session: Session = Depends(get_session), manager: m.User = Depends(require_manager)):
+    """Makes someone else the manager and you an admin."""
+    team.hand_over(session, manager, body.user_id)
+    session.commit()
+    return team.members(session, manager.organization_id)
 
 
 @admin.delete("/api/team/{user_id}", response_model=list[s.TeamMember], **api)
