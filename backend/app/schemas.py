@@ -738,6 +738,11 @@ class Handover(CamelModel):
     user_id: str
 
 
+class DeleteOrganization(CamelModel):
+    """Both must match, so it can't happen by accident."""
+
+    organization_name: str
+    password: str
 
 
 class AuthOptions(CamelModel):

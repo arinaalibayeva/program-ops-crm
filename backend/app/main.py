@@ -5,6 +5,7 @@ the frontend already uses, so the frontend just swaps in the new data.
 """
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from . import models as m
@@ -26,13 +27,14 @@ from .auth import (
     start_session,
     verify_password,
 )
-from .clock import cohort_today
+from .clock import cohort_today, organization_today
 from .config import settings
 from .db import get_session
 from .seed import reset
 from .services import accounts
 from .services import actions
 from .services import cohorts
+from .services import organization as organizations
 from .services import records
 from .services import personal
 from .services import program_settings
@@ -310,8 +312,26 @@ def start_next_cohort(
     return saved(session, cohorts.start_next(session, cohort, body))
 
 
+@admin.get("/api/organization/export")
+def export_organization(session: Session = Depends(get_session), manager: m.User = Depends(require_manager)):
+    data = organizations.export(session, manager.organization_id)
+    day = organization_today(session, manager.organization_id).isoformat()
+    return JSONResponse(
+        data, headers={"Content-Disposition": f'attachment; filename="program-ops-export-{day}.json"'}
+    )
 
 
+@admin.post("/api/organization/delete", status_code=204)
+def delete_organization(
+    body: s.DeleteOrganization,
+    response: Response,
+    session: Session = Depends(get_session),
+    manager: m.User = Depends(require_manager),
+):
+    """Permanent. Asks for the organization's name and the manager's password first."""
+    organizations.delete_organization(session, manager, body)
+    session.commit()
+    response.delete_cookie(COOKIE, path="/")
 
 
 # ---- Participants ----

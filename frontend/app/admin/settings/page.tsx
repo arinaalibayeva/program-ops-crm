@@ -13,6 +13,7 @@ import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
 import { CohortListCard } from "@/components/settings/cohort-list";
 import { NextCohortCard } from "@/components/settings/next-cohort";
+import { DeleteOrganizationCard, ExportCard } from "@/components/settings/organization-data";
 import { formatDate } from "@/lib/format";
 import { useProfile } from "@/lib/profile";
 import { useCohort, type SettingsPatch } from "@/lib/store";
@@ -51,6 +52,12 @@ export default function SettingsPage() {
       <div className="mt-5 space-y-5">
         <CohortListCard />
         {!viewing && <NextCohortCard canEdit={canEdit} />}
+        {canEdit && (
+          <>
+            <ExportCard />
+            <DeleteOrganizationCard />
+          </>
+        )}
       </div>
     </div>
   );

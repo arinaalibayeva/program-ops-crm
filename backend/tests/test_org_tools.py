@@ -311,6 +311,59 @@ def test_hand_over_the_manager_role(client):
     assert client.post("/api/team/handover", json={"userId": token["member"]["id"]}).status_code == 403
 
 
+# ---- Export and delete ----
+
+
+def test_export_has_everything_but_secrets(client):
+    next_cohort(client)
+    response = client.get("/api/organization/export")
+    assert response.status_code == 200
+    assert "attachment" in response.headers["content-disposition"]
+    data = response.json()
+    assert data["organization"]["id"] == m.DEMO_ORG_ID
+    assert [c["cohort"]["name"] for c in data["cohorts"]] == ["Fall 2026", "Spring 2027"]
+    assert len(data["cohorts"][0]["enrollments"]) == 120
+    assert "scrypt" not in response.text and "passwordHash" not in response.text
+
+
+def test_only_managers_export(client, session_factory):
+    with session_factory() as s:
+        s.get(m.User, "user-admin").role = "admin"
+        s.commit()
+    assert client.get("/api/organization/export").status_code == 403
+
+
+def test_delete_an_organization(anonymous, client, session_factory):
+    browser = TestClient(app)
+    sign_up(browser, organization="Gone Soon")
+    org_id = browser.get("/api/cohort").json()["organization"]["id"]
+    browser.post("/api/teams", json={"name": "Otters"})
+    browser.post("/api/participants", json={"rows": [{"name": "Pat", "email": "pat@x.example", "team": "Otters"}]})
+    browser.post("/api/team/invites", json={"name": "Ivy", "email": "ivy@gone.example"})
+
+    wrong_name = browser.post("/api/organization/delete", json={"organizationName": "Gone", "password": NEW_PASSWORD})
+    assert wrong_name.status_code == 400
+    wrong_password = browser.post("/api/organization/delete", json={"organizationName": "gone soon", "password": "nope"})
+    assert wrong_password.status_code == 400
+
+    response = browser.post("/api/organization/delete", json={"organizationName": "gone soon", "password": NEW_PASSWORD})
+    assert response.status_code == 204
+    assert browser.get("/api/cohort").status_code == 401  # signed out
+    with session_factory() as s:
+        assert s.get(m.Organization, org_id) is None
+        assert s.query(m.User).filter(m.User.organization_id == org_id).count() == 0
+        assert s.query(m.Person).filter(m.Person.organization_id == org_id).count() == 0
+        assert s.query(m.Program).filter(m.Program.organization_id == org_id).count() == 0
+    # The email is free again, and the demo is untouched.
+    sign_up(TestClient(app), organization="Back Again")
+    assert len(client.get("/api/cohort").json()["enrollments"]) == 120
+
+
+def test_the_demo_cannot_be_deleted(client):
+    response = client.post("/api/organization/delete", json={"organizationName": m.DEMO_ORG_NAME, "password": PASSWORD})
+    assert response.status_code == 400 and "demo" in response.json()["detail"]
+
+
 # ---- Team size while a team is being put together ----
 
 
