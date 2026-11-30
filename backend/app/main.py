@@ -116,6 +116,10 @@ def toggle_completion(
     return saved(session, cohort)
 
 
+@admin.put("/api/exemptions", response_model=s.CohortData, **api)
+def set_exemption(body: s.ExemptionSet, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    actions.set_exemption(session, cohort, body.requirement_id, body.subject_id, body.excused, body.reason)
+    return saved(session, cohort)
 
 
 @admin.post("/api/requirements", response_model=s.CohortData, **api)

@@ -52,6 +52,20 @@ def test_calculated_numbers_come_with_the_cohort(client):
     assert isinstance(last_meeting, str) and last_meeting <= data["today"]
 
 
+def test_a_change_returns_the_new_statuses(client):
+    data = client.get("/api/cohort").json()
+    enrollment_id, requirement_id = flagged_participant(data)
+
+    after = client.put(
+        "/api/exemptions",
+        json={"requirementId": requirement_id, "subjectId": enrollment_id, "excused": True, "reason": "Approved"},
+    ).json()
+    result = next(
+        r for r in after["statuses"]["participants"][enrollment_id]["results"] if r["requirementId"] == requirement_id
+    )
+    assert result["status"] == "met" and result["excused"] is True
+    # What came back is what's saved.
+    assert after["statuses"] == client.get("/api/cohort").json()["statuses"]
 
 
 def test_weekly_history(client):

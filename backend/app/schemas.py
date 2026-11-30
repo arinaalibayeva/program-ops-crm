@@ -530,6 +530,11 @@ class CompletionToggle(CamelModel):
     subject_id: str
 
 
+class ExemptionSet(CamelModel):
+    requirement_id: str
+    subject_id: str
+    excused: bool
+    reason: str | None = None
 
 
 class ParticipantDraft(CamelModel):

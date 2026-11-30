@@ -109,6 +109,8 @@ interface CohortContextValue {
   teamStatuses: Map<string, SubjectStatus>;
   toggleAttendance: (eventId: string, enrollmentId: string) => void;
   toggleCompletion: (requirementId: string, subjectId: string) => void;
+  /** Excuses a participant or team from a requirement; no reason given takes the excuse back. */
+  setExemption: (requirementId: string, subjectId: string, reason: string | undefined) => void;
   updateParticipant: (enrollmentId: string, draft: ParticipantDraft) => void;
   /** Resolves to how many people were added (people already enrolled are skipped). */
   addParticipants: (rows: NewParticipant[]) => Promise<number>;
@@ -328,6 +330,20 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       };
     });
     sync(() => api("/completions/toggle", { body: { requirementId, subjectId } }));
+  }, [change, sync]);
+
+  const setExemption = useCallback((requirementId: string, subjectId: string, reason: string | undefined) => {
+    change((d) => {
+      const others = d.exemptions.filter((x) => !(x.requirementId === requirementId && x.subjectId === subjectId));
+      return {
+        ...d,
+        exemptions:
+          reason === undefined ? others : [...others, { requirementId, subjectId, reason: reason.trim() || undefined }],
+      };
+    });
+    sync(() =>
+      api("/exemptions", { method: "PUT", body: { requirementId, subjectId, excused: reason !== undefined, reason } }),
+    );
   }, [change, sync]);
 
   const updateParticipant = useCallback(
@@ -706,6 +722,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     teamStatuses,
     toggleAttendance,
     toggleCompletion,
+    setExemption,
     updateParticipant,
     addParticipants,
     addEvent,

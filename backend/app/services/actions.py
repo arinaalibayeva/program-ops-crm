@@ -139,6 +139,23 @@ def toggle_completion(
         session.add(m.Completion(requirement_id=requirement_id, subject_id=subject_id, completed_at=today))
 
 
+def set_exemption(
+    session: Session, cohort: m.Cohort, requirement_id: str, subject_id: str, excused: bool, reason: str | None
+) -> None:
+    """Excuses a participant or team from one requirement, or takes the excuse back."""
+    req = _requirement(session, cohort, requirement_id)
+    if not _subject_exists(session, cohort, req.scope, subject_id):
+        raise not_found(req.scope.capitalize())
+    record = session.get(m.Exemption, (requirement_id, subject_id))
+    if not excused:
+        if record:
+            session.delete(record)
+        return
+    reason = (reason or "").strip()[:500] or None
+    if record:
+        record.reason = reason
+    else:
+        session.add(m.Exemption(requirement_id=requirement_id, subject_id=subject_id, reason=reason))
 
 
 def _validate_record_requirement(session: Session, cohort: m.Cohort, req: s.RequirementIn) -> None:

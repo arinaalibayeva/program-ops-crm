@@ -440,6 +440,26 @@ def test_import_needs_required_fields(client):
     assert ok.json()["added"] == 1
 
 
+# ---- Excusing from a status card ----
+
+
+def test_excuse_a_team_and_take_it_back(client):
+    body = {"requirementId": "req-6", "subjectId": "team-1", "excused": True, "reason": " Partner paused "}
+    data = client.put("/api/exemptions", json=body).json()
+    assert {"requirementId": "req-6", "subjectId": "team-1", "reason": "Partner paused"} in data["exemptions"]
+    status = client.get("/api/statuses").json()["teams"]["team-1"]
+    assert next(r for r in status["results"] if r["requirementId"] == "req-6")["excused"] is True
+
+    data = client.put("/api/exemptions", json={**body, "excused": False}).json()
+    assert not [x for x in data["exemptions"] if x["subjectId"] == "team-1" and x["requirementId"] == "req-6"]
+
+
+def test_excuses_must_fit_the_requirement(client):
+    # req-6 is for teams, so a participant can't be excused from it.
+    assert client.put("/api/exemptions", json={"requirementId": "req-6", "subjectId": "enr-1", "excused": True}).status_code == 404
+    assert client.put("/api/exemptions", json={"requirementId": "req-nope", "subjectId": "team-1", "excused": True}).status_code == 404
+
+
 # ---- Looking at past cohorts ----
 
 
