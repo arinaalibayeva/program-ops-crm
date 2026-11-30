@@ -6,6 +6,7 @@ import { NativeSelect } from "@/components/native-select";
 import { EVENT_CATEGORY_LABELS, addDays } from "@/lib/events";
 import { partnersOf } from "@/lib/partners";
 import { useCohort, type NewEvent } from "@/lib/store";
+import { timesAreIn } from "@/lib/time";
 import { EVENT_CATEGORIES, type EventCategory, type ProgramEvent } from "@/lib/types";
 
 /** Form state for creating or editing one event; repeats are handled by the caller. */
@@ -161,6 +162,12 @@ export function EventFields({
                   onChange={(e) => set({ endTime: e.target.value })}
                 />
               </div>
+              {timesAreIn(data.organization?.timezone) && (
+                <p className="text-xs text-muted-foreground sm:col-span-3">
+                  {timesAreIn(data.organization?.timezone)} Everyone sees them in the program&apos;s time
+                  zone, wherever they are.
+                </p>
+              )}
             </>
           )}
         </div>

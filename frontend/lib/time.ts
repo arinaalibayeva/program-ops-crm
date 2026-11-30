@@ -62,3 +62,21 @@ export function timeZoneLabel(timeZone: string): string {
     return timeZone;
   }
 }
+
+/** A short name, like "Pacific Time", or the zone itself when there's no common name. */
+export function timeZoneName(timeZone: string): string {
+  try {
+    const name = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longGeneric" })
+      .formatToParts(new Date())
+      .find((p) => p.type === "timeZoneName")?.value;
+    if (timeZone === "UTC") return "UTC";
+    return name && !name.startsWith("GMT") ? name : timeZone.replaceAll("_", " ");
+  } catch {
+    return timeZone;
+  }
+}
+
+/** "Times are in Pacific Time." for the program's time zone, or nothing without one. */
+export function timesAreIn(timeZone: string | undefined): string | undefined {
+  return timeZone ? `Times are in ${timeZoneName(timeZone)}.` : undefined;
+}
