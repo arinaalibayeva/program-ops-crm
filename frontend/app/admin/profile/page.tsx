@@ -205,7 +205,7 @@ export default function ProfilePage() {
               </Link>
               <Link
                 href="/admin/access"
-               
+                data-tour="team-access"
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",

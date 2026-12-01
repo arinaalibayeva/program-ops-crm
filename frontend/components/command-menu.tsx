@@ -13,6 +13,7 @@ import {
   Rows3,
   Search,
   SlidersHorizontal,
+  Sparkles,
   User,
   UsersRound,
   type LucideIcon,
@@ -25,6 +26,7 @@ import { navLinks } from "@/lib/nav";
 import { partnersOf } from "@/lib/partners";
 import { recordTitle, typeById } from "@/lib/records";
 import { cn } from "@/lib/utils";
+import { useTour } from "@/components/tour";
 
 interface Command {
   id: string;
@@ -63,6 +65,7 @@ function CommandList({ close }: { close: () => void }) {
   const router = useRouter();
   const { data, reset } = useCohort();
   const { personFor } = usePeopleIndex();
+  const tour = useTour();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
 
@@ -117,6 +120,7 @@ function CommandList({ close }: { close: () => void }) {
         icon: Rows3,
         run: go(`/admin/records/${r.typeId}/${r.id}`),
       })),
+      { id: "tour", group: "Actions", label: "Take the tour", icon: Sparkles, run: tour.start },
       // Only the demo can be reset; a real organization's data is never wiped.
       ...(data.demo
         ? [{ id: "reset", group: "Actions", label: "Reset demo data", icon: RotateCcw, run: reset }]
@@ -125,7 +129,7 @@ function CommandList({ close }: { close: () => void }) {
         ? [{ id: "sign-out", group: "Actions", label: "Sign out", icon: LogOut, run: signOut }]
         : []),
     ];
-  }, [data, personFor, reset, router]);
+  }, [data, personFor, reset, router, tour]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

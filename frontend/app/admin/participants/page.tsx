@@ -421,7 +421,7 @@ function AddParticipantDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>
+      <DialogTrigger render={<Button />} data-tour="add-participant">
         <Plus />
         Add participant
       </DialogTrigger>

@@ -245,7 +245,7 @@ function NewEventDialog() {
         if (!next) reset();
       }}
     >
-      <DialogTrigger render={<Button />}>
+      <DialogTrigger render={<Button />} data-tour="new-event">
         <Plus />
         New event
       </DialogTrigger>

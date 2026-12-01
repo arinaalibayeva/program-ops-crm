@@ -89,8 +89,9 @@ export default function SignupPage() {
     try {
       // The organization runs on this computer's time zone; it can be changed in settings.
       await api("/auth/signup", { body: { ...fields, timezone: browserTimeZone() } });
-      // A full load, so the dashboard starts fresh with the new organization's data.
-      window.location.href = "/admin";
+      // A full load, so the dashboard starts fresh with the new organization's
+      // data, and the guided tour opens.
+      window.location.href = "/admin?tour=1";
     } catch (err) {
       setError((err as Error).message);
       setSending(false);

@@ -58,7 +58,7 @@ export function GetStarted() {
   if (steps.slice(0, 3).every((s) => s.done)) return null;
 
   return (
-    <Card className="mb-5 gap-4 rounded-2xl px-5">
+    <Card className="mb-5 gap-4 rounded-2xl px-5" data-tour="get-started">
       <div>
         <h2 className="text-lg font-semibold tracking-tight">Get started with {data.program.name}</h2>
         <p className="text-sm text-muted-foreground">
