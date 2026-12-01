@@ -131,7 +131,7 @@ export function NewRequirementDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>
+      <DialogTrigger render={<Button />} data-tour="new-requirement">
         <Plus />
         New requirement
       </DialogTrigger>

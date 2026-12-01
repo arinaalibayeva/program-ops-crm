@@ -145,7 +145,7 @@ export function RuleDetail({
           )}
         </div>
         {affected.length === 0 ? (
-          <p className="text-sm text-ocean-700">
+          <p className="text-sm text-good-ink">
             ✓ Nobody needs attention for this rule.
           </p>
         ) : (

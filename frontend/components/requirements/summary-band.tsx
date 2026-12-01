@@ -131,11 +131,11 @@ export function SummaryBand({
     <Card key="missing" size="sm" className="gap-1.5 rounded-2xl px-4">
       <Label>Can no longer meet a rule</Label>
       {missingPeople.length + missingTeams.length === 0 ? (
-        <div className="text-2xl font-bold text-ocean-700">✓ None</div>
+        <div className="text-2xl font-bold text-good-ink">✓ None</div>
       ) : (
         <>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-ocean-900 tabular-nums">
+            <span className="text-2xl font-bold text-bad-ink tabular-nums">
               {missingPeople.length + missingTeams.length}
             </span>
             <span className="text-xs text-muted-foreground">
@@ -151,7 +151,7 @@ export function SummaryBand({
     <Card key="risk" size="sm" className="gap-1.5 rounded-2xl px-4">
       <Label>At risk</Label>
       {riskPeople.length + riskTeams.length === 0 ? (
-        <div className="text-2xl font-bold text-ocean-700">✓ None</div>
+        <div className="text-2xl font-bold text-good-ink">✓ None</div>
       ) : (
         <>
           <div className="flex items-baseline gap-2">

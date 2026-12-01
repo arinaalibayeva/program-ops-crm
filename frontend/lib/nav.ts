@@ -11,6 +11,7 @@ import {
   Users,
   UsersRound,
 } from "lucide-react";
+import type { IosColor } from "./ios-colors";
 import type { RecordType } from "./types";
 
 export interface NavLink {
@@ -19,6 +20,8 @@ export interface NavLink {
   /** Shown in the dock on phones, where the full label won't fit. */
   short?: string;
   icon: typeof Sun;
+  /** The section's colour, used in the dock and the tour. */
+  color?: IosColor;
 }
 
 /** A dock item is a link, or a stack of links that fans out above it like a macOS dock folder. */
@@ -26,22 +29,23 @@ export type DockItem = NavLink & { stack?: NavLink[] };
 
 /** The main sections, in dock order. */
 const DOCK_ITEMS: DockItem[] = [
-  { href: "/admin", label: "Today", icon: Sun },
+  { href: "/admin", label: "Today", icon: Sun, color: "blue" },
   {
     href: "/admin/participants",
     label: "People",
     icon: Users,
+    color: "orange",
     stack: [
-      { href: "/admin/participants", label: "Participants", icon: Users },
-      { href: "/admin/teams", label: "Teams", icon: UsersRound },
-      { href: "/admin/import", label: "Import", icon: Upload },
+      { href: "/admin/participants", label: "Participants", icon: Users, color: "orange" },
+      { href: "/admin/teams", label: "Teams", icon: UsersRound, color: "pink" },
+      { href: "/admin/import", label: "Import", icon: Upload, color: "teal" },
     ],
   },
-  { href: "/admin/events", label: "Calendar", icon: CalendarDays },
+  { href: "/admin/events", label: "Calendar", icon: CalendarDays, color: "red" },
   // Deadlines are requirements with a due date, so they live here too.
-  { href: "/admin/requirements", label: "Requirements", short: "Rules", icon: ClipboardCheck },
-  { href: "/admin/partners", label: "Partners", icon: Handshake },
-  { href: "/admin/profile", label: "Profile", icon: CircleUserRound },
+  { href: "/admin/requirements", label: "Requirements", short: "Rules", icon: ClipboardCheck, color: "green" },
+  { href: "/admin/partners", label: "Partners", icon: Handshake, color: "indigo" },
+  { href: "/admin/profile", label: "Profile", icon: CircleUserRound, color: "purple" },
 ];
 
 /** The dock. Records are left out of it for now; search still finds them. */

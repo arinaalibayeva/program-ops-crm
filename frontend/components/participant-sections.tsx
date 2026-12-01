@@ -240,7 +240,7 @@ export function AttendanceSection({ view, enrollment, draft, update }: SectionPr
                       didAttend ? "text-muted-foreground" : "font-medium",
                     )}
                   >
-                    {!didAttend && <span className="size-1.5 rounded-full bg-ocean-900" />}
+                    {!didAttend && <span className="size-1.5 rounded-full bg-bad" />}
                     {didAttend ? "Present" : "Absent"}
                   </span>
                 )}

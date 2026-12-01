@@ -299,7 +299,7 @@ function FollowUpRow({ note }: { note: FollowUp }) {
             )}
           >
             {overdue && (
-              <span className="mr-1 inline-block size-1.5 rounded-full bg-ocean-900 align-middle" />
+              <span className="mr-1 inline-block size-1.5 rounded-full bg-bad align-middle" />
             )}
             {formatDate(note.followUpDate)}
           </span>

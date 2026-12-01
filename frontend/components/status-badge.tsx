@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils";
 import type { Status } from "@/lib/types";
 
 // Color only means "look here": statuses that are fine stay muted, and
-// problems get a small colored dot next to the word.
+// problems get a small colored dot next to the word: orange, or red.
 const DOT: Partial<Record<Status, string>> = {
-  at_risk: "bg-ocean-500",
-  missing: "bg-ocean-900",
+  at_risk: "bg-warn",
+  missing: "bg-bad",
 };
 
 const LABEL: Record<Status, string> = {

@@ -164,9 +164,9 @@ export default function TeamsPage() {
                       const s = participantStatuses.get(m.id)?.status;
                       const ring =
                         s === "missing"
-                          ? "ring-ocean-900"
+                          ? "ring-bad"
                           : s === "at_risk"
-                            ? "ring-ocean-500"
+                            ? "ring-warn"
                             : "ring-background";
                       return (
                         <div
