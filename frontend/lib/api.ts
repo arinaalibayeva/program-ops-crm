@@ -14,13 +14,28 @@ export function goToSignIn() {
   window.location.href = `/login?next=${encodeURIComponent(here)}`;
 }
 
+/** The cohort version on screen, sent with every change so the server can
+ *  reply with only what changed and refuse to overwrite edits not seen yet
+ *  (backend/app/changes.py). Kept by the store. */
+let cohortVersion: number | undefined;
+
+export function setCohortVersion(version: number | undefined) {
+  cohortVersion = version;
+}
+
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const hasBody = init.body !== undefined;
+  // A file is sent as it is; anything else as JSON.
+  const file = init.body instanceof Blob ? init.body : undefined;
+  const method = init.method ?? (hasBody ? "POST" : "GET");
+  const headers: Record<string, string> = {};
+  if (hasBody) headers["Content-Type"] = file ? "application/octet-stream" : "application/json";
+  if (method !== "GET" && cohortVersion !== undefined) headers["X-Cohort-Version"] = String(cohortVersion);
   const res = await fetch(`/api${path}`, {
-    method: init.method ?? (hasBody ? "POST" : "GET"),
-    headers: hasBody ? { "Content-Type": "application/json" } : undefined,
+    method,
+    headers,
     // undefined means "clear this field", which JSON can only say as null.
-    body: hasBody ? JSON.stringify(init.body, (_key, value) => (value === undefined ? null : value)) : undefined,
+    body: file ?? (hasBody ? JSON.stringify(init.body, (_key, value) => (value === undefined ? null : value)) : undefined),
   });
   // With sign-in off there's no login page to go to, so a refusal shows its message instead.
   if (res.status === 401 && REQUIRE_SIGN_IN && !path.startsWith("/auth/")) throw new SignInRequired("Please sign in.");

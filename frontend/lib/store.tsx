@@ -13,9 +13,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { SignInRequired, api, goToSignIn } from "./api";
+import { SignInRequired, api, goToSignIn, setCohortVersion } from "./api";
+import { applyPatch, isPatch, type PatchReply } from "./patch";
+import { setTimeFormat } from "./clock";
+import type { Setup } from "./workspace";
 import { applyDraft, type ParticipantDraft } from "./participant-draft";
 import * as records from "./record-actions";
+import type { ImportRequest, ImportResult } from "./importing";
+import type { NewProgram } from "./types";
 import type {
   NewCalculation,
   NewRecordField,
@@ -114,6 +119,10 @@ interface CohortContextValue {
   updateParticipant: (enrollmentId: string, draft: ParticipantDraft) => void;
   /** Resolves to how many people were added (people already enrolled are skipped). */
   addParticipants: (rows: NewParticipant[]) => Promise<number>;
+  /** Brings in a list of people, teams or events: new ones added, ones already here updated. */
+  importList: (body: ImportRequest) => Promise<ImportResult>;
+  /** Imports a kept-in-sync Google Sheet again. */
+  syncSource: (sourceId: string) => Promise<ImportResult>;
   addEvent: (event: NewEvent) => void;
   /** Merges the given fields into the event; fields not passed are kept. */
   updateEvent: (id: string, event: Partial<NewEvent>) => void;
@@ -148,6 +157,8 @@ interface CohortContextValue {
   deleteTeam: (teamId: string) => void;
   /** Managers only; the backend refuses anyone else. */
   updateSettings: (patch: SettingsPatch) => void;
+  /** Managers only: the words, features and time format chosen at sign-up. */
+  updateSetup: (setup: Setup) => void;
   /** Managers only. The app then shows the new cohort; the old one's data is kept. */
   startNextCohort: (cohort: NewCohort) => void;
   // Custom record types. Adds return the new id so pages can open it.
@@ -174,6 +185,10 @@ interface CohortContextValue {
   viewing?: CohortSummary;
   /** Opens a cohort to look at, or goes back to the current one. */
   viewCohort: (cohort: CohortSummary) => Promise<void>;
+  /** Adds a program with its first cohort and switches to it. */
+  createProgram: (program: NewProgram) => Promise<void>;
+  /** Switches to another of the organization's programs. */
+  openProgram: (programId: string) => Promise<void>;
   /** The last change the backend refused, shown until dismissed. */
   syncError?: string;
   clearSyncError: () => void;
@@ -193,6 +208,8 @@ function newToken(): string {
 
 export function CohortProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<CohortData>(NOT_LOADED);
+  // Before anything renders a time, so every page writes times the same way.
+  setTimeFormat(data.organization?.setup?.timeFormat);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string>();
   const [syncError, setSyncError] = useState<string>();
@@ -211,35 +228,63 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     setData(update);
   }, []);
 
+  // The cohort as the server last confirmed it: patches apply to this, not to
+  // the screen, which may also show changes still on their way.
+  const confirmed = useRef<CohortData | undefined>(undefined);
+
+  /** Shows the cohort the server sent, unless a newer one already arrived
+   *  (replies to changes sent together can come back in any order). */
+  const accept = useCallback((saved: CohortData) => {
+    const last = confirmed.current;
+    if (last && last.cohort.id === saved.cohort.id && (saved.version ?? 0) < (last.version ?? 0)) return;
+    confirmed.current = saved;
+    setCohortVersion(saved.version);
+    if (!readOnly.current) setData(saved);
+  }, []);
+
   const load = useCallback(() => {
     setLoadError(undefined);
     api<CohortData>("/cohort")
       .then((saved) => {
         readOnly.current = false;
         setViewing(undefined);
-        setData(saved);
+        confirmed.current = undefined;
+        accept(saved);
         setLoaded(true);
       })
       .catch((e: Error) => {
         if (e instanceof SignInRequired) goToSignIn();
         else setLoadError(e.message);
       });
-  }, []);
+  }, [accept]);
 
-  /** Sends a change to the backend and shows what it saved. If it's refused,
-   *  says why and reloads so the screen matches the database again. */
+  /** Catches up with the whole cohort, after a refusal or a patch that doesn't fit. */
+  const refresh = useCallback(() => {
+    api<CohortData>("/cohort").then(accept).catch(() => {});
+  }, [accept]);
+
+  /** Sends a change to the backend and shows what it saved: usually only what
+   *  changed, applied to the last confirmed cohort. If it's refused (also when
+   *  someone else changed the same thing first), says why and reloads so the
+   *  screen matches the database again. */
   const sync = useCallback(
-    (request: () => Promise<CohortData>) => {
+    (request: () => Promise<CohortData | PatchReply>) => {
       if (readOnly.current) return;
       request()
-        .then(setData)
+        .then((reply) => {
+          if (!isPatch(reply)) return accept(reply);
+          const last = confirmed.current;
+          if (last && (last.version ?? 0) === reply.base) accept(applyPatch(last, reply));
+          else if (!last || (last.version ?? 0) < reply.version) refresh();
+          // Otherwise a newer cohort already arrived, which includes this change.
+        })
         .catch((e: Error) => {
           if (e instanceof SignInRequired) return goToSignIn();
           setSyncError(e.message);
-          api<CohortData>("/cohort").then(setData).catch(() => {});
+          refresh();
         });
     },
-    [],
+    [accept, refresh],
   );
 
   useEffect(() => {
@@ -255,6 +300,28 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       setData(past);
     },
     [load],
+  );
+
+  /** Shows another program's cohort; everything else then works on it. */
+  const switchTo = useCallback(
+    (next: CohortData) => {
+      readOnly.current = false;
+      setViewing(undefined);
+      confirmed.current = undefined;
+      accept(next);
+    },
+    [accept],
+  );
+
+  const createProgram = useCallback(
+    async (program: NewProgram) => switchTo(await api<CohortData>("/programs", { body: program })),
+    [switchTo],
+  );
+
+  const openProgram = useCallback(
+    async (programId: string) =>
+      switchTo(await api<CohortData>(`/programs/${programId}/open`, { method: "POST" })),
+    [switchTo],
   );
 
   // Move to the new day when the date changes where the program runs, for
@@ -360,10 +427,30 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
       const result = await api<{ added: number; data: CohortData }>("/participants", {
         body: { rows },
       });
-      setData(result.data);
+      accept(result.data);
       return result.added;
     },
-    [],
+    [accept],
+  );
+
+  const importList = useCallback(
+    async (body: ImportRequest) => {
+      if (readOnly.current) throw new Error(PAST_COHORT);
+      const result = await api<ImportResult>("/import/run", { body });
+      accept(result.data);
+      return result;
+    },
+    [accept],
+  );
+
+  const syncSource = useCallback(
+    async (sourceId: string) => {
+      if (readOnly.current) throw new Error(PAST_COHORT);
+      const result = await api<ImportResult>(`/import/sources/${sourceId}/sync`, { method: "POST" });
+      accept(result.data);
+      return result;
+    },
+    [accept],
   );
 
   const addEvent = useCallback<CohortContextValue["addEvent"]>((event) => {
@@ -560,6 +647,11 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     sync(() => api("/settings", { method: "PATCH", body: patch }));
   }, [change, sync]);
 
+  const updateSetup = useCallback((setup: Setup) => {
+    change((d) => ({ ...d, organization: d.organization && { ...d.organization, setup } }));
+    sync(() => api("/settings", { method: "PATCH", body: { setup } }));
+  }, [change, sync]);
+
   const updatePartner = useCallback((id: string, patch: Partial<NewPartner>) => {
     change((d) => ({
       ...d,
@@ -725,6 +817,8 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     setExemption,
     updateParticipant,
     addParticipants,
+    importList,
+    syncSource,
     addEvent,
     updateEvent,
     deleteEvent,
@@ -750,7 +844,10 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     setTeamMembers,
     deleteTeam,
     updateSettings,
+    updateSetup,
     startNextCohort,
+    createProgram,
+    openProgram,
     addRecordType,
     updateRecordType,
     deleteRecordType,
