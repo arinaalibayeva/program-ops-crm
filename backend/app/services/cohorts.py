@@ -30,13 +30,11 @@ def _shift(value: str | None, by: dt.timedelta) -> str | None:
         return value
 
 
-def all_cohorts(session: Session, organization_id: str, current: m.Cohort) -> list[s.CohortSummary]:
-    """Every cohort of the organization's programs, newest first."""
+def all_cohorts(session: Session, current: m.Cohort) -> list[s.CohortSummary]:
+    """Every cohort of the program being worked in, newest first. Other
+    programs' cohorts are reached by switching program."""
     cohorts = session.scalars(
-        select(m.Cohort)
-        .join(m.Program, m.Program.id == m.Cohort.program_id)
-        .where(m.Program.organization_id == organization_id)
-        .order_by(m.Cohort.start_date.desc())
+        select(m.Cohort).where(m.Cohort.program_id == current.program_id).order_by(m.Cohort.start_date.desc())
     )
     return [
         s.CohortSummary(id=c.id, name=c.name, start_date=c.start_date, end_date=c.end_date, current=c.id == current.id)

@@ -1,0 +1,34 @@
+[
+ {
+  "title": "Kickoff",
+  "date": "2026-09-14",
+  "start time": "17:00",
+  "end time": "19:00",
+  "location": "Hall A",
+  "required": true
+ },
+ {
+  "title": "Design workshop",
+  "date": "2026-09-16",
+  "start time": "14:00",
+  "end time": "15:30",
+  "location": "Lab 2",
+  "required": false
+ },
+ {
+  "title": "Partner check-in",
+  "date": "2026-09-21",
+  "start time": "09:30",
+  "end time": "10:00",
+  "location": "Zoom",
+  "required": true
+ },
+ {
+  "title": "Demo day",
+  "date": "2026-12-04",
+  "start time": "13:00",
+  "end time": "17:00",
+  "location": "Hall A",
+  "required": true
+ }
+]

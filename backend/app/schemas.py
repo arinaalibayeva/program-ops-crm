@@ -3,7 +3,7 @@
 import datetime as dt
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
 
 EventCategory = Literal[
@@ -22,10 +22,57 @@ class CamelModel(BaseModel):
 # ---- Cohort data, as the frontend uses it ----
 
 
+MAX_TERM = 40
+
+ProgramKind = Literal[
+    "fellowship", "internship", "accelerator", "hackathon", "course", "bootcamp", "volunteer", "other"
+]
+
+
+class Term(CamelModel):
+    """What an organization calls something, like "Fellow" and "Fellows"."""
+
+    one: str = Field(min_length=1, max_length=MAX_TERM)
+    many: str = Field(min_length=1, max_length=MAX_TERM)
+
+    @field_validator("one", "many")
+    @classmethod
+    def _trimmed(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Enter a word.")
+        return value
+
+
+class Terms(CamelModel):
+    participant: Term = Term(one="Participant", many="Participants")
+    team: Term = Term(one="Team", many="Teams")
+    staff: Term = Term(one="Staff member", many="Staff")
+    partner: Term = Term(one="Partner", many="Partners")
+
+
+class Features(CamelModel):
+    """Parts of the app an organization can leave out. Off hides them; nothing is deleted."""
+
+    teams: bool = True
+    partners: bool = True
+    forms: bool = True
+
+
+class Setup(CamelModel):
+    """How an organization runs its program, from the questions at sign-up."""
+
+    kind: ProgramKind = "other"
+    terms: Terms = Terms()
+    features: Features = Features()
+    time_format: Literal["12h", "24h"] = "12h"
+
+
 class Organization(CamelModel):
     id: str
     name: str
     timezone: str
+    setup: Setup = Setup()
 
 
 class Program(CamelModel):
@@ -44,7 +91,8 @@ class Cohort(CamelModel):
 class Person(CamelModel):
     id: str
     name: str
-    email: str
+    # Missing for people imported from a list without emails.
+    email: str | None = None
 
 
 class Enrollment(CamelModel):
@@ -437,6 +485,9 @@ class StaffMember(CamelModel):
 class CohortData(CamelModel):
     # Left out of the sample file; the backend always sends it.
     organization: Organization | None = None
+    # Goes up with every saved change; the browser sends it back with its
+    # changes (see app/changes.py). Left out of the sample file and exports.
+    version: int | None = None
     program: Program
     cohort: Cohort
     today: dt.date
@@ -541,7 +592,8 @@ class ParticipantDraft(CamelModel):
     """Everything edited at once in the participant page's edit mode."""
 
     name: str
-    email: str
+    # Can be left empty, for people imported from a list without emails.
+    email: str | None = None
     fields: dict[str, FieldValue]
     team_id: str | None = None
     attended_event_ids: list[str]
@@ -696,6 +748,7 @@ class SettingsPatch(CamelModel):
     start_date: dt.date | None = None
     end_date: dt.date | None = None
     timezone: str | None = None
+    setup: Setup | None = None
 
 
 class TeamCreate(CamelModel):
@@ -759,6 +812,27 @@ class AuthOptions(CamelModel):
 Template = Literal["blank", "fellowship", "hackathon", "course"]
 
 
+class ProgramSummary(CamelModel):
+    """One of an organization's programs, for switching between them."""
+
+    id: str
+    name: str
+    cohort_name: str
+    start_date: dt.date
+    end_date: dt.date
+    participants: int
+    # The program this person is working in.
+    current: bool
+
+
+class NewProgram(CamelModel):
+    name: str
+    template: Template = "blank"
+    # Missing: today where the organization is, and about a semester long.
+    start_date: dt.date | None = None
+    end_date: dt.date | None = None
+
+
 class SignupRequest(CamelModel):
     """A new organization: its first program, and the manager who runs it."""
 
@@ -771,3 +845,103 @@ class SignupRequest(CamelModel):
     timezone: str | None = None
     # Starting requirements and participant fields; blank means none.
     template: Template = "blank"
+    # Answers to the sign-up questions; missing means the defaults.
+    setup: Setup | None = None
+
+
+# ---- Importing ----
+
+
+ImportKind = Literal["participants", "teams", "events"]
+
+
+class ImportSheet(CamelModel):
+    """One table from a file or sheet, with where each column most likely goes
+    for each kind of list, and which kind it most likely is."""
+
+    name: str
+    headers: list[str]
+    rows: list[list[str]]
+    # Per kind, per column: a target such as name, email, team, title, date,
+    # field:<id> (an existing field), new:<type> (a field made from it) or skip.
+    guesses: dict[str, list[str]]
+    kind: ImportKind
+
+
+class ImportRead(CamelModel):
+    sheets: list[ImportSheet]
+
+
+class SheetLink(CamelModel):
+    url: str
+
+
+class ImportRequest(CamelModel):
+    kind: ImportKind = "participants"
+    headers: list[str]
+    rows: list[list[str]]
+    columns: list[str]
+    # Update people already in the cohort; otherwise they're skipped.
+    update: bool = True
+    # A Google Sheet to keep in sync with, by re-importing it on request.
+    sync_url: str | None = None
+    sync_name: str | None = None
+    # Date columns to read as "mdy" or "dmy" instead of the guess, by header.
+    date_orders: dict[str, Literal["mdy", "dmy"]] = {}
+
+
+class ImportPreviewRow(CamelModel):
+    line: int
+    # A person's name, a team's name or an event's title.
+    title: str
+    # Their email, or the event's date and time.
+    detail: str | None = None
+    team: str | None = None
+    # What each column was read as, by header.
+    values: dict[str, str]
+    action: Literal["add", "update", "unchanged", "skip"]
+    problem: str | None = None
+    notes: list[str]
+
+
+class NewImportField(CamelModel):
+    label: str
+    type: FieldType
+    options: list[str] | None = None
+
+
+class AddedOptions(CamelModel):
+    label: str
+    options: list[str]
+
+
+class ImportPreview(CamelModel):
+    rows: list[ImportPreviewRow]
+    added: int
+    updated: int
+    unchanged: int
+    skipped: int
+    new_fields: list[NewImportField]
+    added_options: list[AddedOptions]
+    # How each date column writes dates: "mdy" or "dmy".
+    date_orders: dict[str, str]
+
+
+class ImportSource(CamelModel):
+    id: str
+    kind: ImportKind = "participants"
+    name: str
+    url: str
+    last_synced_at: dt.datetime | None = None
+    last_result: str | None = None
+
+
+class ImportResult(CamelModel):
+    added: int
+    updated: int
+    unchanged: int
+    skipped: int
+    # Columns of the sheet that weren't imported because they're new since last time.
+    new_columns: list[str] = []
+    source: ImportSource | None = None
+    data: CohortData

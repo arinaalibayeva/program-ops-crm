@@ -26,6 +26,10 @@ class Organization(Base):
     # Where the program runs, like "America/Los_Angeles". Its "today", deadlines
     # and event times all follow this, so everyone in it sees the same date.
     timezone: Mapped[str] = mapped_column(String, default="UTC", server_default="UTC")
+    # Answers from sign-up: what kind of program it is, what it calls people and
+    # groups, and which parts of the app it uses. See schemas.Setup; empty means
+    # the defaults, as for organizations made before sign-up asked.
+    setup: Mapped[dict | None] = mapped_column(JSON)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -45,6 +49,25 @@ class Cohort(Base):
     name: Mapped[str]
     start_date: Mapped[dt.date] = mapped_column(Date)
     end_date: Mapped[dt.date] = mapped_column(Date)
+    # Goes up by one with every saved change, so a browser can tell whether
+    # what it shows is current (see app/changes.py).
+    version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+
+class CohortChange(Base):
+    """What one saved change touched, like "teams:team-3", and who made it. Lets
+    the server notice when someone saves over a change they hadn't seen yet.
+    Only recent versions are kept. No foreign keys, so deleting a cohort's data
+    never trips over these."""
+
+    __tablename__ = "cohort_changes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    cohort_id: Mapped[str] = mapped_column(String, index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    key: Mapped[str]
+    user_id: Mapped[str | None]
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
 class Person(Base):
@@ -59,7 +82,8 @@ class Person(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True)
     organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
     name: Mapped[str]
-    email: Mapped[str] = mapped_column(String, index=True)
+    # Missing for people imported from lists without emails; they're matched by name.
+    email: Mapped[str | None] = mapped_column(String, index=True)
     # Lists keep the order records were added in.
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
 
@@ -274,6 +298,9 @@ class User(Base):
     phone: Mapped[str | None]
     # manager: everything, plus inviting people. admin: the whole CRM. participant: no CRM.
     role: Mapped[str] = mapped_column(String, default="admin")
+    # The program they last opened; empty means the organization's most recent.
+    # A plain id rather than a foreign key, so removing a program never blocks.
+    current_program_id: Mapped[str | None]
     # False until they open the link emailed to them. Only people who signed up
     # themselves or changed their email start unconfirmed: an invite link
     # reaches their inbox, so accepting it confirms the address too.
@@ -434,3 +461,24 @@ class RateLimitHit(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     key: Mapped[str] = mapped_column(String, index=True)
     at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+class ImportSource(Base):
+    """A Google Sheet a program imports participants from, and where each of
+    its columns goes (by header), so it can be imported again to sync."""
+
+    __tablename__ = "import_sources"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    program_id: Mapped[str] = mapped_column(ForeignKey("programs.id"), index=True)
+    name: Mapped[str] = mapped_column(String, default="Google Sheet")
+    url: Mapped[str]
+    # What the sheet lists: participants, teams or events.
+    kind: Mapped[str] = mapped_column(String, default="participants", server_default="participants")
+    columns: Mapped[dict] = mapped_column(JSON, default=dict)
+    # How its date columns write dates, by header: "mdy" or "dmy".
+    date_orders: Mapped[dict | None] = mapped_column(JSON)
+    created_by: Mapped[str | None]
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+    last_synced_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    last_result: Mapped[str | None]

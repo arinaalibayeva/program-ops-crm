@@ -1,0 +1,82 @@
+{
+ "records": [
+  {
+   "id": "rec0",
+   "createdTime": "2026-09-01T09:00:00.000Z",
+   "fields": {
+    "Name": "Maya Lindgren",
+    "Email": "maya@example.edu",
+    "Team": "Otters",
+    "Interests": [
+     "Design",
+     "Research"
+    ],
+    "Active": true
+   }
+  },
+  {
+   "id": "rec1",
+   "createdTime": "2026-09-01T09:00:00.000Z",
+   "fields": {
+    "Name": "Théo Okonkwo",
+    "Email": "theo@example.edu",
+    "Team": "Herons",
+    "Interests": [
+     "Data"
+    ]
+   }
+  },
+  {
+   "id": "rec2",
+   "createdTime": "2026-09-01T09:00:00.000Z",
+   "fields": {
+    "Name": "Lucía Ferrante",
+    "Email": "lucia@example.edu",
+    "Team": "Otters",
+    "Interests": [
+     "Research",
+     "Writing"
+    ],
+    "Active": true
+   }
+  },
+  {
+   "id": "rec3",
+   "createdTime": "2026-09-01T09:00:00.000Z",
+   "fields": {
+    "Name": "Jonah Reyes",
+    "Email": "jonah@example.edu",
+    "Team": "Foxes",
+    "Interests": [
+     "Data",
+     "Design"
+    ],
+    "Active": true
+   }
+  },
+  {
+   "id": "rec4",
+   "createdTime": "2026-09-01T09:00:00.000Z",
+   "fields": {
+    "Name": "Priya Natarajan",
+    "Team": "Foxes",
+    "Interests": [
+     "Writing"
+    ]
+   }
+  },
+  {
+   "id": "rec5",
+   "createdTime": "2026-09-01T09:00:00.000Z",
+   "fields": {
+    "Name": "Sam Adeyemi",
+    "Email": "sam@example.edu",
+    "Team": "Herons",
+    "Interests": [
+     "Mentoring"
+    ],
+    "Active": true
+   }
+  }
+ ]
+}

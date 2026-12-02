@@ -1,13 +1,21 @@
 """The Program Ops API.
 
-Admin routes return the whole cohort after every change, in the same shape
-the frontend already uses, so the frontend just swaps in the new data.
+Admin routes reply to every change with what changed (or the whole cohort,
+when the browser was behind), in the shape the frontend already uses. See
+app/changes.py.
 """
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
+import datetime as dt
+import logging
+import time
+
+from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from . import changes
 from . import models as m
 from . import schemas as s
 from .auth import (
@@ -38,25 +46,68 @@ from .services import organization as organizations
 from .services import records
 from .services import personal
 from .services import program_settings
+from .services import importing, programs, spreadsheets
 from .services import signup as signups
 from .services import team
 from .services.requirements import all_statuses, participant_summary, weekly_history
-from .snapshot import build_snapshot, current_cohort, event_schema, program_cohort
+from .snapshot import build_snapshot, current_cohort, event_schema, program_cohort, user_cohort
 
 app = FastAPI(title="Program Ops API")
+# Every change sends the whole cohort back, and its JSON shrinks about 9x when
+# compressed. Small replies aren't worth compressing.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+logging.basicConfig(level=settings.log_level.upper(), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger("program_ops")
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    """One line per API request: what, how it went and how long it took.
+    Failures are logged with their traceback, so problems can be traced."""
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        log.exception("%s %s failed", request.method, request.url.path)
+        raise
+    ms = (time.perf_counter() - started) * 1000
+    level = logging.WARNING if response.status_code >= 500 or ms > settings.slow_request_ms else logging.INFO
+    log.log(level, "%s %s %s %.0fms", request.method, request.url.path, response.status_code, ms)
+    return response
+
 # The account visitors use when the public demo is on (settings.public_demo).
 DEMO_VISITOR_ID = "user-demo-visitor"
 # Everything except health, sign-in and check-in needs a signed-in admin.
 admin = APIRouter(dependencies=[Depends(require_admin)])
 
 
-def cohort_dep(session: Session = Depends(get_session), user: m.User = Depends(require_admin)) -> m.Cohort:
-    """The signed-in person's organization's cohort. Every admin route works on
-    this cohort only, and the services answer 404 for ids outside it, so one
-    organization can never see or change another's data."""
-    cohort = current_cohort(session, user.organization_id)
+# Writes that only look, like the edit-mode preview, need no "before" picture.
+READS = {"GET", "HEAD", "OPTIONS"}
+LOOK_ONLY = ("/preview", "/import/read", "/import/sheet")
+
+
+def cohort_dep(
+    request: Request, session: Session = Depends(get_session), user: m.User = Depends(require_admin)
+) -> m.Cohort:
+    """The cohort of the program the signed-in person is working in. Every admin
+    route works on this cohort only, and the services answer 404 for ids outside
+    it, so one organization can never see or change another's data.
+
+    For a change, it also keeps the cohort as it is now, before anything is
+    changed, so saved() can reply with only what changed and spot conflicts."""
+    cohort = user_cohort(session, user)
     if cohort is None:
         raise HTTPException(status_code=503, detail="No cohort yet. Run: python -m app.seed")
+    if request.method not in READS and not request.url.path.endswith(LOOK_ONLY):
+        header = request.headers.get(changes.VERSION_HEADER)
+        session.info["before"] = changes.Before(
+            cohort_id=cohort.id,
+            version=cohort.version or 0,
+            data=changes.dumped(with_statuses(session, cohort)),
+            client_version=int(header) if header and header.isdigit() else None,
+            user_id=user.id,
+        )
     return cohort
 
 
@@ -64,12 +115,50 @@ def with_statuses(session: Session, cohort: m.Cohort) -> s.CohortData:
     """The cohort with every status worked out, which is how the frontend gets them."""
     data = build_snapshot(session, cohort)
     data.statuses = all_statuses(data)
+    data.version = cohort.version or 0
     return data
 
 
-def saved(session: Session, cohort: m.Cohort) -> s.CohortData:
+def saved(session: Session, cohort: m.Cohort, whole: bool = False):
+    """Saves a change and replies with it: only what changed when the browser
+    can use that, otherwise the whole cohort (always, with `whole`). Refuses the
+    change (409) if it would overwrite someone else's change to the same thing
+    that this browser hadn't seen. See app/changes.py."""
+    before = session.info.pop("before", None)
+    if before is not None and before.cohort_id != cohort.id:
+        before = None  # A different cohort, like a newly started one.
+    session.flush()
+    after_data = with_statuses(session, cohort)
+    after = changes.dumped(after_data)
+    patch, touched = changes.diff(before.data, after) if before else ({}, set())
+    if before is not None:
+        clash = changes.conflict(session, before, touched)
+        if clash:
+            session.rollback()
+            log.info("conflict on %s in %s", clash, cohort.id)
+            raise changes.refuse(changes.conflict_message(clash))
+    if touched or before is None:
+        changes.record(session, cohort, touched, before.user_id if before else None)
     session.commit()
-    return with_statuses(session, cohort)
+    after_data.version = cohort.version
+    if not whole and before is not None:
+        small = changes.reply(before, before.version, after, patch, cohort.version)
+        if small is not None:
+            return small
+    return after_data
+
+
+def bump(session: Session, cohort: m.Cohort | None) -> None:
+    """For changes saved outside saved(), like a check-in: moves the cohort's
+    version on, so open browsers catch up with the whole cohort next time."""
+    if cohort is not None:
+        changes.record(session, cohort, set(), None)
+
+
+def bump_organization(session: Session, organization_id: str) -> None:
+    """The staff list shows in every program, so a staff change moves each one on."""
+    for program_id in session.scalars(select(m.Program.id).where(m.Program.organization_id == organization_id)):
+        bump(session, programs.latest_cohort(session, program_id))
 
 
 # Responses leave out empty optional fields, like the frontend's optional types.
@@ -77,7 +166,13 @@ api = {"response_model_exclude_none": True}
 
 
 @app.get("/api/health")
-def health() -> dict:
+def health(session: Session = Depends(get_session)):
+    """Up only if the database answers too."""
+    try:
+        session.execute(select(1))
+    except Exception:
+        log.exception("health check: database unreachable")
+        return JSONResponse({"ok": False, "database": "unreachable"}, status_code=503)
     return {"ok": True}
 
 
@@ -288,7 +383,7 @@ def list_cohorts(
     cohort: m.Cohort = Depends(cohort_dep),
     user: m.User = Depends(require_admin),
 ):
-    return cohorts.all_cohorts(session, user.organization_id, cohort)
+    return cohorts.all_cohorts(session, cohort)
 
 
 @admin.get("/api/cohorts/{cohort_id}/history", response_model=list[s.WeekPoint], **api)
@@ -313,7 +408,37 @@ def start_next_cohort(
     manager: m.User = Depends(require_manager),
 ):
     """Starts the program's next cohort, which the app then shows instead of this one."""
-    return saved(session, cohorts.start_next(session, cohort, body))
+    return saved(session, cohorts.start_next(session, cohort, body), whole=True)
+
+
+# ---- Programs ----
+
+
+@admin.get("/api/programs", response_model=list[s.ProgramSummary], **api)
+def list_programs(
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+    user: m.User = Depends(require_admin),
+):
+    return programs.all_programs(session, user.organization_id, cohort)
+
+
+@admin.post("/api/programs", response_model=s.CohortData, **api)
+def create_program(
+    body: s.NewProgram, session: Session = Depends(get_session), manager: m.User = Depends(require_manager)
+):
+    """Adds a program with its first cohort, and opens it."""
+    cohort = programs.create(session, manager, body)
+    session.commit()
+    return with_statuses(session, cohort)
+
+
+@admin.post("/api/programs/{program_id}/open", response_model=s.CohortData, **api)
+def open_program(program_id: str, session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    """Switches to another program; every page then shows its current cohort."""
+    cohort = programs.open_program(session, user, program_id)
+    session.commit()
+    return with_statuses(session, cohort)
 
 
 @admin.get("/api/organization/export")
@@ -375,12 +500,98 @@ def preview_participant(
         session.rollback()
 
 
+# ---- Importing participants from files and sheets ----
+
+
+def _sheets(session: Session, cohort: m.Cohort, sheets: list[spreadsheets.Sheet]) -> s.ImportRead:
+    read = []
+    for t in sheets:
+        found, kind = importing.guesses(session, cohort, t)
+        read.append(s.ImportSheet(name=t.name, headers=t.headers, rows=t.rows, guesses=found, kind=kind))
+    return s.ImportRead(sheets=read)
+
+
+@admin.post("/api/import/read", response_model=s.ImportRead, **api)
+def read_import_file(
+    name: str = Query(max_length=300),
+    data: bytes = Body(b"", media_type="application/octet-stream"),
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+):
+    """Any table file (CSV, Excel, JSON, pasted text) as rows, with a guess at
+    where each column goes. Nothing is saved."""
+    return _sheets(session, cohort, spreadsheets.read_file(name, data))
+
+
+@admin.post("/api/import/sheet", response_model=s.ImportRead, **api)
+def read_google_sheet(body: s.SheetLink, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    return _sheets(session, cohort, [spreadsheets.read_google_sheet(body.url)])
+
+
+@admin.post("/api/import/preview", response_model=s.ImportPreview, **api)
+def preview_import(body: s.ImportRequest, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    """What importing would do, row by row. Nothing is saved."""
+    return importing.preview(session, cohort, body)
+
+
+@admin.post("/api/import/run", response_model=s.ImportResult, **api)
+def run_import(
+    body: s.ImportRequest,
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+    user: m.User = Depends(require_admin),
+):
+    if body.sync_url:
+        spreadsheets.google_csv_url(body.sync_url)  # Only Google Sheets can be synced.
+    counts, columns, date_orders = importing.run(session, cohort, body, cohort_today(session, cohort))
+    source = None
+    if body.sync_url:
+        source = importing.save_source(session, cohort, user, body, columns, date_orders, counts)
+    data = saved(session, cohort, whole=True)
+    return s.ImportResult(
+        added=counts["add"], updated=counts["update"], unchanged=counts["unchanged"], skipped=counts["skip"],
+        source=importing.source_schema(source) if source else None, data=data,
+    )
+
+
+@admin.get("/api/import/sources", response_model=list[s.ImportSource], **api)
+def list_import_sources(session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    sources = session.scalars(
+        select(m.ImportSource).where(m.ImportSource.program_id == cohort.program_id).order_by(m.ImportSource.created_at)
+    )
+    return [importing.source_schema(x) for x in sources]
+
+
+@admin.post("/api/import/sources/{source_id}/sync", response_model=s.ImportResult, **api)
+def sync_import_source(source_id: str, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    """Imports the sheet again: new people are added and changed details updated."""
+    source = importing.own_source(session, cohort, source_id)
+    sheet = spreadsheets.read_google_sheet(source.url)
+    request, unseen = importing.sync_request(session, cohort, source, sheet)
+    counts, _, _ = importing.run(session, cohort, request, cohort_today(session, cohort))
+    source.last_synced_at = dt.datetime.now(dt.timezone.utc)
+    source.last_result = importing.summary(counts)
+    data = saved(session, cohort, whole=True)
+    return s.ImportResult(
+        added=counts["add"], updated=counts["update"], unchanged=counts["unchanged"], skipped=counts["skip"],
+        new_columns=unseen, source=importing.source_schema(source), data=data,
+    )
+
+
+@admin.delete("/api/import/sources/{source_id}", status_code=204)
+def stop_syncing(source_id: str, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    """Forgets the sheet. Everyone already imported stays."""
+    session.info.pop("before", None)
+    session.delete(importing.own_source(session, cohort, source_id))
+    session.commit()
+
+
 @admin.post("/api/participants", response_model=s.AddParticipantsResult, **api)
 def add_participants(
     body: s.AddParticipants, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
 ):
     added = actions.add_participants(session, cohort, body.rows, cohort_today(session, cohort))
-    return s.AddParticipantsResult(added=added, data=saved(session, cohort))
+    return s.AddParticipantsResult(added=added, data=saved(session, cohort, whole=True))
 
 
 # ---- Events ----
@@ -493,6 +704,7 @@ def update_me(body: s.ProfileIn, session: Session = Depends(get_session), user: 
     if user.email.lower() != old_email.lower():
         user.email_verified = False
         accounts.send_confirmation(session, user)
+    bump_organization(session, user.organization_id)
     session.commit()
     return profile_schema(user)
 
@@ -531,6 +743,10 @@ def login(body: s.LoginRequest, response: Response, session: Session = Depends(g
 
 def signed_in(session: Session, response: Response, user: m.User) -> s.Profile:
     token = start_session(session, user)
+    # Signing in is a good moment to clear out what has expired, so it never piles up.
+    now = dt.datetime.now(dt.timezone.utc)
+    session.execute(delete(m.UserSession).where(m.UserSession.expires_at < now))
+    session.execute(delete(m.EmailToken).where(m.EmailToken.expires_at < now))
     session.commit()
     response.set_cookie(
         COOKIE,
@@ -538,7 +754,7 @@ def signed_in(session: Session, response: Response, user: m.User) -> s.Profile:
         max_age=SESSION_DAYS * 24 * 3600,
         httponly=True,
         samesite="lax",
-        secure=settings.cookie_secure,
+        secure=settings.secure_cookies,
         path="/",
     )
     return profile_schema(user)
@@ -627,6 +843,7 @@ def invite_member(
     body: s.InviteCreate, session: Session = Depends(get_session), manager: m.User = Depends(require_manager)
 ):
     link = team.invite(session, manager, body)
+    bump_organization(session, manager.organization_id)
     session.commit()
     return link
 
@@ -646,6 +863,7 @@ def change_member_role(
     manager: m.User = Depends(require_manager),
 ):
     team.change_role(session, manager, user_id, body.role)
+    bump_organization(session, manager.organization_id)
     session.commit()
     return team.members(session, manager.organization_id)
 
@@ -654,6 +872,7 @@ def change_member_role(
 def hand_over(body: s.Handover, session: Session = Depends(get_session), manager: m.User = Depends(require_manager)):
     """Makes someone else the manager and you an admin."""
     team.hand_over(session, manager, body.user_id)
+    bump_organization(session, manager.organization_id)
     session.commit()
     return team.members(session, manager.organization_id)
 
@@ -661,6 +880,7 @@ def hand_over(body: s.Handover, session: Session = Depends(get_session), manager
 @admin.delete("/api/team/{user_id}", response_model=list[s.TeamMember], **api)
 def remove_member(user_id: str, session: Session = Depends(get_session), manager: m.User = Depends(require_manager)):
     team.remove(session, manager, user_id)
+    bump_organization(session, manager.organization_id)
     session.commit()
     return team.members(session, manager.organization_id)
 
@@ -673,9 +893,17 @@ def reset_demo(session: Session = Depends(get_session), user: m.User = Depends(r
     # Only the demo organization's sample data can be reloaded; real organizations' data is never wiped.
     if not settings.allow_reset or user.organization_id != m.DEMO_ORG_ID:
         raise HTTPException(status_code=403, detail="Resetting is turned off here.")
+    # The sample comes back with the same ids, so its version carries on from
+    # the old one; open browsers then see it as newer and take it.
+    old = current_cohort(session, m.DEMO_ORG_ID)
+    versions = {c.id: c.version or 0 for c in ([old] if old else [])}
     reset(session)
+    session.flush()
+    cohort = current_cohort(session, m.DEMO_ORG_ID)
+    bump(session, cohort)
+    cohort.version = max(cohort.version, versions.get(cohort.id, 0) + 1)
     session.commit()
-    return with_statuses(session, current_cohort(session, m.DEMO_ORG_ID))
+    return with_statuses(session, cohort)
 
 
 # ---- Public check-in (no login, reveals nothing about participants) ----
@@ -698,6 +926,7 @@ def checkin(token: str, body: s.CheckinRequest, session: Session = Depends(get_s
     # Open on the event's day where the program runs, not where the server is.
     today = cohort_today(session, session.get(m.Cohort, event.cohort_id))
     result = actions.check_in(session, event, body.email, today)
+    bump(session, session.get(m.Cohort, event.cohort_id))
     session.commit()
     return result
 
@@ -731,7 +960,9 @@ def form_info(token: str, session: Session = Depends(get_session)):
 @app.post("/api/f/{token}", response_model=s.FormResult, **api)
 def submit_form(token: str, body: s.FormSubmission, session: Session = Depends(get_session)):
     form = records.form_by_token(session, token)
-    result = records.submit_form(session, form_cohort(session, form), form, body)
+    cohort = form_cohort(session, form)
+    result = records.submit_form(session, cohort, form, body)
+    bump(session, cohort)
     session.commit()
     return result
 
