@@ -20,6 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
+import { useWorkspace } from "@/lib/workspace";
 import { useCohort, usePeopleIndex } from "@/lib/store";
 import { activeMembers } from "@/lib/requirements";
 import { initials } from "@/lib/format";
@@ -37,6 +38,7 @@ const FILTERS: { value: "all" | Status; label: string }[] = [
 
 export default function TeamsPage() {
   const { data, teamStatuses, participantStatuses } = useCohort();
+  const { terms } = useWorkspace();
   const [creating, setCreating] = useState(false);
   const { personFor, projectById, partnerById } = usePeopleIndex();
   const [filter, setFilter] =
@@ -69,11 +71,16 @@ export default function TeamsPage() {
   return (
     <>
       <PageHeader
-        title="Teams"
+        title={terms.team.many}
         actions={
-          <Button onClick={() => setCreating(true)}>
-            <Plus /> New team
-          </Button>
+          <>
+            <Link href="/admin/import?kind=teams" className={buttonVariants({ variant: "outline" })}>
+              <Upload /> Import
+            </Link>
+            <Button onClick={() => setCreating(true)}>
+              <Plus /> New team
+            </Button>
+          </>
         }
       />
       <NewTeamDialog open={creating} onOpenChange={setCreating} />
@@ -83,9 +90,9 @@ export default function TeamsPage() {
           title="No teams yet"
           actions={
             <>
-              <Link href="/admin/import" className={buttonVariants({ variant: "outline" })}>
+              <Link href="/admin/import?kind=teams" className={buttonVariants({ variant: "outline" })}>
                 <Upload />
-                Import participants with teams
+                Import {terms.team.many.toLowerCase()}
               </Link>
               <Button onClick={() => setCreating(true)}>
                 <Plus /> New team

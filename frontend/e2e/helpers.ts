@@ -23,6 +23,18 @@ export function emailedLink(to: string, path: "/invite" | "/verify"): string {
   return found[1];
 }
 
+/** The sign-up questions' kinds of program; "Start blank" is the general one. */
+const KINDS: Record<string, string> = {
+  "Start blank": "Something else",
+  Fellowship: "Fellowship",
+  Hackathon: "Hackathon",
+  Course: "University course",
+};
+
+/**
+ * Signs up through the sign-up questions, keeping each kind's usual answers.
+ * Words and features can be changed on the way with `answer`.
+ */
 export async function signUp(
   page: Page,
   {
@@ -30,16 +42,32 @@ export async function signUp(
     email,
     template = "Start blank",
     tour = false,
-  }: { organization: string; email: string; template?: string; tour?: boolean },
+    answer,
+  }: {
+    organization: string;
+    email: string;
+    template?: string;
+    tour?: boolean;
+    answer?: (step: "shape" | "words") => Promise<void>;
+  },
 ) {
+  const next = () => page.getByRole("button", { name: "Continue" }).click();
   await open(page, "/signup");
+  await page.getByText(KINDS[template] ?? template, { exact: true }).click();
+  await next();
+  await expect(page.getByRole("heading", { name: "How does it work?" })).toBeVisible();
+  await answer?.("shape");
+  await next();
+  await expect(page.getByRole("heading", { name: "What do you call them?" })).toBeVisible();
+  await answer?.("words");
+  await next();
   await page.getByLabel("Organization name").fill(organization);
   await page.getByLabel("Program name").fill(`${organization} Program`);
-  await page.getByLabel(template).check();
+  await next();
   await page.getByLabel("Your name").fill("Test Founder");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Create organization" }).click();
+  await page.getByRole("button", { name: "Create workspace" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   // The guided tour opens after signing up; most tests skip it.
   await expect(page.getByRole("dialog", { name: `Welcome to ${organization}` })).toBeVisible();

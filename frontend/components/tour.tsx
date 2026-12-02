@@ -19,6 +19,7 @@ import { ArrowLeft, ArrowRight, MousePointerClick, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCohort } from "@/lib/store";
 import { TOUR_COLORS, TOUR_STEPS, type TourStep } from "@/lib/tour";
+import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
 // Kept for this browser tab, so a reload carries on where it was.
@@ -183,6 +184,9 @@ function TourOverlay({
   onFinish: (to?: string) => void;
 }) {
   const { data } = useCohort();
+  const workspace = useWorkspace();
+  const title = typeof step.title === "function" ? step.title(workspace) : step.title;
+  const body = typeof step.body === "function" ? step.body(workspace) : step.body;
   const [box, setBox] = useState<Box>();
   const [viewport, setViewport] = useState({ w: 0, h: 0 });
   const [cardHeight, setCardHeight] = useState(0);
@@ -378,7 +382,7 @@ function TourOverlay({
           <h2 id="tour-title" className="text-base font-semibold">
             {first && data.organization?.name
               ? `Welcome to ${data.organization.name}`
-              : step.title}
+              : title}
           </h2>
           {!first && !last && (
             <button
@@ -391,7 +395,7 @@ function TourOverlay({
             </button>
           )}
         </div>
-        <p className="mt-1.5 text-sm text-muted-foreground">{step.body}</p>
+        <p className="mt-1.5 text-sm text-muted-foreground">{body}</p>
 
         {step.action === "click" && (
           <p

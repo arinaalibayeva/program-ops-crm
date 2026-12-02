@@ -6,6 +6,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { hasReviewedRequirements } from "@/lib/onboarding";
 import { useCohort } from "@/lib/store";
+import { lower, useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
 /**
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
  */
 export function GetStarted() {
   const { data } = useCohort();
+  const { terms, features } = useWorkspace();
   // Read after loading, since the server can't see this browser's storage.
   const [reviewed, setReviewed] = useState(false);
   useEffect(() => setReviewed(hasReviewedRequirements(data.cohort.id)), [data.cohort.id]);
@@ -36,21 +38,21 @@ export function GetStarted() {
         };
   const steps = [
     {
-      title: "Add your first participants",
-      detail: "Add people one at a time, or import a spreadsheet with their teams.",
+      title: `Add your first ${lower(terms.participant.many)}`,
+      detail: `Add people one at a time, or import a spreadsheet${features.teams ? ` with their ${lower(terms.team.many)}` : ""}.`,
       href: "/admin/participants",
       done: data.enrollments.length > 0,
     },
     {
       title: "Schedule events",
-      detail: "Workshops, meetings and deadlines. Participants check in with a link.",
+      detail: `Workshops, meetings and deadlines. ${terms.participant.many} check in with a link.`,
       href: "/admin/events",
       done: data.events.length > 0,
     },
     { ...requirementsStep, href: "/admin/requirements" },
     {
-      title: "Invite your team",
-      detail: "Send staff a link to sign in and help look after teams.",
+      title: `Invite your ${lower(terms.staff.many)}`,
+      detail: `Send them a link to sign in${features.teams ? ` and help look after ${lower(terms.team.many)}` : " and help run the program"}.`,
       href: "/admin/access",
       done: data.staff.length > 1,
     },

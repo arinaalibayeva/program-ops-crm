@@ -11,6 +11,7 @@ import { CalculationsEditor } from "@/components/customize/calculations-editor";
 import { FieldsEditor } from "@/components/customize/fields-editor";
 import { FormsEditor } from "@/components/customize/forms-editor";
 import { typeById } from "@/lib/records";
+import { useWorkspace } from "@/lib/workspace";
 import { useCohort } from "@/lib/store";
 
 export default function CustomizeTypePage({
@@ -21,6 +22,7 @@ export default function CustomizeTypePage({
   const { typeId } = use(params);
   const router = useRouter();
   const { data, updateRecordType, deleteRecordType } = useCohort();
+  const { features } = useWorkspace();
   const type = typeById(data, typeId);
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState("");
@@ -113,7 +115,8 @@ export default function CustomizeTypePage({
       <div className="max-w-3xl space-y-10">
         <FieldsEditor type={type} />
         <CalculationsEditor type={type} />
-        <FormsEditor type={type} />
+        {/* Hidden, not deleted, when the organization doesn't use forms. */}
+        {features.forms && <FormsEditor type={type} />}
 
         <section className="space-y-2 border-t pt-6">
           <h2 className="text-base font-semibold">Delete this type</h2>

@@ -1,3 +1,5 @@
+import { timeFormat } from "./clock";
+
 export function formatDate(iso: string, opts?: { weekday?: boolean }): string {
   return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
     timeZone: "UTC",
@@ -15,6 +17,7 @@ export function formatDateTime(iso: string): string {
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    hour12: timeFormat() === "12h",
   });
 }
 

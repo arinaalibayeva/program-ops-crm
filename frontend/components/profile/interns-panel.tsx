@@ -7,10 +7,12 @@ import { partnersOf } from "@/lib/partners";
 import { bucketOf, worstBucket } from "@/lib/requirement-insights";
 import { activeMembers } from "@/lib/requirements";
 import { useCohort } from "@/lib/store";
+import { lower, useWorkspace } from "@/lib/workspace";
 
 /** The people you manage, in a plain table, then everyone else on staff. */
 export function InternsPanel({ you }: { you?: string }) {
   const { data, teamStatuses, participantStatuses } = useCohort();
+  const { terms, features } = useWorkspace();
   const partners = partnersOf(data);
   const interns = data.staff.filter(
     (s) => s.id !== you && data.teams.some((t) => t.ownerId === s.id),
@@ -46,12 +48,13 @@ export function InternsPanel({ you }: { you?: string }) {
 
   return (
     <div className="min-w-0 space-y-5">
+      {features.teams && (
       <Card className="gap-0 p-0">
-        <h2 className="px-4 pt-4 pb-2 font-semibold">Your interns</h2>
+        <h2 className="px-4 pt-4 pb-2 font-semibold">Your {lower(terms.staff.many)}</h2>
         {rows.length === 0 ? (
           <p className="px-4 pb-4 text-sm">
-            Nobody looks after teams yet. Invite someone from Team access, then
-            assign them teams.
+            Nobody looks after {lower(terms.team.many)} yet. Invite someone from Team access, then
+            assign them {lower(terms.team.many)}.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -59,11 +62,11 @@ export function InternsPanel({ you }: { you?: string }) {
               <thead className="border-y">
                 <tr>
                   <th className={th}>Name</th>
-                  <th className={`${th} text-right`}>Teams</th>
-                  <th className={`${th} text-right`}>Participants</th>
-                  <th className={`${th} text-right`}>Partners</th>
+                  <th className={`${th} text-right`}>{terms.team.many}</th>
+                  <th className={`${th} text-right`}>{terms.participant.many}</th>
+                  {features.partners && <th className={`${th} text-right`}>{terms.partner.many}</th>}
                   <th className={`${th} text-right`}>Open follow-ups</th>
-                  <th className={th}>Teams to check</th>
+                  <th className={th}>{terms.team.many} to check</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -87,14 +90,16 @@ export function InternsPanel({ you }: { you?: string }) {
                       </Link>
                     </td>
                     <td className={num}>{r.people}</td>
-                    <td className={num}>
-                      <Link
-                        href={`/admin/partners?owner=${r.staff.id}`}
-                        className="hover:underline"
-                      >
-                        {r.partners}
-                      </Link>
-                    </td>
+                    {features.partners && (
+                      <td className={num}>
+                        <Link
+                          href={`/admin/partners?owner=${r.staff.id}`}
+                          className="hover:underline"
+                        >
+                          {r.partners}
+                        </Link>
+                      </td>
+                    )}
                     <td className={num}>{r.followUps}</td>
                     <td className="px-4 py-3">
                       {r.toCheck.length === 0
@@ -118,6 +123,7 @@ export function InternsPanel({ you }: { you?: string }) {
           </div>
         )}
       </Card>
+      )}
 
       {others.length > 0 && (
         <Card className="gap-0 p-0">

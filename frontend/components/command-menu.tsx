@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ArrowRightLeft,
   CalendarDays,
   CircleUserRound,
   CornerDownLeft,
@@ -19,10 +20,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { REQUIRE_SIGN_IN, signOut } from "@/lib/api";
+import { REQUIRE_SIGN_IN, api, signOut } from "@/lib/api";
+import type { ProgramSummary } from "@/lib/types";
 import { useCohort, usePeopleIndex } from "@/lib/store";
 import { formatDate } from "@/lib/format";
 import { navLinks } from "@/lib/nav";
+import { useWorkspace } from "@/lib/workspace";
 import { partnersOf } from "@/lib/partners";
 import { recordTitle, typeById } from "@/lib/records";
 import { cn } from "@/lib/utils";
@@ -63,16 +66,25 @@ export function CommandMenu({
 
 function CommandList({ close }: { close: () => void }) {
   const router = useRouter();
-  const { data, reset } = useCohort();
+  const { data, reset, openProgram } = useCohort();
   const { personFor } = usePeopleIndex();
   const tour = useTour();
+  const workspace = useWorkspace();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
+
+  // Other programs to switch to; asked for when the menu opens.
+  const [programs, setPrograms] = useState<ProgramSummary[]>([]);
+  useEffect(() => {
+    api<ProgramSummary[]>("/programs")
+      .then(setPrograms)
+      .catch(() => {});
+  }, []);
 
   const all = useMemo<Command[]>(() => {
     const go = (href: string) => () => router.push(href);
     return [
-      ...navLinks(data.recordTypes).map((item) => ({
+      ...navLinks(data.recordTypes, workspace).map((item) => ({
         id: item.href,
         group: "Go to",
         label: item.label,
@@ -120,6 +132,19 @@ function CommandList({ close }: { close: () => void }) {
         icon: Rows3,
         run: go(`/admin/records/${r.typeId}/${r.id}`),
       })),
+      ...programs
+        .filter((p) => !p.current)
+        .map((p) => ({
+          id: `program-${p.id}`,
+          group: "Actions",
+          label: `Switch to ${p.name}`,
+          hint: p.cohortName,
+          icon: ArrowRightLeft,
+          run: () => {
+            openProgram(p.id).catch(() => {});
+            router.push("/admin");
+          },
+        })),
       { id: "tour", group: "Actions", label: "Take the tour", icon: Sparkles, run: tour.start },
       // Only the demo can be reset; a real organization's data is never wiped.
       ...(data.demo
@@ -129,7 +154,7 @@ function CommandList({ close }: { close: () => void }) {
         ? [{ id: "sign-out", group: "Actions", label: "Sign out", icon: LogOut, run: signOut }]
         : []),
     ];
-  }, [data, personFor, reset, router, tour]);
+  }, [data, openProgram, personFor, programs, reset, router, tour, workspace]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

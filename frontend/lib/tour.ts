@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { IOS, type IosColor } from "./ios-colors";
+import { lower, type Setup } from "./workspace";
 
 /** Each step wears a section's colour, matching the dock. */
 export const TOUR_COLORS = IOS;
@@ -31,8 +32,9 @@ export interface TourStep {
   path?: string;
   /** The data-tour name of what to highlight. None: a card in the middle of the screen. */
   target?: string;
-  title: string;
-  body: string;
+  /** Text, or a function of the organization's setup, so it uses their words. */
+  title: string | ((setup: Setup) => string);
+  body: string | ((setup: Setup) => string);
   /** Wait for a click on the target instead of a Next button. */
   action?: "click";
   color: TourColor;
@@ -80,8 +82,9 @@ export const TOUR_STEPS: TourStep[] = [
     icon: Users,
     target: "dock-participants",
     action: "click",
-    title: "Participants, teams and imports",
-    body: "Everything about people lives here. Click Participants.",
+    title: ({ terms, features }) =>
+      features.teams ? `${terms.participant.many}, ${lower(terms.team.many)} and imports` : `${terms.participant.many} and imports`,
+    body: ({ terms }) => `Everything about people lives here. Click ${terms.participant.many}.`,
   },
   {
     id: "add-participant",
@@ -89,8 +92,9 @@ export const TOUR_STEPS: TourStep[] = [
     icon: Plus,
     path: "/admin/participants",
     target: "add-participant",
-    title: "Add your participants",
-    body: "Add people one at a time here, or import a spreadsheet with everyone and their teams.",
+    title: ({ terms }) => `Add your ${lower(terms.participant.many)}`,
+    body: ({ terms, features }) =>
+      `Add people one at a time here, or import a spreadsheet with everyone${features.teams ? ` and their ${lower(terms.team.many)}` : ""}.`,
   },
   {
     id: "calendar",
@@ -126,7 +130,7 @@ export const TOUR_STEPS: TourStep[] = [
     path: "/admin/requirements",
     target: "new-requirement",
     title: "Decide what on track means",
-    body: "Like attending 3 workshops or handing in a brief. The app flags anyone falling behind, before it's too late.",
+    body: "Like attending 3 workshops or handing in a project. The app flags anyone falling behind, before it's too late.",
   },
   {
     id: "profile",
@@ -144,7 +148,8 @@ export const TOUR_STEPS: TourStep[] = [
     path: "/admin/profile",
     target: "team-access",
     title: "Bring your team",
-    body: "Invite staff from Team access, so each of them can look after their own teams.",
+    body: ({ terms, features }) =>
+      `Invite your ${lower(terms.staff.many)} from Team access${features.teams ? `, so each of them can look after their own ${lower(terms.team.many)}` : ""}.`,
   },
   {
     id: "search",
@@ -152,7 +157,8 @@ export const TOUR_STEPS: TourStep[] = [
     icon: Search,
     target: "dock-search",
     title: "Find anything",
-    body: "Press ⌘K from any page to jump to a person, team or page.",
+    body: ({ terms, features }) =>
+      `Press ⌘K from any page to jump to a ${lower(terms.participant.one)}${features.teams ? `, ${lower(terms.team.one)}` : ""} or page.`,
   },
   {
     id: "done",
@@ -160,6 +166,6 @@ export const TOUR_STEPS: TourStep[] = [
     icon: PartyPopper,
     path: "/admin",
     title: "You're all set",
-    body: "Start by adding your participants. You can take this tour again from search.",
+    body: ({ terms }) => `Start by adding your ${lower(terms.participant.many)}. You can take this tour again from search.`,
   },
 ];

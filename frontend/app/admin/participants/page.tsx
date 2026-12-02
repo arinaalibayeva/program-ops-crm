@@ -29,6 +29,7 @@ import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
 import { ParticipantPanel } from "@/components/participant-panel";
 import { StatusBadge } from "@/components/status-badge";
+import { useWorkspace } from "@/lib/workspace";
 import { useCohort, usePeopleIndex } from "@/lib/store";
 import {
   attendanceSummary,
@@ -51,6 +52,7 @@ const FILTERS: { value: "all" | Status | "attention"; label: string }[] = [
 
 export default function ParticipantsPage() {
   const { data, participantStatuses } = useCohort();
+  const { terms } = useWorkspace();
   const { personFor, teamById } = usePeopleIndex();
   const [query, setQuery] = useState("");
   const [filter, setFilter] =
@@ -93,7 +95,7 @@ export default function ParticipantsPage() {
         if (
           q &&
           !person.name.toLowerCase().includes(q) &&
-          !person.email.toLowerCase().includes(q)
+          !(person.email ?? "").toLowerCase().includes(q)
         ) {
           return false;
         }
@@ -150,7 +152,7 @@ export default function ParticipantsPage() {
       )}
     >
       <PageHeader
-        title="Participants"
+        title={terms.participant.many}
         actions={
           <>
             <Link
@@ -283,7 +285,7 @@ export default function ParticipantsPage() {
                     {person.name}
                   </button>
                   <div className="text-xs text-muted-foreground">
-                    {person.email}
+                    {person.email ?? "No email"}
                   </div>
                 </TableCell>
                 <TableCell>

@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/page-header";
 import { targetName } from "@/lib/records";
+import { useWorkspace } from "@/lib/workspace";
 import { useCohort } from "@/lib/store";
 
 /** "Partner meetings" -> "Partner meeting", as a starting suggestion. */
@@ -28,6 +29,7 @@ function guessSingular(name: string): string {
 
 export default function CustomizePage() {
   const { data } = useCohort();
+  const workspace = useWorkspace();
   const [creating, setCreating] = useState(false);
 
   return (
@@ -76,7 +78,7 @@ export default function CustomizePage() {
                       : "Not linked yet"}
                     {calcs > 0 &&
                       ` · ${calcs} calculation${calcs === 1 ? "" : "s"}`}
-                    {forms > 0 && ` · ${forms} form${forms === 1 ? "" : "s"}`}
+                    {workspace.features.forms && forms > 0 && ` · ${forms} form${forms === 1 ? "" : "s"}`}
                   </div>
                 </Link>
               </li>
