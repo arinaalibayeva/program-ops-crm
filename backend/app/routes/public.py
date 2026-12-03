@@ -1,7 +1,7 @@
 """What works without signing in: the health check, check-in and forms."""
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -11,7 +11,7 @@ from ..auth import require_admin
 from ..clock import cohort_today
 from ..db import get_session
 from ..deps import api, bump, log
-from ..services import actions
+from ..services import actions, calendar_feed
 from ..services import records
 from ..snapshot import event_schema, program_cohort
 
@@ -54,6 +54,22 @@ def checkin(token: str, body: s.CheckinRequest, session: Session = Depends(get_s
     bump(session, session.get(m.Cohort, event.cohort_id))
     session.commit()
     return result
+
+
+# ---- Calendar feed (public: anyone with the program's private link) ----
+
+
+@public.get("/api/calendar/{token}.ics", include_in_schema=False)
+def calendar(token: str, session: Session = Depends(get_session)):
+    """The program's events, for Google Calendar, Outlook or Apple Calendar to subscribe to."""
+    program = calendar_feed.program_by_token(session, token)
+    if program is None:
+        raise HTTPException(status_code=404, detail="This calendar link isn't valid.")
+    return Response(
+        calendar_feed.build_feed(session, program),
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": 'inline; filename="calendar.ics"', "Cache-Control": "no-cache"},
+    )
 
 
 # ---- Forms (public: anyone with the link) ----

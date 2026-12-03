@@ -26,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { CalendarSubscribe } from "@/components/calendar-subscribe";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { EventCalendar } from "@/components/event-calendar";
 import {
@@ -111,6 +112,7 @@ export default function EventsPage() {
             <Link href="/admin/import?kind=events" className={buttonVariants({ variant: "outline", size: "sm" })}>
               <Upload /> Import
             </Link>
+            <CalendarSubscribe />
             <NewEventDialog />
           </>
         }

@@ -635,6 +635,12 @@ class FieldPatch(CamelModel):
 # ---- Public check-in ----
 
 
+class CalendarLink(CamelModel):
+    """Where a program's calendar feed is, on this site: /api/calendar/<token>.ics."""
+
+    path: str
+
+
 class CheckinInfo(CamelModel):
     """What the public check-in page shows. Contains nothing about participants."""
 

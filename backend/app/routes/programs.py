@@ -12,7 +12,7 @@ from ..config import settings
 from ..db import get_session
 from ..deps import api, bump, cohort_dep, saved, with_statuses
 from ..seed import reset
-from ..services import cohorts
+from ..services import calendar_feed, cohorts
 from ..services import organization as organizations
 from ..services import program_settings
 from ..services import programs
@@ -20,6 +20,30 @@ from ..services.requirements import weekly_history
 from ..snapshot import build_snapshot, current_cohort
 
 admin = APIRouter(dependencies=[Depends(require_admin)])
+
+
+# ---- The program's calendar feed link ----
+
+
+def calendar_link(session: Session, cohort: m.Cohort, replace: bool = False) -> s.CalendarLink:
+    token = calendar_feed.feed_token(session, session.get(m.Program, cohort.program_id), replace)
+    return s.CalendarLink(path=f"/api/calendar/{token}.ics")
+
+
+@admin.get("/api/calendar-link", response_model=s.CalendarLink, **api)
+def view_calendar_link(session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    """The program's private feed link, made the first time someone asks."""
+    return calendar_link(session, cohort)
+
+
+@admin.post("/api/calendar-link/replace", response_model=s.CalendarLink, **api)
+def replace_calendar_link(
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+    manager: m.User = Depends(require_manager),
+):
+    """A new link, for when the old one went somewhere it shouldn't. Calendars using the old one stop updating."""
+    return calendar_link(session, cohort, replace=True)
 
 
 # ---- Program settings (managers only) ----

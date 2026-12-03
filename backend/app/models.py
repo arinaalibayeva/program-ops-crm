@@ -39,6 +39,9 @@ class Program(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True)
     organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
     name: Mapped[str]
+    # The secret in the program's calendar feed link (/api/calendar/<token>.ics),
+    # made the first time someone asks for it. Replacing it turns the old link off.
+    calendar_token: Mapped[str | None] = mapped_column(String, unique=True, index=True)
 
 
 class Cohort(Base):
