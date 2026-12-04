@@ -20,7 +20,12 @@ def enforce_foreign_keys(engine: Engine) -> Engine:
 
     They're checked when a transaction commits rather than after each statement
     (defer_foreign_keys): the models have no relationships to tell SQLAlchemy
-    which rows to insert first, so only the finished change is judged."""
+    which rows to insert first, so only the finished change is judged.
+
+    Postgres does the same through the constraints themselves, made DEFERRABLE
+    INITIALLY DEFERRED by migration e7a9c1d3f5b7. A later migration that adds a
+    foreign key should do the same on Postgres, as f8b0d2e4a6c8 does. (Not in
+    the models: SQLite records it, and the models would then differ from it.)"""
     if engine.dialect.name == "sqlite":
 
         @event.listens_for(engine, "connect")
