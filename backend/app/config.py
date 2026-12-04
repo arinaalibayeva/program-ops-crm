@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     # Without SMTP, also add each email to this file. The browser tests read links from it.
     mail_file: str | None = None
 
+    # Google Calendar: the keys from the OAuth client made in Google Cloud Console.
+    # Unset, the app offers only the calendar link. Its redirect URI must be
+    # <site_url>/api/google/callback.
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
+
     # Logging: "info" logs every API request; slower ones are logged as warnings.
     log_level: str = "info"
     slow_request_ms: int = 1000

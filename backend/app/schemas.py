@@ -641,6 +641,24 @@ class CalendarLink(CamelModel):
     path: str
 
 
+class GoogleStatus(CamelModel):
+    """Whether the program's events go to a Google calendar, and how that's going."""
+
+    # False until the site has Google's keys (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET).
+    configured: bool
+    connected: bool
+    email: str | None = None
+    calendar_name: str | None = None
+    connected_by: str | None = None
+    synced_at: dt.datetime | None = None
+    problem: str | None = None
+    needs_reconnect: bool = False
+
+
+class GoogleConnect(CamelModel):
+    url: str
+
+
 class CheckinInfo(CamelModel):
     """What the public check-in page shows. Contains nothing about participants."""
 

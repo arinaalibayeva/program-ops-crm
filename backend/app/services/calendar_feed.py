@@ -46,17 +46,10 @@ def program_by_token(session: Session, token: str) -> m.Program | None:
 
 def build_feed(session: Session, program: m.Program, now: dt.datetime | None = None) -> str:
     """Every event of every cohort of the program, as an .ics file."""
-    organization = session.get(m.Organization, program.organization_id)
-    timezone = organization.timezone if organization and valid_timezone(organization.timezone) else DEFAULT_TIMEZONE
-    zone = ZoneInfo(timezone)
+    timezone, zone = program_zone(session, program)
     stamp = _utc(now or dt.datetime.now(dt.timezone.utc))
-    events = session.scalars(
-        select(m.Event)
-        .join(m.Cohort, m.Event.cohort_id == m.Cohort.id)
-        .where(m.Cohort.program_id == program.id)
-        .order_by(m.Event.date, m.Event.start_time, m.Event.id)
-    ).all()
-    partners = {p.id: p.name for p in session.scalars(select(m.Partner).where(m.Partner.program_id == program.id))}
+    events = program_events(session, program)
+    partners = partner_names(session, program)
 
     lines = [
         "BEGIN:VCALENDAR",
@@ -76,34 +69,61 @@ def build_feed(session: Session, program: m.Program, now: dt.datetime | None = N
     return "".join(_fold(line) + "\r\n" for line in lines)
 
 
+def event_span(event: m.Event, zone: ZoneInfo) -> tuple[dt.date, dt.date] | tuple[dt.datetime, dt.datetime]:
+    """When an event starts and ends: dates for an all-day event, with the end
+    the day after its last day as calendars want, or times in the program's zone.
+    Shared by the feed and Google Calendar, so both show an event the same way."""
+    start_time = _clock(event.start_time)
+    if start_time is None:
+        last = event.end_date if event.end_date and event.end_date > event.date else event.date
+        return event.date, last + dt.timedelta(days=1)
+    start = dt.datetime.combine(event.date, start_time, zone)
+    end_time = _clock(event.end_time)
+    if end_time is not None:
+        end = dt.datetime.combine(event.end_date or event.date, end_time, zone)
+        if end <= start:  # Runs past midnight, like 22:00–01:00.
+            end += dt.timedelta(days=1)
+    elif event.end_date and event.end_date > event.date:
+        end = dt.datetime.combine(event.end_date, start_time, zone)
+    else:
+        end = start if event.category == "deadline" else start + DEFAULT_LENGTH
+    return start, end
+
+
+def program_zone(session: Session, program: m.Program) -> tuple[str, ZoneInfo]:
+    """The time zone the program runs in, by name and as a zone."""
+    organization = session.get(m.Organization, program.organization_id)
+    timezone = organization.timezone if organization and valid_timezone(organization.timezone) else DEFAULT_TIMEZONE
+    return timezone, ZoneInfo(timezone)
+
+
+def partner_names(session: Session, program: m.Program) -> dict[str, str]:
+    return {p.id: p.name for p in session.scalars(select(m.Partner).where(m.Partner.program_id == program.id))}
+
+
+def program_events(session: Session, program: m.Program) -> list[m.Event]:
+    """Every event of every cohort of the program."""
+    return list(session.scalars(
+        select(m.Event)
+        .join(m.Cohort, m.Event.cohort_id == m.Cohort.id)
+        .where(m.Cohort.program_id == program.id)
+        .order_by(m.Event.date, m.Event.start_time, m.Event.id)
+    ))
+
+
 def _event_lines(event: m.Event, zone: ZoneInfo, stamp: str, partner: str | None) -> list[str]:
     lines = ["BEGIN:VEVENT", f"UID:{_raw(event.id)}@program-ops-crm", f"DTSTAMP:{stamp}"]
-    start_time = _clock(event.start_time)
     is_deadline = event.category == "deadline"
-    if start_time is None:
-        # All day, through the last day: the end date is the day after, as the format wants.
-        last = event.end_date if event.end_date and event.end_date > event.date else event.date
-        lines += [
-            f"DTSTART;VALUE=DATE:{event.date:%Y%m%d}",
-            f"DTEND;VALUE=DATE:{last + dt.timedelta(days=1):%Y%m%d}",
-        ]
-    else:
-        start = dt.datetime.combine(event.date, start_time, zone)
-        end_time = _clock(event.end_time)
-        if end_time is not None:
-            end = dt.datetime.combine(event.end_date or event.date, end_time, zone)
-            if end <= start:  # Runs past midnight, like 22:00–01:00.
-                end += dt.timedelta(days=1)
-        elif event.end_date and event.end_date > event.date:
-            end = dt.datetime.combine(event.end_date, start_time, zone)
-        else:
-            end = start if is_deadline else start + DEFAULT_LENGTH
+    start, end = event_span(event, zone)
+    if isinstance(start, dt.datetime):
         lines += [f"DTSTART:{_utc(start)}", f"DTEND:{_utc(end)}"]
+    else:
+        lines += [f"DTSTART;VALUE=DATE:{start:%Y%m%d}", f"DTEND;VALUE=DATE:{end:%Y%m%d}"]
 
     lines.append(f"SUMMARY:{_text(event.title)}")
     if event.location:
         lines.append(f"LOCATION:{_text(event.location)}")
-    description = _description(event, partner)
+    description = describe(event, partner)
     if description:
         lines.append(f"DESCRIPTION:{_text(description)}")
     links = [link for link in event.links or [] if isinstance(link, dict) and link.get("url")]
@@ -116,7 +136,7 @@ def _event_lines(event: m.Event, zone: ZoneInfo, stamp: str, partner: str | None
     return lines
 
 
-def _description(event: m.Event, partner: str | None) -> str:
+def describe(event: m.Event, partner: str | None) -> str:
     parts = []
     if event.description:
         parts.append(event.description.strip())

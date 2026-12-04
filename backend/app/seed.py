@@ -58,6 +58,8 @@ def clear(session: Session, organization_id: str = m.DEMO_ORG_ID) -> None:
     for statement in [
         delete(m.CohortChange).where(m.CohortChange.cohort_id.in_(cohorts)),
         delete(m.ImportSource).where(m.ImportSource.program_id.in_(programs)),
+        delete(m.GoogleEvent).where(m.GoogleEvent.program_id.in_(programs)),
+        delete(m.GoogleCalendar).where(m.GoogleCalendar.program_id.in_(programs)),
         delete(m.Rule).where(m.Rule.calculation_id.in_(calcs)),
         delete(m.Calculation).where(m.Calculation.id.in_(calcs)),
         delete(m.RecordForm).where(m.RecordForm.type_id.in_(types)),
