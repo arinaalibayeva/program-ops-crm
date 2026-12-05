@@ -158,7 +158,7 @@ export default function ImportPage() {
   }
 
   return (
-    <div className="max-w-5xl">
+    <div className="mx-auto max-w-5xl">
       <PageHeader
         title="Bring in your lists"
         description={`${terms.participant.many}${features.teams ? `, ${lower(terms.team.many)}` : ""} or events, from a spreadsheet, Notion, Airtable or Google Sheets, laid out however they already are. Anything already here is updated, not added twice.`}
