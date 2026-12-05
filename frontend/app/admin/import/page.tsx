@@ -14,11 +14,13 @@ import { PageHeader } from "@/components/page-header";
 import { api } from "@/lib/api";
 import { activeFields } from "@/lib/fields";
 import {
+  AUTO_READ,
   SAMPLE_LIST,
   type DateOrder,
   type ImportKind,
   type ImportResult,
   type ImportSheet,
+  type ReadChoice,
 } from "@/lib/importing";
 import { IOS } from "@/lib/ios-colors";
 import { useCohort } from "@/lib/store";
@@ -26,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { lower, useWorkspace } from "@/lib/workspace";
 import { ResultBanner, SyncedSheets } from "@/components/import/after-import";
 import { FilePicker, ModeTile, PasteBox, SheetLink, type Mode } from "@/components/import/choose-list";
+import { EditTable } from "@/components/import/edit-table";
 import { ColumnMatcher, KindPicker } from "@/components/import/match-columns";
 import { Review } from "@/components/import/review";
 import { downloadTemplate } from "@/lib/import-fields";
@@ -57,6 +60,10 @@ export default function ImportPage() {
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string>();
   const [sourcesVersion, setSourcesVersion] = useState(0);
+  // How the list was read, and how to read it again another way.
+  const [readChoice, setReadChoice] = useState<ReadChoice>(AUTO_READ);
+  const [readCount, setReadCount] = useState(0);
+  const again = useRef<((read: ReadChoice) => Promise<{ sheets: ImportSheet[] }>) | undefined>(undefined);
 
   const sheet = sheets?.[sheetIndex];
 
@@ -68,21 +75,33 @@ export default function ImportPage() {
     setDateOrders({});
   }
 
-  function show(read: ImportSheet[], name: string, url?: string) {
+  function show(read: ImportSheet[], name: string, url?: string, index = 0, fresh = true) {
+    const i = Math.min(index, read.length - 1);
     setSheets(read);
-    setSheetIndex(0);
-    showSheet(read[0]);
+    setSheetIndex(i);
+    showSheet(read[i]);
+    // A new list starts the table afresh; reading the same one again keeps it open.
+    if (fresh) setReadCount((n) => n + 1);
     setSourceName(name);
     setSheetUrl(url);
     setResult(undefined);
     setImportError(undefined);
   }
 
-  async function readWith(request: () => Promise<{ sheets: ImportSheet[] }>, name: string, url?: string) {
+  async function readWith(
+    request: (read: ReadChoice) => Promise<{ sheets: ImportSheet[] }>,
+    name: string,
+    url?: string,
+    read: ReadChoice = AUTO_READ,
+    index = 0,
+  ) {
+    const fresh = request !== again.current;
     setReading(true);
     setReadError(undefined);
     try {
-      show((await request()).sheets, name, url);
+      show((await request(read)).sheets, name, url, index, fresh);
+      again.current = request;
+      setReadChoice(read);
     } catch (e) {
       setReadError((e as Error).message);
     } finally {
@@ -91,7 +110,21 @@ export default function ImportPage() {
   }
 
   const readFile = (file: Blob, name: string) =>
-    readWith(() => api(`/import/read?name=${encodeURIComponent(name)}`, { body: file }), name);
+    readWith(
+      (read) =>
+        api(`/import/read?name=${encodeURIComponent(name)}&header=${read.header}&fill=${read.fill}`, { body: file }),
+      name,
+    );
+
+  /** Reads the same list again another way, staying on the same sheet. */
+  function reread(read: ReadChoice) {
+    if (again.current) readWith(again.current, sourceName, sheetUrl, read, sheetIndex);
+  }
+
+  /** The table as fixed by hand before importing. */
+  function editSheet(next: ImportSheet) {
+    setSheets((all) => all?.map((t, i) => (i === sheetIndex ? next : t)));
+  }
 
   function chooseSheet(i: number) {
     if (!sheets) return;
@@ -111,7 +144,7 @@ export default function ImportPage() {
         rows: sheet.rows,
         columns,
         update,
-        ...(sheetUrl && keepSynced ? { syncUrl: sheetUrl, syncName: sourceName } : {}),
+        ...(sheetUrl && keepSynced ? { syncUrl: sheetUrl, syncName: sourceName, read: readChoice } : {}),
       });
       setResult(done);
       setSheets(undefined);
@@ -150,7 +183,7 @@ export default function ImportPage() {
           {mode === "sheet" && (
             <SheetLink
               disabled={reading}
-              onRead={(url) => readWith(() => api("/import/sheet", { body: { url } }), "Google Sheet", url)}
+              onRead={(url) => readWith((read) => api("/import/sheet", { body: { url, read } }), "Google Sheet", url)}
             />
           )}
 
@@ -205,6 +238,21 @@ export default function ImportPage() {
                 </button>
               ))}
             </div>
+          )}
+
+          <EditTable
+            key={`${readCount}-${sheetIndex}`}
+            sheet={sheet}
+            read={readChoice}
+            rereading={reading}
+            synced={Boolean(sheetUrl && keepSynced)}
+            onRead={reread}
+            onChange={editSheet}
+          />
+          {readError && (
+            <p role="alert" className="mb-4 rounded-xl bg-bad/10 px-4 py-3 text-sm text-bad-ink">
+              {readError}
+            </p>
           )}
 
           <KindPicker sheet={sheet} kind={kind} onPick={(k) => showSheet(sheet, k)} />
