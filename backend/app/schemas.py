@@ -890,6 +890,17 @@ class ImportSheet(CamelModel):
     # field:<id> (an existing field), new:<type> (a field made from it) or skip.
     guesses: dict[str, list[str]]
     kind: ImportKind
+    # False when the first row was data, so the headers are made up from the columns' contents.
+    has_header: bool = True
+    # Columns filled in from a group's first row, like a team written once for all its members.
+    filled: list[str] = []
+
+
+class ReadChoice(CamelModel):
+    """How to read a table, when the automatic way got it wrong."""
+
+    header: Literal["auto", "yes", "no"] = "auto"
+    fill: bool = True
 
 
 class ImportRead(CamelModel):
@@ -898,6 +909,7 @@ class ImportRead(CamelModel):
 
 class SheetLink(CamelModel):
     url: str
+    read: ReadChoice = ReadChoice()
 
 
 class ImportRequest(CamelModel):
@@ -912,6 +924,8 @@ class ImportRequest(CamelModel):
     sync_name: str | None = None
     # Date columns to read as "mdy" or "dmy" instead of the guess, by header.
     date_orders: dict[str, Literal["mdy", "dmy"]] = {}
+    # How a synced sheet was read, so syncing reads it the same way.
+    read: ReadChoice | None = None
 
 
 class ImportPreviewRow(CamelModel):
