@@ -150,6 +150,21 @@ def test_merged_cells_in_excel_count_for_every_row_they_cover():
 # ---- Through the import ----
 
 
+def test_last_first_names_and_several_emails_in_a_cell(client):
+    text = 'Name,Email\n"Lovelace, Ada","ada@example.edu; ada@home.example"\n"Hopper, Grace",grace@example.edu\n'
+    sheet = client.post("/api/import/read?name=list.csv", content=text.encode()).json()["sheets"][0]
+    body = {"headers": sheet["headers"], "rows": sheet["rows"], "columns": sheet["guesses"]["participants"]}
+    rows = client.post("/api/import/preview", json=body).json()["rows"]
+    assert [(r["title"], r["detail"]) for r in rows] == [("Ada Lovelace", "ada@example.edu"), ("Grace Hopper", "grace@example.edu")]
+    assert rows[0]["notes"] == ["Also listed: ada@home.example"]
+
+
+def test_a_row_per_team_with_numbered_member_columns(client):
+    text = "Team,Member 1,Member 2\nRiver,Ada Lovelace,Grace Hopper\nLake,Lin Wei,\n"
+    sheet = client.post("/api/import/read?name=teams.csv", content=text.encode()).json()["sheets"][0]
+    assert sheet["kind"] == "teams" and sheet["guesses"]["teams"] == ["team_name", "member", "member"]
+
+
 def test_a_grouped_paste_imports_everyone_into_their_team(client):
     sheet = client.post("/api/import/read?name=pasted.tsv", content=GROUPED.encode()).json()["sheets"][0]
     assert sheet["hasHeader"] is False and sheet["filled"] == ["Group number", "Group", "Column 5"]

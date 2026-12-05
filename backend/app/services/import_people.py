@@ -7,6 +7,7 @@ in the cohort are updated rather than added twice.
 """
 
 import datetime as dt
+import re
 from types import SimpleNamespace
 
 from sqlalchemy import select
@@ -20,6 +21,9 @@ from .import_values import (
     infer_type, key, read_value, same_name, setup_of, skip, width,
 )
 from .spreadsheets import Sheet
+
+# "Lovelace, Ada": one comma between two parts without digits or @.
+LAST_FIRST = re.compile(r"^([^,\d@]+),\s*([^,\d@]+)$")
 
 TARGETS = set(BUILT_IN)
 
@@ -145,12 +149,25 @@ def plan(session: Session, cohort: m.Cohort, body: s.ImportRequest) -> Plan:
     new_options: dict[str, list[str]] = {}
     seen: dict[str, int] = {}
     planned: list[Row] = []
+    # Names written "Lovelace, Ada" are turned around, when the whole column is like that.
+    names = [r[columns.index("name")].strip() for r in rows if "name" in columns and r[columns.index("name")].strip()]
+    last_first = bool(names) and sum(bool(LAST_FIRST.match(v)) for v in names) >= 0.8 * len(names)
     for n, raw in enumerate(rows):
         line = n + 2
         get = lambda t: raw[columns.index(t)].strip() if t in columns else ""  # noqa: E731
         name = get("name") or " ".join(p for p in (get("first_name"), get("last_name")) if p)
+        if last_first and (turned := LAST_FIRST.match(name)):
+            name = f"{turned.group(2)} {turned.group(1)}"
         email = get("email")
+        # Several emails in one cell: the first is theirs, and the rest are noted.
+        also = [e for e in re.split(r"[;,\s/]+", email) if e] if email and not EMAIL.match(email) else []
+        if len(also) > 1 and all(EMAIL.match(e) for e in also):
+            email = also[0]
+        else:
+            also = []
         row = Row(line=line, title=name, detail=email or None, team=get("team") or None)
+        if also:
+            row.notes.append(f"Also listed: {', '.join(also[1:])}")
         for i, f in targets.items():
             value, problem = read_value(f, raw[i], orders.get(headers[i], default_order), new_options)
             if problem:
