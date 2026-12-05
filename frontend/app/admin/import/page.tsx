@@ -25,7 +25,7 @@ import {
 import { IOS } from "@/lib/ios-colors";
 import { useCohort } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { lower, useWorkspace } from "@/lib/workspace";
+import { useWorkspace } from "@/lib/workspace";
 import { ResultBanner, SyncedSheets } from "@/components/import/after-import";
 import { FilePicker, ModeTile, PasteBox, SheetLink, type Mode } from "@/components/import/choose-list";
 import { EditTable } from "@/components/import/edit-table";
@@ -159,10 +159,7 @@ export default function ImportPage() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader
-        title="Bring in your lists"
-        description={`${terms.participant.many}${features.teams ? `, ${lower(terms.team.many)}` : ""} or events, from a spreadsheet, Notion, Airtable or Google Sheets, laid out however they already are. Anything already here is updated, not added twice.`}
-      />
+      <PageHeader title="Import Your Lists" />
 
       {result && (
         <ResultBanner result={result} kind={result.source?.kind ?? kind} onClose={() => setResult(undefined)} />

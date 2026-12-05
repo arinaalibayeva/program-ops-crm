@@ -59,7 +59,7 @@ export default function EventPage({
       </Link>
       <PageHeader
         title={event.title}
-        description={`${formatDays(event)} · Week ${cohortWeek(data.cohort.startDate, event.date)}`}
+        detail={`${formatDays(event)} · Week ${cohortWeek(data.cohort.startDate, event.date)}`}
         actions={
           <>
             {!editing && (

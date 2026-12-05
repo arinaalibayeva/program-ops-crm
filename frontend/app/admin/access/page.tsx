@@ -100,7 +100,7 @@ export default function AccessPage() {
         <ArrowLeft className="size-4" /> Profile
       </Link>
       <PageHeader
-        title="Team access"
+        title="Team Access"
         actions={
           isManager && (
             <Button onClick={() => setInviting(true)}>
