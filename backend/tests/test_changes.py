@@ -44,7 +44,8 @@ def test_an_up_to_date_browser_gets_only_what_changed(client):
     response = client.post("/api/attendance/toggle", json={"eventId": "ev-1", "enrollmentId": "enr-1"}, headers={V: str(v)})
     body = response.json()
     assert body["base"] == v and body["version"] == v + 1
-    assert set(body["patch"]) <= {"attendance", "statuses"}
+    # The change, the statuses it moved, and the timeline line for any status that changed.
+    assert set(body["patch"]) <= {"attendance", "statuses", "activities"}
     assert len(response.content) < len(full.content) / 10
 
 

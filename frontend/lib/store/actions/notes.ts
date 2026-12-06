@@ -3,18 +3,34 @@
 import { useCallback } from "react";
 import { api } from "../../api";
 import type { Note } from "../../types";
+import { addDays } from "../../events";
+import { FOLLOW_UP_DAYS } from "../../reminders";
 import { newId } from "../ids";
 import type { Saving } from "../saving";
 import type { CohortContextValue } from "../types";
 
 export function useNoteActions({ change, sync }: Saving) {
-  const addNudge = useCallback<CohortContextValue["addNudge"]>((subjectId, requirementId) => {
+  const addNudge = useCallback<CohortContextValue["addNudge"]>((subjectId, requirementId, followUpOn) => {
     const id = newId("nudge");
+    change((d) => {
+      const follow = followUpOn ?? addDays(d.today, FOLLOW_UP_DAYS);
+      // A new nudge about the same thing moves the open one's follow-up (as the backend does).
+      const open = (d.nudges ?? []).map((n) =>
+        n.subjectId === subjectId && n.requirementId === requirementId && !n.resolvedOn
+          ? { ...n, followUpOn: follow, outcome: undefined }
+          : n,
+      );
+      return { ...d, nudges: [...open, { id, subjectId, requirementId, sentOn: d.today, followUpOn: follow }] };
+    });
+    sync(() => api("/nudges", { body: { id, subjectId, requirementId, followUpOn } }));
+  }, [change, sync]);
+
+  const closeNudge = useCallback<CohortContextValue["closeNudge"]>((id) => {
     change((d) => ({
       ...d,
-      nudges: [...(d.nudges ?? []), { id, subjectId, requirementId, sentOn: d.today }],
+      nudges: (d.nudges ?? []).map((n) => (n.id === id ? { ...n, resolvedOn: d.today, outcome: "resolved" } : n)),
     }));
-    sync(() => api("/nudges", { body: { id, subjectId, requirementId } }));
+    sync(() => api(`/nudges/${id}/close`, { body: {} }));
   }, [change, sync]);
 
   const addNote = useCallback<CohortContextValue["addNote"]>((subjectType, subjectId, body, followUpDate) => {
@@ -53,6 +69,7 @@ export function useNoteActions({ change, sync }: Saving) {
 
   return {
     addNudge,
+    closeNudge,
     addNote,
     updateNote,
     deleteNote,

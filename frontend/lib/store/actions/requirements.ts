@@ -41,18 +41,31 @@ export function useRequirementActions({ change, sync }: Saving) {
     sync(() => api("/completions/toggle", { body: { requirementId, subjectId } }));
   }, [change, sync]);
 
-  const setExemption = useCallback((requirementId: string, subjectId: string, reason: string | undefined) => {
+  const setExemption = useCallback((requirementId: string, subjectId: string, reason: string | undefined, until?: string) => {
     change((d) => {
       const others = d.exemptions.filter((x) => !(x.requirementId === requirementId && x.subjectId === subjectId));
       return {
         ...d,
         exemptions:
-          reason === undefined ? others : [...others, { requirementId, subjectId, reason: reason.trim() || undefined }],
+          reason === undefined
+            ? others
+            : [...others, { requirementId, subjectId, reason: reason.trim() || undefined, until: until || undefined }],
       };
     });
     sync(() =>
-      api("/exemptions", { method: "PUT", body: { requirementId, subjectId, excused: reason !== undefined, reason } }),
+      api("/exemptions", {
+        method: "PUT",
+        body: { requirementId, subjectId, excused: reason !== undefined, reason, until: until || null },
+      }),
     );
+  }, [change, sync]);
+
+  const setAttendanceTaken = useCallback((eventId: string, taken: boolean) => {
+    change((d) => ({
+      ...d,
+      events: d.events.map((e) => (e.id === eventId ? { ...e, attendanceTaken: taken } : e)),
+    }));
+    sync(() => api("/attendance/taken", { body: { eventId, taken } }));
   }, [change, sync]);
 
   const addRequirement = useCallback((req: Omit<Requirement, "id">) => {
@@ -83,6 +96,7 @@ export function useRequirementActions({ change, sync }: Saving) {
     toggleAttendance,
     toggleCompletion,
     setExemption,
+    setAttendanceTaken,
     addRequirement,
     updateRequirement,
     deleteRequirement,

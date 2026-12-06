@@ -88,6 +88,11 @@ def toggle_attendance(session: Session, cohort: m.Cohort, event_id: str, enrollm
         session.add(m.Attendance(event_id=event_id, enrollment_id=enrollment_id, source="manual"))
 
 
+def set_attendance_taken(session: Session, cohort: m.Cohort, event_id: str, taken: bool) -> None:
+    """Staff say attendance for an event is complete: everyone not marked was absent."""
+    _event(session, cohort, event_id).attendance_taken = taken
+
+
 def checkin_event(session: Session, token: str) -> m.Event:
     event = session.scalars(select(m.Event).where(m.Event.checkin_token == token)).first()
     if event is None:
@@ -136,13 +141,15 @@ def toggle_completion(
     if record:
         session.delete(record)
     else:
-        session.add(m.Completion(requirement_id=requirement_id, subject_id=subject_id, completed_at=today))
+        session.add(m.Completion(requirement_id=requirement_id, subject_id=subject_id, completed_at=today, source="staff"))
 
 
 def set_exemption(
-    session: Session, cohort: m.Cohort, requirement_id: str, subject_id: str, excused: bool, reason: str | None
+    session: Session, cohort: m.Cohort, requirement_id: str, subject_id: str, excused: bool, reason: str | None,
+    until: dt.date | None = None, actor: str | None = None, today: dt.date | None = None,
 ) -> None:
-    """Excuses a participant or team from one requirement, or takes the excuse back."""
+    """Excuses a participant or team from one requirement, until a date or for
+    good, or takes the excuse back. Excusing is written to their timeline."""
     req = _requirement(session, cohort, requirement_id)
     if not _subject_exists(session, cohort, req.scope, subject_id):
         raise not_found(req.scope.capitalize())
@@ -153,9 +160,14 @@ def set_exemption(
         return
     reason = (reason or "").strip()[:500] or None
     if record:
-        record.reason = reason
+        record.reason, record.until = reason, until
     else:
-        session.add(m.Exemption(requirement_id=requirement_id, subject_id=subject_id, reason=reason))
+        session.add(m.Exemption(requirement_id=requirement_id, subject_id=subject_id, reason=reason, until=until))
+    if today is not None:
+        from . import flow
+
+        text = f"Excused from {req.name}" + (f" until {until:%b} {until.day}" if until else "") + (f": {reason}" if reason else "")
+        flow.log(session, cohort, req.scope, subject_id, "excused", text, today, actor=actor)
 
 
 def _validate_record_requirement(session: Session, cohort: m.Cohort, req: s.RequirementIn) -> None:
@@ -237,6 +249,7 @@ def delete_requirement(session: Session, cohort: m.Cohort, requirement_id: str) 
     req = _requirement(session, cohort, requirement_id)
     session.execute(delete(m.Completion).where(m.Completion.requirement_id == req.id))
     session.execute(delete(m.Exemption).where(m.Exemption.requirement_id == req.id))
+    session.execute(delete(m.Submission).where(m.Submission.requirement_id == req.id))
     session.delete(req)
 
 
@@ -294,12 +307,44 @@ def add_nudge(session: Session, cohort: m.Cohort, body: s.NudgeIn, sent_by: str,
         for kind in ("participant", "team", "partner")
     ):
         raise not_found("Subject")
+    from .flow import default_follow_up
+
+    follow_up = body.follow_up_on or default_follow_up(today)
+    if follow_up < today:
+        raise bad_request("Choose a follow-up date from today on.")
+    # A new nudge about the same thing replaces the open one, so it's followed up once.
+    for old in session.scalars(
+        select(m.Nudge).where(
+            m.Nudge.cohort_id == cohort.id, m.Nudge.subject_id == body.subject_id,
+            m.Nudge.requirement_id.is_(None) if body.requirement_id is None else m.Nudge.requirement_id == body.requirement_id,
+            m.Nudge.resolved_on.is_(None),
+        )
+    ):
+        old.follow_up_on = follow_up
+        old.outcome = None
     session.add(
         m.Nudge(
             id=given_id(session, m.Nudge, body.id, "nudge"), cohort_id=cohort.id,
             requirement_id=body.requirement_id, subject_id=body.subject_id, sent_by=sent_by, sent_on=today,
+            follow_up_on=follow_up,
         )
     )
+
+
+def close_nudge(session: Session, cohort: m.Cohort, nudge_id: str, today: dt.date, actor: str | None) -> None:
+    """Closes a nudge by hand, as resolved: they replied, or it was sorted another way."""
+    from . import flow
+
+    nudge = session.get(m.Nudge, nudge_id)
+    if nudge is None or nudge.cohort_id != cohort.id:
+        raise not_found("Nudge")
+    if nudge.resolved_on is None:
+        nudge.resolved_on, nudge.outcome = today, "resolved"
+        kind = "team" if session.get(m.Team, nudge.subject_id) else (
+            "partner" if session.get(m.Partner, nudge.subject_id) else "participant"
+        )
+        flow.log(session, cohort, kind, nudge.subject_id, "nudge_resolved", "Follow-up closed as sorted", today,
+                 tone="good", actor=actor)
 
 
 def update_note(session: Session, cohort: m.Cohort, note_id: str, patch: s.NotePatch) -> None:
@@ -377,6 +422,22 @@ def update_partner(session: Session, cohort: m.Cohort, partner_id: str, patch: s
         p.description = (patch.description or "").strip() or None
     if "owner_id" in fields:
         p.owner_id = _staff_id(session, cohort, patch.owner_id)
+    if "stage" in fields and patch.stage and patch.stage != (p.stage or "active"):
+        from . import flow
+        from ..clock import cohort_today
+
+        p.stage = patch.stage
+        words = {"prospect": "Prospect", "confirmed": "Confirmed", "active": "Active", "wrapping_up": "Wrapping up"}
+        flow.log(session, cohort, "partner", p.id, "stage", f"Moved to {words[patch.stage]}", cohort_today(session, cohort))
+    if "checklist" in fields and patch.checklist is not None:
+        items = dict(p.checklist or {})
+        for key, done in patch.checklist.items():
+            if not re.fullmatch(r"[a-z0-9_]{1,40}", key):
+                raise bad_request("That checklist item isn't known.")
+            items[key] = bool(done)
+        if len(items) > 60:
+            raise bad_request("That's too many checklist items.")
+        p.checklist = items
 
 
 def add_contact(session: Session, cohort: m.Cohort, partner_id: str, body: s.PartnerContactCreate) -> None:
@@ -492,6 +553,8 @@ def delete_team(session: Session, cohort: m.Cohort, team_id: str) -> None:
     session.execute(delete(m.Exemption).where(m.Exemption.subject_id == team.id))
     session.execute(delete(m.Note).where(m.Note.subject_type == "team", m.Note.subject_id == team.id))
     session.execute(delete(m.Nudge).where(m.Nudge.cohort_id == cohort.id, m.Nudge.subject_id == team.id))
+    session.execute(delete(m.Submission).where(m.Submission.subject_id == team.id))
+    session.execute(delete(m.StatusMark).where(m.StatusMark.cohort_id == cohort.id, m.StatusMark.subject_id == team.id))
     _unlink(session, cohort, "team", team.id)
     session.delete(team)
 
@@ -590,16 +653,29 @@ def update_participant(
             _event(session, cohort, event_id)
             session.add(m.Attendance(event_id=event_id, enrollment_id=enrollment.id, source="manual"))
 
-    # Completions and excuses are replaced wholesale for this participant.
+    # Completions and excuses are replaced wholesale for this participant,
+    # keeping how each was handed in and how long each excuse lasts.
+    sources = {
+        c.requirement_id: (c.completed_at, c.source)
+        for c in session.scalars(select(m.Completion).where(m.Completion.subject_id == enrollment.id))
+    }
+    untils = {
+        x.requirement_id: x.until
+        for x in session.scalars(select(m.Exemption).where(m.Exemption.subject_id == enrollment.id))
+    }
     session.execute(delete(m.Completion).where(m.Completion.subject_id == enrollment.id))
     session.execute(delete(m.Exemption).where(m.Exemption.subject_id == enrollment.id))
     session.flush()
     for requirement_id, completed_at in draft.completions.items():
         _requirement(session, cohort, requirement_id)
-        session.add(m.Completion(requirement_id=requirement_id, subject_id=enrollment.id, completed_at=completed_at))
+        before = sources.get(requirement_id)
+        source = before[1] if before and before[0] == completed_at else "staff"
+        session.add(m.Completion(requirement_id=requirement_id, subject_id=enrollment.id, completed_at=completed_at,
+                                 source=source))
     for requirement_id, reason in draft.exemptions.items():
         _requirement(session, cohort, requirement_id)
-        session.add(m.Exemption(requirement_id=requirement_id, subject_id=enrollment.id, reason=reason.strip() or None))
+        session.add(m.Exemption(requirement_id=requirement_id, subject_id=enrollment.id, reason=reason.strip() or None,
+                                until=untils.get(requirement_id)))
 
 
 def _valid_value(field: m.FieldDefinition, value: object) -> bool:

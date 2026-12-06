@@ -37,7 +37,7 @@ export interface CohortSummary {
 
 export type NewEvent = Omit<ProgramEvent, "id" | "cohortId" | "checkinToken">;
 
-export type NewPartner = Pick<Partner, "name" | "website" | "description" | "ownerId">;
+export type NewPartner = Pick<Partner, "name" | "website" | "description" | "ownerId" | "stage" | "checklist">;
 export type NewContact = Omit<PartnerContact, "id">;
 export type NotePatch = Partial<Pick<Note, "body" | "followUpDone">> & { followUpDate?: string | null };
 
@@ -64,8 +64,11 @@ export interface CohortContextValue {
   teamStatuses: Map<string, SubjectStatus>;
   toggleAttendance: (eventId: string, enrollmentId: string) => void;
   toggleCompletion: (requirementId: string, subjectId: string) => void;
-  /** Excuses a participant or team from a requirement; no reason given takes the excuse back. */
-  setExemption: (requirementId: string, subjectId: string, reason: string | undefined) => void;
+  /** Excuses a participant or team from a requirement, until a day or for good;
+   *  no reason given takes the excuse back. */
+  setExemption: (requirementId: string, subjectId: string, reason: string | undefined, until?: string) => void;
+  /** Says attendance for an event is complete: everyone not marked was absent. */
+  setAttendanceTaken: (eventId: string, taken: boolean) => void;
   updateParticipant: (enrollmentId: string, draft: ParticipantDraft) => void;
   /** Resolves to how many people were added (people already enrolled are skipped). */
   addParticipants: (rows: NewParticipant[]) => Promise<number>;
@@ -88,7 +91,9 @@ export interface CohortContextValue {
   deleteField: (id: string) => void;
   addNote: (subjectType: NoteSubject, subjectId: string, body: string, followUpDate?: string) => void;
   /** Record when a reminder draft was opened; mailto links cannot confirm delivery. */
-  addNudge: (subjectId: string, requirementId?: string) => void;
+  addNudge: (subjectId: string, requirementId?: string, followUpOn?: string) => void;
+  /** Closes a nudge by hand as sorted. */
+  closeNudge: (id: string) => void;
   updateNote: (id: string, patch: NotePatch) => void;
   deleteNote: (id: string) => void;
   /** Returns the new partner's id so pages can open it. */

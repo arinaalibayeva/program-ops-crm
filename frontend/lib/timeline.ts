@@ -1,6 +1,7 @@
-// One running history per record, worked out from what's already stored:
-// attendance, team moves, completions, notes and linked records. Nothing is
-// logged separately, so it only shows what the data itself still knows.
+// One running history per record, worked out from what's already stored
+// (attendance, team moves, completions, notes, nudges and linked records),
+// plus the activity log for what the data can't tell later: status changes,
+// excuses, nudges resolved or not, partner stages (backend services/flow.py).
 
 import { takesAttendance } from "./events";
 import { partnerEvents, type PartnerSummary } from "./partners";
@@ -14,6 +15,8 @@ export interface TimelineEntry {
   title: string;
   detail?: string;
   href?: string;
+  /** Got better or worse, for a coloured dot. */
+  tone?: "good" | "bad";
 }
 
 function newestFirst(entries: TimelineEntry[]): TimelineEntry[] {
@@ -54,12 +57,52 @@ function recordEntries(data: CohortData, target: string, id: string): TimelineEn
 function completionEntries(data: CohortData, subjectId: string): TimelineEntry[] {
   return data.completions
     .filter((c) => c.subjectId === subjectId)
-    .map((c) => ({
-      id: `done-${c.requirementId}`,
-      date: c.completedAt,
-      title: `${data.requirements.find((r) => r.id === c.requirementId)?.name ?? "Requirement"} done`,
-      href: `/admin/requirements/${c.requirementId}`,
+    .map((c) => {
+      const name = data.requirements.find((r) => r.id === c.requirementId)?.name ?? "Requirement";
+      const handed = (data.submissions ?? [])
+        .filter((x) => x.requirementId === c.requirementId && x.subjectId === subjectId)
+        .at(-1);
+      return {
+        id: `done-${c.requirementId}`,
+        date: c.completedAt,
+        title: c.source === "submission" ? `Handed in ${name}` : `${name} marked done`,
+        detail: handed
+          ? [handed.submittedBy, handed.url ?? handed.text].filter(Boolean).join(" · ")
+          : c.source === "submission"
+            ? undefined
+            : "By staff",
+        href: handed?.url ?? `/admin/requirements/${c.requirementId}`,
+      };
+    });
+}
+
+/** Logged events, except hand-ins, which the completion line already shows. */
+function activityEntries(data: CohortData, subjectId: string): TimelineEntry[] {
+  return (data.activities ?? [])
+    .filter((a) => a.subjectId === subjectId && a.kind !== "submission")
+    .map((a) => ({
+      id: a.id,
+      date: a.on,
+      title: a.text,
+      detail: a.actor ? `By ${a.actor}` : undefined,
+      tone: a.tone,
     }));
+}
+
+function nudgeEntries(data: CohortData, subjectId: string): TimelineEntry[] {
+  return (data.nudges ?? [])
+    .filter((n) => n.subjectId === subjectId)
+    .map((n) => {
+      const what = data.requirements.find((r) => r.id === n.requirementId)?.name;
+      return {
+        id: n.id,
+        date: n.sentOn,
+        title: `Nudged${what ? ` about ${what}` : ""}`,
+        detail: [n.sentBy, n.followUpOn && !n.resolvedOn ? `follow up ${n.followUpOn}` : undefined]
+          .filter(Boolean)
+          .join(" · ") || undefined,
+      };
+    });
 }
 
 export function participantTimeline(data: CohortData, enrollmentId: string): TimelineEntry[] {
@@ -70,6 +113,8 @@ export function participantTimeline(data: CohortData, enrollmentId: string): Tim
     ...noteEntries(data, "participant", enrollmentId),
     ...recordEntries(data, "participant", enrollmentId),
     ...completionEntries(data, enrollmentId),
+    ...activityEntries(data, enrollmentId),
+    ...nudgeEntries(data, enrollmentId),
   ];
   if (enrollment.leftAt) entries.push({ id: "left", date: enrollment.leftAt, title: "Left the program" });
 
@@ -83,14 +128,18 @@ export function participantTimeline(data: CohortData, enrollmentId: string): Tim
   }
 
   const attended = new Set(data.attendance.filter((a) => a.enrollmentId === enrollmentId).map((a) => a.eventId));
+  // An event nobody recorded isn't "missed": it just wasn't recorded.
+  const recorded = new Set(data.attendance.map((a) => a.eventId));
   for (const event of data.events) {
     if (!takesAttendance(event) || event.date >= data.today || event.date < enrollment.joinedAt) continue;
     if (!attended.has(event.id) && !event.isRequired) continue;
+    const taken = event.attendanceTaken || recorded.has(event.id);
     entries.push({
       id: event.id,
       date: event.date,
-      title: `${attended.has(event.id) ? "Attended" : "Missed"} ${event.title}`,
+      title: `${attended.has(event.id) ? "Attended" : taken ? "Missed" : "Not recorded:"} ${event.title}`,
       href: `/admin/events/${event.id}`,
+      tone: !attended.has(event.id) && taken ? "bad" : undefined,
     });
   }
   return newestFirst(entries);
@@ -101,6 +150,8 @@ export function teamTimeline(data: CohortData, teamId: string): TimelineEntry[] 
     ...noteEntries(data, "team", teamId),
     ...recordEntries(data, "team", teamId),
     ...completionEntries(data, teamId),
+    ...activityEntries(data, teamId),
+    ...nudgeEntries(data, teamId),
   ];
   // Everyone starts together, so only later moves are worth a line.
   for (const m of data.memberships.filter((x) => x.teamId === teamId)) {
@@ -120,6 +171,8 @@ export function teamTimeline(data: CohortData, teamId: string): TimelineEntry[] 
 export function partnerTimeline(data: CohortData, partner: PartnerSummary): TimelineEntry[] {
   return newestFirst([
     ...noteEntries(data, "partner", partner.id),
+    ...activityEntries(data, partner.id),
+    ...nudgeEntries(data, partner.id),
     ...partner.teams.flatMap((team) =>
       recordEntries(data, "team", team.id).map((entry) => ({
         ...entry,

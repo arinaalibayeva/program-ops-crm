@@ -13,6 +13,7 @@ from . import schemas as s
 from .auth import require_admin
 from .db import get_session
 from .services import google_calendar, programs
+from .services import flow
 from .services.requirements import all_statuses
 from .snapshot import build_snapshot, user_cohort
 
@@ -65,6 +66,10 @@ def saved(session: Session, cohort: m.Cohort, whole: bool = False):
         before = None  # A different cohort, like a newly started one.
     session.flush()
     after_data = with_statuses(session, cohort)
+    # Status changes, resolved nudges and new links that this change caused.
+    if flow.sweep(session, cohort, after_data):
+        session.flush()
+        after_data = with_statuses(session, cohort)
     after = changes.dumped(after_data)
     patch, touched = changes.diff(before.data, after) if before else ({}, set())
     if before is not None:
@@ -84,6 +89,16 @@ def saved(session: Session, cohort: m.Cohort, whole: bool = False):
         if small is not None:
             return small
     return after_data
+
+
+def opened(session: Session, cohort: m.Cohort) -> s.CohortData:
+    """The cohort as it's opened: the day carried forward first (see services/flow.py)."""
+    data = with_statuses(session, cohort)
+    if flow.sweep(session, cohort, data):
+        changes.record(session, cohort, set(), None)
+        session.commit()
+        data = with_statuses(session, cohort)
+    return data
 
 
 def bump(session: Session, cohort: m.Cohort | None) -> None:
