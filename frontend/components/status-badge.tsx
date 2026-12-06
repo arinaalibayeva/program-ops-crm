@@ -6,14 +6,18 @@ import type { Status } from "@/lib/types";
 // problems get a small colored dot next to the word: orange, or red.
 const DOT: Partial<Record<Status, string>> = {
   at_risk: "bg-warn",
-  missing: "bg-bad",
+  late: "bg-bad",
+  cant_meet: "bg-bad",
 };
 
 const LABEL: Record<Status, string> = {
   met: "Done",
   on_track: "On track",
   at_risk: "At risk",
-  missing: "Can't meet",
+  late: "Late",
+  cant_meet: "Can't meet",
+  excused: "Excused",
+  not_judged: "Not judged yet",
 };
 
 export function StatusBadge({

@@ -44,6 +44,8 @@ export interface Enrollment {
   leftAt?: ISODate;
   /** Values for the program's custom fields, keyed by FieldDefinition id. */
   fields?: Record<string, FieldValue>;
+  /** Opens their own page (/p/<token>): deadlines, flags, handing in, checking in. */
+  accessToken?: string;
 }
 
 // ---- Custom participant fields ----
@@ -109,7 +111,13 @@ export interface Partner {
   /** The staff member who looks after this relationship. */
   ownerId?: string;
   contacts: PartnerContact[];
+  /** Where the relationship stands. Sent by the backend; left out of the sample file means active. */
+  stage?: PartnerStage;
+  /** Stage checklist items that are done, by key (see lib/partners.ts). */
+  checklist?: Record<string, boolean>;
 }
+
+export type PartnerStage = "prospect" | "confirmed" | "active" | "wrapping_up";
 
 /** Someone who can sign in to the CRM and look after teams and partners. */
 export interface StaffMember {
@@ -127,6 +135,8 @@ export interface Team {
   projectId?: string;
   /** The staff member who looks after this team. */
   ownerId?: string;
+  /** Opens the team's own page (/p/<token>). */
+  accessToken?: string;
 }
 
 // ---- Custom record types ----
@@ -226,7 +236,7 @@ export interface Rule {
   value: number;
   /** Also flag when there's nothing to calculate from (e.g. no meetings yet). */
   whenEmpty: boolean;
-  status: "at_risk" | "missing";
+  status: FlagStatus;
   /** Shown on Today, e.g. "No partner meeting in 2 weeks". */
   message: string;
 }
@@ -321,6 +331,10 @@ export interface ProgramEvent {
   /** Crossed off on the calendar. Mainly for deadlines. */
   completed?: boolean;
   checkinToken: string;
+  /** A short code people can type at /checkin to check in. */
+  checkinCode?: string;
+  /** Staff said attendance is complete; everyone not marked was absent. */
+  attendanceTaken?: boolean;
   /**
    * Set on calendar items worked out from other things (a requirement's due
    * date, or records logged that day). They aren't saved as events and open
@@ -337,7 +351,7 @@ export interface Attendance {
 }
 
 export type RequirementType =
-  "attendance_min" | "complete_by" | "team_min_size" | "record_by";
+  "attendance_min" | "complete_by" | "team_min_size" | "record_by" | "field_check";
 
 export type Requirement =
   | {
@@ -368,6 +382,21 @@ export type Requirement =
   | {
       id: string;
       name: string;
+      scope: "participant";
+      type: "field_check";
+      /** A participant field that must be filled in, ticked, or a set value. */
+      params: {
+        fieldId: string;
+        check: "filled" | "checked" | "is";
+        value?: string;
+        status: FlagStatus;
+        /** Shown as the reason, e.g. "Deposit not paid". */
+        message?: string;
+      };
+    }
+  | {
+      id: string;
+      name: string;
       scope: "participant" | "team";
       type: "record_by";
       /** Met by logging records of typeId linked through viaFieldId, not by ticking a box. */
@@ -390,6 +419,31 @@ export interface Completion {
   requirementId: string;
   subjectId: string; // enrollmentId or teamId
   completedAt: ISODate;
+  /** Marked done by staff, or handed in from their own page. */
+  source?: "staff" | "submission";
+}
+
+/** Work handed in from a participant's or team's own page. */
+export interface Submission {
+  id: string;
+  requirementId: string;
+  subjectId: string;
+  url?: string;
+  text?: string;
+  submittedBy?: string;
+  submittedOn: ISODate;
+}
+
+/** Something that happened that the rest of the data can't tell later. Newest first. */
+export interface Activity {
+  id: string;
+  subjectType: "participant" | "team" | "partner" | "event" | "program";
+  subjectId: string;
+  kind: string;
+  text: string;
+  tone?: "good" | "bad";
+  actor?: string;
+  on: ISODate;
 }
 
 /** Excuses a participant or team from one requirement, e.g. a medical leave. */
@@ -397,6 +451,8 @@ export interface Exemption {
   requirementId: string;
   subjectId: string; // enrollmentId or teamId
   reason?: string;
+  /** The last day it applies; empty for good. */
+  until?: ISODate;
 }
 
 /** Reminder activity about a rule; opening an email draft does not confirm delivery. */
@@ -408,6 +464,11 @@ export interface Nudge {
   subjectId: string;
   sentBy?: string;
   sentOn: string;
+  /** When to check it worked. */
+  followUpOn?: ISODate;
+  resolvedOn?: ISODate;
+  /** Resolved once the problem's gone; escalated when the follow-up date passed first. */
+  outcome?: "resolved" | "escalated";
 }
 
 export interface CohortData {
@@ -442,6 +503,9 @@ export interface CohortData {
   calculations: Calculation[];
   rules: Rule[];
   forms: RecordForm[];
+  submissions?: Submission[];
+  /** The last few weeks; newest first. */
+  activities?: Activity[];
   /** Worked out by the backend for this exact data and sent with it. Left out
    *  of the sample file and exports. */
   statuses?: CohortStatuses;
@@ -456,6 +520,23 @@ export interface CohortStatuses {
   records?: Record<string, RuleResult[]>;
   /** Calculation id -> subject id -> value; missing when there's nothing to go on. */
   calculations?: Record<string, Record<string, number | string | null>>;
+  /** Problems with the whole program, each shown once, by id. */
+  programIssues?: Record<string, ProgramIssue>;
+}
+
+/** A problem with the program rather than one person or team. */
+export interface ProgramIssue {
+  id: string;
+  /** Most of them fail the same thing; a rule that can't be judged yet; attendance not taken. */
+  kind: "program_wide" | "setup" | "attendance";
+  status: FlagStatus;
+  title: string;
+  reason: string;
+  nextStep: string;
+  requirementId?: string;
+  eventId?: string;
+  count?: number;
+  total?: number;
 }
 
 /** How the program stood at the end of one week, from the backend's /history. */
@@ -470,23 +551,46 @@ export interface WeekPoint {
 
 // ---- Computed status ----
 
-/** Ordered from best to worst. */
-export type Status = "met" | "on_track" | "at_risk" | "missing";
+/**
+ * met: done. on_track: fine so far. at_risk: could slip, act now. late: past
+ * due but still fixable. cant_meet: can no longer be met (rare). excused: let
+ * off, with a reason. not_judged: can't be judged yet, a setup problem for
+ * staff and never a mark against anyone.
+ */
+export type Status = "met" | "on_track" | "at_risk" | "late" | "cant_meet" | "excused" | "not_judged";
+
+/** The statuses that need someone's attention. */
+export type FlagStatus = "at_risk" | "late" | "cant_meet";
 
 export interface RequirementResult {
   requirementId: string;
   status: Status;
   reason: string;
-  /** Counted as met because the subject was excused. */
+  /** What to do about it, when something needs doing. */
+  nextStep?: string;
+  /** Let off this requirement. */
   excused?: boolean;
   /** For deadlines that are done: the day it was handed in. */
   doneOn?: ISODate;
+  /** Part of a program-wide issue, so it doesn't count against this subject. */
+  programWide?: boolean;
 }
 
 export interface RuleResult {
   ruleId: string;
   status: Status;
   reason: string;
+  nextStep?: string;
+  programWide?: boolean;
+}
+
+/** One reason a participant or team needs attention, with what to do about it. */
+export interface Flag {
+  status: FlagStatus;
+  reason: string;
+  nextStep: string;
+  requirementId?: string;
+  ruleId?: string;
 }
 
 export interface SubjectStatus {
@@ -496,6 +600,10 @@ export interface SubjectStatus {
   ruleResults?: RuleResult[];
   /** Short reasons for anything not met/on track, for the dashboard. */
   flags: string[];
+  /** The same as flags, each with its next step. */
+  issues?: Flag[];
+  /** Compared with a week ago. */
+  trend?: "better" | "worse";
 }
 
 /** One of the organization's programs, for switching between them. */

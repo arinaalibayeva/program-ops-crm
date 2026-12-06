@@ -4,7 +4,7 @@
 import { categoryPlural } from "./events";
 import { formatDate } from "./format";
 import { linkLabel } from "./records";
-import { activeMembers, currentTeamId } from "./requirements";
+import { activeMembers, currentTeamId, describeFieldCheck } from "./requirements";
 import type {
   CohortData,
   Condition,
@@ -15,11 +15,12 @@ import type {
   SubjectStatus,
 } from "./types";
 
-/** What the page colours by: problems stand out, everything fine is one colour. */
+/** What the page colours by: problems stand out, everything fine is one colour.
+ *  "missing" is red: late or can't be met. */
 export type Bucket = "missing" | "at_risk" | "ok";
 
 export function bucketOf(status: Status): Bucket {
-  return status === "missing"
+  return status === "late" || status === "cant_meet"
     ? "missing"
     : status === "at_risk"
       ? "at_risk"
@@ -181,6 +182,10 @@ export function ruleTiming(
         ? `${req.params.minActive}+ active members · smallest: ${smallest.name} (${smallest.n})`
         : `${req.params.minActive}+ active members`;
     }
+    case "field_check": {
+      const done = rows.filter((r) => r.result.status === "met").length;
+      return `${describeFieldCheck(req, data)} · ${done} of ${rows.length}`;
+    }
   }
 }
 
@@ -250,6 +255,8 @@ export function ruleSentence(
         { chip: "all term" },
         ".",
       ];
+    case "field_check":
+      return [who, "'s ", { chip: describeFieldCheck(req, data) }, "."];
   }
 }
 
@@ -278,6 +285,8 @@ export function problemWords(
           };
     case "team_min_size":
       return { missing: "too small", atRisk: "at risk", ok: "big enough" };
+    case "field_check":
+      return { missing: "not done", atRisk: "not done", ok: "done" };
   }
 }
 

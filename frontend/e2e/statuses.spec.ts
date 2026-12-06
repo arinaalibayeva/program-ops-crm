@@ -14,11 +14,11 @@ test("edit mode previews the status from the server without saving", async ({ pa
   const [id, status] = (Object.entries(data.statuses.participants) as [string, Status][]).find(
     ([, s]) =>
       !s.ruleResults?.length &&
-      s.results.filter((r) => r.status === "missing").length === 1 &&
+      s.results.filter((r) => r.status === "cant_meet").length === 1 &&
       s.results.every((r) => r.status !== "at_risk"),
   )!;
   const requirement = data.requirements.find(
-    (r: { id: string }) => r.id === status.results.find((r) => r.status === "missing")!.requirementId,
+    (r: { id: string }) => r.id === status.results.find((r) => r.status === "cant_meet")!.requirementId,
   );
 
   await open(page, `/admin/participants/${id}`);

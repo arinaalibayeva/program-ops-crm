@@ -2,10 +2,10 @@
 
 
 def flagged_participant(data: dict) -> tuple[str, str]:
-    """A participant who can't meet a requirement, and that requirement."""
+    """A participant who's late or can't meet a requirement, and that requirement."""
     for enrollment_id, status in data["statuses"]["participants"].items():
         for result in status["results"]:
-            if result["status"] == "missing":
+            if result["status"] in ("late", "cant_meet"):
                 return enrollment_id, result["requirementId"]
     raise AssertionError("The sample has no participant who can't meet a requirement.")
 
@@ -63,7 +63,7 @@ def test_a_change_returns_the_new_statuses(client):
     result = next(
         r for r in after["statuses"]["participants"][enrollment_id]["results"] if r["requirementId"] == requirement_id
     )
-    assert result["status"] == "met" and result["excused"] is True
+    assert result["status"] == "excused" and result["excused"] is True
     # What came back is what's saved.
     assert after["statuses"] == client.get("/api/cohort").json()["statuses"]
 
@@ -91,7 +91,7 @@ def test_preview_shows_the_status_without_saving(client):
     preview = client.post(f"/api/participants/{enrollment_id}/preview", json=draft)
     assert preview.status_code == 200, preview.text
     result = next(r for r in preview.json()["results"] if r["requirementId"] == requirement_id)
-    assert result["status"] == "met" and result["excused"] is True
+    assert result["status"] == "excused" and result["excused"] is True
 
     # Nothing was saved.
     again = client.get("/api/cohort").json()

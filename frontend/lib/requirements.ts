@@ -7,9 +7,12 @@ import type { CohortData, Enrollment, Requirement, Status } from "./types";
 
 const STATUS_RANK: Record<Status, number> = {
   met: 0,
+  excused: 0,
+  not_judged: 0,
   on_track: 1,
   at_risk: 2,
-  missing: 3,
+  late: 3,
+  cant_meet: 4,
 };
 
 export function worstStatus(statuses: Status[]): Status {
@@ -20,7 +23,12 @@ export function worstStatus(statuses: Status[]): Status {
 }
 
 export function needsAttention(status: Status): boolean {
-  return status === "at_risk" || status === "missing";
+  return status === "at_risk" || status === "late" || status === "cant_meet";
+}
+
+/** Past due or impossible: the statuses that show in red. */
+export function isBehind(status: Status | undefined): boolean {
+  return status === "late" || status === "cant_meet";
 }
 
 // Who attended what, as a set, so checks stay quick when status is worked out
@@ -107,5 +115,20 @@ export function describeRequirement(
       const name = req.params.minCount === 1 ? type?.singular : type?.name;
       return `At least ${req.params.minCount} ${name?.toLowerCase() ?? "records"} by ${req.params.dueDate}`;
     }
+    case "field_check":
+      return describeFieldCheck(req, data);
   }
+}
+
+/** "Paid deposit is ticked", from a field_check requirement. */
+export function describeFieldCheck(
+  req: Extract<Requirement, { type: "field_check" }>,
+  data: CohortData,
+): string {
+  const label = data.fields.find((f) => f.id === req.params.fieldId)?.label ?? "A field";
+  return req.params.check === "checked"
+    ? `${label} is ticked`
+    : req.params.check === "is"
+      ? `${label} is ${req.params.value ?? ""}`
+      : `${label} is filled in`;
 }

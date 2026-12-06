@@ -139,7 +139,7 @@ export function TrackedNumbers({ on, id }: { on: string; id: string }) {
                   {/* The reason is in Requirements; here a dot just marks the number behind it. */}
                   <dd className="shrink-0 font-medium" title={flag?.reason}>
                     {flag && (
-                      <span className={`mr-1.5 inline-block size-1.5 rounded-full align-middle ${flag.status === "missing" ? "bg-bad" : "bg-warn"}`} />
+                      <span className={`mr-1.5 inline-block size-1.5 rounded-full align-middle ${flag.status === "at_risk" ? "bg-warn" : "bg-bad"}`} />
                     )}
                     {formatCalculation(c, calculated(data, c.id, id))}
                   </dd>

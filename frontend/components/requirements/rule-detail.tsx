@@ -342,6 +342,26 @@ function Counted({
     );
   }
 
+  if (req.type === "field_check") {
+    const done = rows.filter((r) => r.result.status === "met").length;
+    return (
+      <div className="space-y-2">
+        <SectionLabel>
+          Done · {done} of {rows.length}
+        </SectionLabel>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-1.5">
+          {rows
+            .filter((r) => r.result.status !== "met")
+            .map((r) => (
+              <div key={r.id} className={cn("rounded-md bg-muted px-2.5 py-1 text-xs", CHIP[r.bucket])}>
+                <span className="font-semibold">{r.name}</span>
+              </div>
+            ))}
+        </div>
+      </div>
+    );
+  }
+
   // Deadlines: who handed in, and when (the backend says when).
   const submitted = rows.filter(
     (r) => r.result.status === "met" && !r.result.excused,
