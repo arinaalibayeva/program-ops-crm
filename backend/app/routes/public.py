@@ -11,7 +11,7 @@ from ..auth import require_admin
 from ..clock import cohort_today
 from ..db import get_session
 from ..deps import api, bump, log
-from ..services import actions, calendar_feed
+from ..services import actions, calendar_feed, personal_page
 from ..services import records
 from ..snapshot import event_schema, program_cohort
 
@@ -54,6 +54,31 @@ def checkin(token: str, body: s.CheckinRequest, session: Session = Depends(get_s
     bump(session, session.get(m.Cohort, event.cohort_id))
     session.commit()
     return result
+
+
+@public.get("/api/checkin/code/{code}", response_model=s.CheckinCode, **api)
+def checkin_by_code(code: str, session: Session = Depends(get_session)):
+    """The event a short code is for, so typing the code opens its check-in."""
+    return s.CheckinCode(token=personal_page.token_for_code(session, code[:12]))
+
+
+# ---- A participant's or team's own page (public: anyone with their private link) ----
+
+
+@public.get("/api/p/{token}", response_model=s.PersonalPage, **api)
+def personal(token: str, session: Session = Depends(get_session)):
+    return personal_page.page(session, token)
+
+
+@public.post("/api/p/{token}/submit", response_model=s.PersonalPage, **api)
+def personal_submit(token: str, body: s.PersonalSubmit, session: Session = Depends(get_session)):
+    personal_page.submit(session, token, body)
+    return personal_page.page(session, token)
+
+
+@public.post("/api/p/{token}/checkin", response_model=s.CheckinResult, **api)
+def personal_checkin(token: str, body: s.PersonalCheckin, session: Session = Depends(get_session)):
+    return personal_page.check_in(session, token, body.event_id)
 
 
 # ---- Calendar feed (public: anyone with the program's private link) ----

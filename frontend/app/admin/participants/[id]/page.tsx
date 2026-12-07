@@ -12,6 +12,7 @@ import {
   RequirementsSection,
   TeamSection,
 } from "@/components/participant-sections";
+import { CopyLinkButton } from "@/components/copy-link-button";
 import { PageHeader } from "@/components/page-header";
 import { SectionBoard, type BoardLayout } from "@/components/section-board";
 import { StatusBadge } from "@/components/status-badge";
@@ -193,9 +194,14 @@ export default function ParticipantPage({
         }
         actions={
           !draft && (
-            <Button variant="outline" onClick={startEditing}>
-              <Pencil /> Edit participant
-            </Button>
+            <>
+              {enrollment.accessToken && (
+                <CopyLinkButton path={`/p/${enrollment.accessToken}`} label="Copy their page link" />
+              )}
+              <Button variant="outline" onClick={startEditing}>
+                <Pencil /> Edit participant
+              </Button>
+            </>
           )
         }
       />
