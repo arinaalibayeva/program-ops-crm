@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Handshake, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,8 +17,11 @@ import { EmptyState } from "@/components/empty-state";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
+import { PartnerPanel } from "@/components/partner-panel";
 import { StatusBadge } from "@/components/status-badge";
-import { partnerMembers, partnerStatus, partnersOf } from "@/lib/partners";
+import { formatDate } from "@/lib/format";
+import { lastContact, partnerMembers, partnerStatus, partnersOf, STAGES, stageOf } from "@/lib/partners";
+import { cn } from "@/lib/utils";
 import { needsAttention } from "@/lib/requirements";
 import { staffName, UNASSIGNED } from "@/lib/staff";
 import { useWorkspace } from "@/lib/workspace";
@@ -33,6 +35,8 @@ export default function PartnersPage() {
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [owner, setOwner] = useState("all");
   const [creating, setCreating] = useState(false);
+  const [openId, setOpenId] = useState<string>();
+  const closePanel = useCallback(() => setOpenId(undefined), []);
 
   useUrlParam("owner", setOwner);
 
@@ -54,8 +58,17 @@ export default function PartnersPage() {
     ].some((text) => text.toLowerCase().includes(q));
   });
 
+  // With a partner open there's only room for the columns that identify it.
+  const narrow = openId ? "xl:max-[110rem]:hidden" : undefined;
+
   return (
-    <>
+    // Narrows on wide screens when a partner opens, into the space beside the panel.
+    <div
+      className={cn(
+        "transition-[max-width] duration-200 ease-out motion-reduce:transition-none",
+        openId && "xl:max-w-[calc(100%-41.5rem)]",
+      )}
+    >
       <PageHeader
         title={terms.partner.many}
         actions={
@@ -125,34 +138,51 @@ export default function PartnersPage() {
               <thead className="border-b">
                 <tr className="text-left text-xs font-semibold">
                   <th className="px-4 py-2.5">Partner</th>
-                  <th className="px-4 py-2.5">Project</th>
+                  <th className="px-4 py-2.5">Stage</th>
+                  <th className={cn("px-4 py-2.5", narrow)}>Project</th>
                   <th className="px-4 py-2.5">Team</th>
-                  <th className="px-4 py-2.5 text-right">Members</th>
-                  <th className="px-4 py-2.5">Looked after by</th>
+                  <th className={cn("px-4 py-2.5 text-right", narrow)}>Members</th>
+                  <th className={cn("px-4 py-2.5", narrow)}>Last contact</th>
+                  <th className={cn("px-4 py-2.5", narrow)}>Looked after by</th>
                   <th className="px-4 py-2.5">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {shown.map((partner) => (
-                  <tr key={partner.id} className="hover:bg-muted/50">
+                {shown.map((partner) => {
+                  const last = lastContact(data, partner);
+                  return (
+                  <tr
+                    key={partner.id}
+                    onClick={() => setOpenId(partner.id)}
+                    className={cn(
+                      "cursor-pointer hover:bg-muted/50",
+                      openId === partner.id && "bg-muted",
+                    )}
+                  >
                     <td className="px-4 py-2.5">
-                      <Link
-                        href={`/admin/partners/${partner.id}`}
-                        className="font-medium hover:underline"
+                      <button
+                        type="button"
+                        className="text-left font-medium hover:underline"
                       >
                         {partner.name}
-                      </Link>
+                      </button>
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-2.5 whitespace-nowrap">
+                      {STAGES.find((x) => x.value === stageOf(partner))?.label}
+                    </td>
+                    <td className={cn("px-4 py-2.5", narrow)}>
                       {partner.projects.map((p) => p.title).join(", ") || "—"}
                     </td>
                     <td className="px-4 py-2.5">
                       {partner.teams.map((t) => t.name).join(", ") || "—"}
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">
+                    <td className={cn("px-4 py-2.5 text-right tabular-nums", narrow)}>
                       {partnerMembers(data, partner).length}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className={cn("px-4 py-2.5 whitespace-nowrap", narrow)}>
+                      {last ? formatDate(last) : "—"}
+                    </td>
+                    <td className={cn("px-4 py-2.5", narrow)}>
                       {staffName(data, partner.ownerId)}
                     </td>
                     <td className="px-4 py-2.5">
@@ -162,7 +192,8 @@ export default function PartnersPage() {
                       />
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -171,8 +202,9 @@ export default function PartnersPage() {
 
       </>
       )}
+      {openId && <PartnerPanel partnerId={openId} onClose={closePanel} />}
       <NewPartnerDialog open={creating} onOpenChange={setCreating} />
-    </>
+    </div>
   );
 }
 
