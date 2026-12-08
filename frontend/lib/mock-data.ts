@@ -1,9 +1,22 @@
-// Dummy cohort used until the FastAPI backend exists. All names, emails and
-// partners are made up. Problems are planted on purpose (see PLANTED below)
-// so user tests have known answers to score against.
+// The demo cohort. All names, emails and partners are made up. It tells a
+// believable story for Monday Oct 19 (Week 7), with problems planted on
+// purpose (see PLANTED below) so tests have known answers:
+//
+// * Most teams are fine.
+// * At risk: Compass (no partner meeting while the partner travels), Meridian
+//   and Tide (research plan due Friday), Lantern (one member can no longer
+//   meet the workshop rule).
+// * In trouble, for different reasons: Ember (brief overdue, nudged, no
+//   answer; two members gone quiet) and Horizon (September report never sent;
+//   the partner's data is late).
+// * Sorted this week: Willow handed in its plan from its own page after a
+//   nudge; Orchard's partner named a new contact.
+// * Paperwork: three people haven't paid the deposit; one event's attendance
+//   was never taken; Beacon is excused from a deadline until Oct 30.
 
 import { PROJECT_BRIEFS } from "./project-briefs";
 import type {
+  Activity,
   Attendance,
   Calculation,
   CohortData,
@@ -22,6 +35,7 @@ import type {
   Requirement,
   Rule,
   StaffMember,
+  Submission,
   Team,
   TeamMembership,
 } from "./types";
@@ -285,12 +299,20 @@ const TEAM_SIZE = 6; // 20 teams, 120 participants
  * proposal: on Monday of Week 5 the organizer should find exactly these.
  */
 export const PLANTED = {
-  missedLastWorkshop: [3, 17, 28, 44], // at risk
-  missedTwoWorkshops: [11, 36], // missing
+  missedLastWorkshop: [3, 17, 28, 44], // at risk: must attend Workshop 4
+  missedTwoWorkshops: [11], // can no longer meet the workshop rule (Lantern)
   // Two people swap teams, so team sizes stay at 6 but history has changes.
   teamSwap: [31, 13],
-  teamMissingBrief: 9, // Ember: missing
-  teamsResearchPlanPending: [3, 7, 10], // at risk (due soon)
+  teamMissingBrief: 9, // Ember: late
+  teamsResearchPlanPending: [3, 10], // Meridian, Tide: at risk (due Friday)
+  /** Handed in its research plan from its own page after a nudge. */
+  teamPlanFromPage: 7, // Willow
+  /** Excused from the research plan until Oct 30. */
+  teamExcusedPlan: 5, // Beacon
+  /** Haven't paid the program deposit. */
+  depositUnpaid: [22, 58, 97],
+  /** A required event nobody took attendance for. */
+  eventNoAttendance: "ev-16",
 };
 
 /** Starting custom fields: generic ones most programs ask for. */
@@ -321,6 +343,23 @@ const FIELDS: FieldDefinition[] = [
     placeholder: "City, country",
     required: false,
     showInList: true,
+    visibleToParticipant: true,
+  },
+  {
+    id: "field-deposit",
+    label: "Paid deposit",
+    type: "checkbox",
+    required: false,
+    showInList: false,
+    visibleToParticipant: true,
+  },
+  {
+    id: "field-dietary",
+    label: "Dietary needs",
+    type: "multi_select",
+    options: ["Vegetarian", "Vegan", "Gluten-free", "Halal", "Nut allergy"],
+    required: false,
+    showInList: false,
     visibleToParticipant: true,
   },
 ];
@@ -579,6 +618,23 @@ export function buildMockCohort(): CohortData {
       isRequired: false,
       checkinToken: "chk-ev-9-today",
     },
+    // Required, but nobody took attendance: shows as a reminder, not as
+    // everyone being absent. Built without ev() for the same reason as ev-9.
+    {
+      id: PLANTED.eventNoAttendance,
+      cohortId,
+      title: "Faculty grader introductions",
+      category: "meeting",
+      date: "2026-10-16",
+      startTime: "16:00",
+      endTime: "17:00",
+      location: "https://meet.example.org/graders",
+      host: "Faculty graders",
+      description:
+        "Each team meets the faculty grader who will mark its final deliverable: how grading works, what good looks like, and when to book office hours.",
+      isRequired: true,
+      checkinToken: "chk-ev-16",
+    },
     ev(
       "ev-7",
       "Workshop 4: Testing with users",
@@ -666,18 +722,26 @@ export function buildMockCohort(): CohortData {
       },
     ),
   );
-  events.sort((a, b) => a.date.localeCompare(b.date));
+  // The same order the backend sends: by day, then id.
+  events.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 
   const today = "2026-10-19";
   const attendance: Attendance[] = [];
   const skip = new Map<number, Set<string>>();
   for (const i of PLANTED.missedLastWorkshop) skip.set(i, new Set(["ev-5"]));
   skip.set(PLANTED.missedTwoWorkshops[0], new Set(["ev-2", "ev-5"]));
-  skip.set(PLANTED.missedTwoWorkshops[1], new Set(["ev-3", "ev-5"]));
+
+  // Staff closed attendance for every past event except the planted one.
+  for (const e of events) {
+    if (e.date < today && e.category !== "deadline" && e.id !== PLANTED.eventNoAttendance) {
+      e.attendanceTaken = true;
+    }
+  }
 
   enrollments.forEach((enr, i) => {
     for (const e of events) {
       if (e.date >= today) continue;
+      if (e.id === PLANTED.eventNoAttendance) continue;
       if (enr.leftAt && e.date > enr.leftAt) continue;
       if (skip.get(i)?.has(e.id)) continue;
       // Optional events have patchy attendance, required ones are full
@@ -704,6 +768,13 @@ export function buildMockCohort(): CohortData {
   });
 
   const requirements: Requirement[] = [
+    {
+      id: "req-deposit",
+      name: "Program deposit",
+      scope: "participant",
+      type: "field_check",
+      params: { fieldId: "field-deposit", check: "checked", status: "at_risk", message: "Deposit not paid" },
+    },
     {
       id: "req-1",
       name: "Workshop attendance",
@@ -792,29 +863,57 @@ export function buildMockCohort(): CohortData {
     const teamName = teams.find((t) => t.id === teamId)!.name;
     const seat = seatsTaken.get(teamId) ?? 0;
     seatsTaken.set(teamId, seat + 1);
+    const index = enrollments.indexOf(enr);
+    // A fixed pattern, not rand(), so the planted data above doesn't shift.
+    const diet = [["Vegetarian"], [], [], ["Vegan"], [], ["Gluten-free"], [], ["Halal"], [], [], ["Vegetarian", "Nut allergy"], []][
+      index % 12
+    ];
     enr.fields = {
       "field-role": GROUP_ROLES[seat],
       "field-location": TEAM_LOCATIONS[teamName] ?? "San Francisco",
+      "field-deposit": !PLANTED.depositUnpaid.includes(index),
+      ...(diet.length ? { "field-dietary": diet } : {}),
     };
   });
 
+  // Most teams hand in from their own page, which leaves the link behind;
+  // a few emailed it and an intern ticked it off.
   const completions: Completion[] = [];
+  const submissions: Submission[] = [];
+  const nameOf = (teamId: string, seat: number) => {
+    const enrollmentId = memberships.filter((m) => m.teamId === teamId && !m.endDate)[seat]?.enrollmentId;
+    const personId = enrollments.find((e) => e.id === enrollmentId)?.personId;
+    return people.find((p) => p.id === personId)?.name;
+  };
+  const handIn = (requirementId: string, team: Team, i: number, on: string, slug: string) => {
+    const byPage = i % 4 !== 2;
+    completions.push({ requirementId, subjectId: team.id, completedAt: on, source: byPage ? "submission" : "staff" });
+    if (byPage) {
+      submissions.push({
+        id: `sub-${requirementId}-${team.id}`,
+        requirementId,
+        subjectId: team.id,
+        url: `https://docs.example.org/${team.name.toLowerCase()}-${slug}`,
+        submittedBy: nameOf(team.id, 0),
+        submittedOn: on,
+      });
+    }
+  };
   teams.forEach((team, i) => {
     if (i !== PLANTED.teamMissingBrief) {
-      completions.push({
-        requirementId: "req-5",
-        subjectId: team.id,
-        completedAt: addDays("2026-10-11", Math.floor(rand() * 5)),
-      });
+      handIn("req-5", team, i, addDays("2026-10-11", Math.floor(rand() * 5)), "brief");
     }
-    if (!PLANTED.teamsResearchPlanPending.includes(i)) {
-      completions.push({
-        requirementId: "req-6",
-        subjectId: team.id,
-        completedAt: addDays("2026-10-14", Math.floor(rand() * 5)),
-      });
+    const plan = addDays("2026-10-14", Math.floor(rand() * 5));
+    if (
+      !PLANTED.teamsResearchPlanPending.includes(i) &&
+      i !== PLANTED.teamPlanFromPage &&
+      i !== PLANTED.teamExcusedPlan
+    ) {
+      handIn("req-6", team, i, plan, "research-plan");
     }
   });
+  // Willow: nudged on Thursday, handed in from its page on Sunday.
+  handIn("req-6", teams[PLANTED.teamPlanFromPage], 1, "2026-10-18", "research-plan");
 
   return {
     program: { id: "prog-civic", name: "Civic Projects" },
@@ -835,21 +934,100 @@ export function buildMockCohort(): CohortData {
     attendance,
     requirements,
     completions,
-    // Someone on approved medical leave is excused from an all-hands.
+    // Someone on approved medical leave is excused from all-hands; Beacon
+    // is excused from its research plan until the partner's board meets.
     exemptions: [
       {
         requirementId: "req-2",
         subjectId: enrollments[50].id,
         reason: "Medical leave Oct 5 to 12, approved by the program director",
       },
+      {
+        requirementId: "req-6",
+        subjectId: teams[PLANTED.teamExcusedPlan].id,
+        reason: "Partner asked to hold interviews until after its board meeting",
+        until: "2026-10-30",
+      },
     ],
     fields: FIELDS.map((f) => ({ ...f })),
-    partners,
+    partners: withStages(partners),
     staff: STAFF.map((s) => ({ ...s })),
     notes: sampleNotes(teams, enrollments, partners),
-    nudges: sampleNudges(teams, enrollments),
+    nudges: sampleNudges(teams, enrollments, partners),
+    submissions,
+    activities: sampleActivities(teams, enrollments, partners),
     ...sampleRecords(cohortId, teams, memberships),
   };
+}
+
+/** Every partner is working with a team this term; one is new and still being set up. */
+function withStages(partners: Partner[]): Partner[] {
+  return partners.map((p, i): Partner => {
+    const checklist: Record<string, boolean> =
+      i === 15
+        ? { agreement_signed: true, contact_named: true, kickoff_booked: false }
+        : { kickoff_held: true, checkins_set: i !== 2 && i !== 9, midpoint_review: false };
+    return { ...p, stage: i === 15 ? "confirmed" : "active", checklist };
+  });
+}
+
+/**
+ * What happened before "today" that the data can't tell by itself: status
+ * changes, nudges followed up, hand-ins, excuses. Newest first. Today's
+ * first open adds nothing more: it only notes where everyone stands.
+ */
+function sampleActivities(teams: Team[], enrollments: Enrollment[], partners: Partner[]): Activity[] {
+  let n = 0;
+  const act = (
+    on: string,
+    subjectType: Activity["subjectType"],
+    subjectId: string,
+    kind: string,
+    text: string,
+    tone?: Activity["tone"],
+    actor?: string,
+  ): Activity => ({ id: `act-${++n}`, subjectType, subjectId, kind, text, on, ...(tone ? { tone } : {}), ...(actor ? { actor } : {}) });
+  const t = (i: number) => teams[i].id;
+  const willow = teams[PLANTED.teamPlanFromPage];
+  return [
+    // Since yesterday (Sunday Oct 18).
+    act("2026-10-18", "team", willow.id, "status", "Back on track", "good"),
+    act("2026-10-18", "team", willow.id, "nudge_resolved", "Resolved after the nudge on Oct 15: User research plan", "good"),
+    act("2026-10-18", "team", willow.id, "submission", "Handed in User research plan", "good"),
+    act("2026-10-18", "team", t(PLANTED.teamMissingBrief), "nudge_escalated",
+      "Not resolved by Oct 17, after the nudge on Oct 14: Project brief", "bad"),
+    act("2026-10-18", "participant", enrollments[PLANTED.missedTwoWorkshops[0]].id, "nudge_escalated",
+      "Not resolved by Oct 18, after the nudge on Oct 15: Workshop attendance", "bad"),
+    // Earlier.
+    act("2026-10-17", "team", t(4), "status", "Back on track", "good"),
+    act("2026-10-17", "partner", partners[4].id, "nudge_resolved", "Follow-up closed as sorted", "good", ownerName(teams[4])),
+    act("2026-10-17", "team", t(PLANTED.teamMissingBrief), "status", "Now late: Project brief overdue by 1 day", "bad"),
+    act("2026-10-17", "team", t(11), "status", "Back on track", "good"),
+    act("2026-10-16", "team", t(2), "status", "Now at risk: No partner meeting in over 2 weeks", "bad"),
+    act("2026-10-16", "team", t(3), "status", "Now at risk: User research plan due in 7 days", "bad"),
+    act("2026-10-16", "team", t(10), "status", "Now at risk: User research plan due in 7 days", "bad"),
+    act("2026-10-16", "team", willow.id, "status", "Now at risk: User research plan due in 7 days", "bad"),
+    act("2026-10-16", "team", t(1), "status", "Now at risk: 1 member behind", "bad"),
+    act("2026-10-16", "participant", enrollments[PLANTED.missedTwoWorkshops[0]].id, "status",
+      "Now unable to meet a requirement: Missed 2 of 3 workshops, can no longer reach 3", "bad"),
+    act("2026-10-15", "team", t(11), "status", "Now at risk: Has an open issue", "bad"),
+    act("2026-10-14", "team", t(4), "status", "Now at risk: Has an open issue", "bad"),
+    act("2026-10-13", "team", t(9), "status", "Now at risk: Has an open issue", "bad"),
+    act("2026-10-12", "team", t(PLANTED.teamExcusedPlan), "excused",
+      "Excused from User research plan until Oct 30: Partner asked to hold interviews until after its board meeting",
+      undefined, "Arina Alibayeva"),
+    act("2026-10-09", "team", t(15), "status", "Now at risk: Has an open issue", "bad"),
+    act("2026-10-08", "team", t(12), "status", "Back on track", "good"),
+    act("2026-10-08", "team", t(12), "nudge_resolved", "Resolved after the nudge on Oct 6: September Meeting Report", "good"),
+    act("2026-10-06", "team", t(12), "status", "Now late: September Meeting Report overdue by 1 day", "bad"),
+    act("2026-10-06", "team", t(15), "status", "Now late: September Meeting Report overdue by 1 day", "bad"),
+    act("2026-10-06", "team", t(6), "status", "Now late: September Meeting Report overdue by 1 day", "bad"),
+    act("2026-10-07", "team", t(6), "status", "Back on track", "good"),
+    act("2026-10-06", "partner", partners[15].id, "stage", "Moved to Confirmed"),
+    ...partners
+      .filter((_, i) => i !== 15)
+      .map((p) => act("2026-09-10", "partner", p.id, "stage", "Moved to Active")),
+  ].sort((a, b) => b.on.localeCompare(a.on));
 }
 
 /** The name of the intern who looks after a team. */
@@ -858,28 +1036,86 @@ function ownerName(team: Team): string {
 }
 
 /** Reminders already sent, so Needs attention shows "Nudged Oct 16". */
-function sampleNudges(teams: Team[], enrollments: Enrollment[]): Nudge[] {
+function sampleNudges(teams: Team[], enrollments: Enrollment[], partners: Partner[]): Nudge[] {
+  const ember = teams[PLANTED.teamMissingBrief];
   return [
+    // Horizon's September report: nudged Friday, to check today.
     {
       id: "nudge-1",
       requirementId: "req-7",
       subjectId: teams[15].id,
       sentBy: ownerName(teams[15]),
       sentOn: "2026-10-16",
+      followUpOn: "2026-10-19",
     },
+    // Can no longer meet the workshop rule; no reply by the follow-up date.
     {
       id: "nudge-2",
       requirementId: "req-1",
       subjectId: enrollments[PLANTED.missedTwoWorkshops[0]].id,
       sentBy: "Arina Alibayeva",
       sentOn: "2026-10-15",
+      followUpOn: "2026-10-18",
+      outcome: "escalated",
     },
+    // Ember's brief: nudged, followed up, still nothing.
     {
       id: "nudge-3",
       requirementId: "req-5",
-      subjectId: teams[PLANTED.teamMissingBrief].id,
+      subjectId: ember.id,
+      sentBy: ownerName(ember),
+      sentOn: "2026-10-14",
+      followUpOn: "2026-10-17",
+      outcome: "escalated",
+    },
+    // Willow handed in after this one.
+    {
+      id: "nudge-4",
+      requirementId: "req-6",
+      subjectId: teams[PLANTED.teamPlanFromPage].id,
+      sentBy: ownerName(teams[PLANTED.teamPlanFromPage]),
+      sentOn: "2026-10-15",
+      followUpOn: "2026-10-18",
+      resolvedOn: "2026-10-18",
+      outcome: "resolved",
+    },
+    // Orchard's partner, about its new contact.
+    {
+      id: "nudge-5",
+      subjectId: partners[4].id,
+      sentBy: ownerName(teams[4]),
+      sentOn: "2026-10-14",
+      followUpOn: "2026-10-17",
+      resolvedOn: "2026-10-17",
+      outcome: "resolved",
+    },
+    // Compass: no partner meeting; waiting until the partner is back.
+    {
+      id: "nudge-6",
+      subjectId: teams[2].id,
+      sentBy: ownerName(teams[2]),
+      sentOn: "2026-10-16",
+      followUpOn: "2026-10-22",
+    },
+    // Juniper's late September report, sorted the next day.
+    {
+      id: "nudge-7",
+      requirementId: "req-7",
+      subjectId: teams[12].id,
+      sentBy: ownerName(teams[12]),
+      sentOn: "2026-10-06",
+      followUpOn: "2026-10-09",
+      resolvedOn: "2026-10-08",
+      outcome: "resolved",
+    },
+    // Missed Workshop 3; checked after Workshop 4.
+    {
+      id: "nudge-8",
+      requirementId: "req-1",
+      subjectId: enrollments[PLANTED.missedLastWorkshop[0]].id,
       sentBy: "Arina Alibayeva",
-      sentOn: "2026-10-17",
+      sentOn: "2026-10-16",
+      followUpOn: "2026-10-27",
     },
   ];
 }
@@ -898,6 +1134,7 @@ function sampleNotes(
     author: string,
     body: string,
     followUpDate?: string,
+    followUpDone = false,
   ): Note => ({
     id: `note-${id}`,
     subjectType,
@@ -905,7 +1142,7 @@ function sampleNotes(
     body,
     author,
     followUpDate,
-    followUpDone: false,
+    followUpDone,
     createdAt: `${createdAt}T16:00:00.000Z`,
   });
   return [
@@ -935,15 +1172,15 @@ function sampleNotes(
       ownerName(teams[RECORD_PLANTED.teamOpenIssue]),
       "Main contact is leaving. Find out who takes over before the midpoint showcase.",
       "2026-10-16",
+      true,
     ),
     note(
       "4",
-      "team",
-      teams[RECORD_PLANTED.teamNoMeetings].id,
-      "2026-10-12",
-      "Arina Alibayeva",
-      "No partner meetings logged yet. Check whether they're meeting and not logging it.",
-      "2026-10-23",
+      "partner",
+      partners[RECORD_PLANTED.teamOpenIssue].id,
+      "2026-10-17",
+      ownerName(teams[RECORD_PLANTED.teamOpenIssue]),
+      "New main contact is their volunteer manager. Intro call went well; the team meets them Thursday.",
     ),
     note(
       "5",
@@ -1044,11 +1281,11 @@ function sampleNotes(
     note(
       "16",
       "participant",
-      enrollments[PLANTED.missedTwoWorkshops[1]].id,
-      "2026-10-14",
+      enrollments[PLANTED.missedLastWorkshop[2]].id,
+      "2026-10-16",
       "Arina Alibayeva",
-      "No reply to two emails. Asked their team manager to check in with them.",
-      "2026-10-20",
+      "Missed Workshop 3 because they were sick. Reminded them Workshop 4 is the last chance to reach three.",
+      "2026-10-28",
     ),
     note(
       "17",
@@ -1076,16 +1313,16 @@ function sampleNotes(
 // demo shows links, calculations, rules and a form working together.
 
 export const RECORD_PLANTED = {
-  /** Last partner meeting more than two weeks before "today". */
-  teamsStaleMeetings: [2, 9],
-  /** Never logged a partner meeting. */
-  teamNoMeetings: 11,
-  /** Has an open issue. */
+  /** Last partner meeting more than two weeks before "today" (Compass). */
+  teamsStaleMeetings: [2],
+  /** Never logged a partner meeting: none this term. */
+  teamNoMeetings: -1,
+  /** Had an open issue, sorted on Oct 17 (Orchard). */
   teamOpenIssue: 4,
   /** September report came in after the due date. */
   teamsLateReports: [6, 12, 17],
-  /** Never sent the September report. */
-  teamsMissingReports: [9, 15],
+  /** Never sent the September report (Horizon). */
+  teamsMissingReports: [15],
 };
 
 const RECORD_TYPES: RecordType[] = [
@@ -1365,12 +1602,12 @@ function sampleRecords(
   const issueTeam = teams[RECORD_PLANTED.teamOpenIssue];
   add("rt-issues", "2026-10-14", {
     "rf-i-title": "Partner contact changed jobs",
-    "rf-i-status": "Open",
+    "rf-i-status": "Resolved",
     "rf-i-severity": "High",
     "rf-i-team": issueTeam.id,
     "rf-i-opened": "2026-10-14",
     "rf-i-details":
-      "Their main contact left the organization. Waiting to hear who takes over.",
+      "Their main contact left the organization. The volunteer manager took over on Oct 17.",
   });
   add("rt-issues", "2026-10-02", {
     "rf-i-title": "Disagreement over project scope",
@@ -1432,9 +1669,9 @@ function sampleRecords(
     11,
     "2026-10-15",
     "Unclear who the main partner contact is",
-    "Open",
+    "Resolved",
     "Medium",
-    "Two people at the partner have given different directions. The team asked who has the final say.",
+    "Two people at the partner had given different directions. Sorted on Oct 17: the program lead has the final say.",
   );
   issue(
     7,

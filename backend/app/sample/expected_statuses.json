@@ -4,6 +4,11 @@
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -14,12 +19,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-2": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -30,12 +41,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-3": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -46,15 +63,22 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-4": {
       "status": "at_risk",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "at_risk",
-          "reason": "Missed 1 of 3 workshops, must attend the last one"
+          "reason": "Missed 1 of 3 workshops, must attend the last one",
+          "nextStep": "Remind them about the next workshop."
         },
         {
           "requirementId": "req-2",
@@ -64,12 +88,25 @@
       ],
       "flags": [
         "Missed 1 of 3 workshops, must attend the last one"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "Missed 1 of 3 workshops, must attend the last one",
+          "nextStep": "Remind them about the next workshop.",
+          "requirementId": "req-1"
+        }
       ]
     },
     "enr-5": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -80,12 +117,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-6": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -96,12 +139,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-7": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -112,12 +161,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-8": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -128,12 +183,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-9": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -144,12 +205,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-10": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -160,12 +227,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-11": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -176,15 +249,22 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-12": {
-      "status": "missing",
+      "status": "cant_meet",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
-          "status": "missing",
-          "reason": "Missed 2 of 3 workshops, can no longer reach 3"
+          "status": "cant_meet",
+          "reason": "Missed 2 of 3 workshops, can no longer reach 3",
+          "nextStep": "Agree a make-up or excuse them; otherwise they can't complete this."
         },
         {
           "requirementId": "req-2",
@@ -194,12 +274,25 @@
       ],
       "flags": [
         "Missed 2 of 3 workshops, can no longer reach 3"
+      ],
+      "issues": [
+        {
+          "status": "cant_meet",
+          "reason": "Missed 2 of 3 workshops, can no longer reach 3",
+          "nextStep": "Agree a make-up or excuse them; otherwise they can't complete this.",
+          "requirementId": "req-1"
+        }
       ]
     },
     "enr-13": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -210,12 +303,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-14": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -226,12 +325,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-15": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -242,12 +347,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-16": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -258,12 +369,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-17": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -274,15 +391,22 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-18": {
       "status": "at_risk",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "at_risk",
-          "reason": "Missed 1 of 3 workshops, must attend the last one"
+          "reason": "Missed 1 of 3 workshops, must attend the last one",
+          "nextStep": "Remind them about the next workshop."
         },
         {
           "requirementId": "req-2",
@@ -292,12 +416,25 @@
       ],
       "flags": [
         "Missed 1 of 3 workshops, must attend the last one"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "Missed 1 of 3 workshops, must attend the last one",
+          "nextStep": "Remind them about the next workshop.",
+          "requirementId": "req-1"
+        }
       ]
     },
     "enr-19": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -308,12 +445,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-20": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -324,12 +467,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-21": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -340,12 +489,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-22": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -356,11 +511,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-23": {
-      "status": "on_track",
+      "status": "at_risk",
       "results": [
+        {
+          "requirementId": "req-deposit",
+          "status": "at_risk",
+          "reason": "Deposit not paid",
+          "nextStep": "Ask them about it, then update Paid deposit."
+        },
         {
           "requirementId": "req-1",
           "status": "met",
@@ -372,12 +534,27 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [
+        "Deposit not paid"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "Deposit not paid",
+          "nextStep": "Ask them about it, then update Paid deposit.",
+          "requirementId": "req-deposit"
+        }
+      ]
     },
     "enr-24": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -388,12 +565,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-25": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -404,12 +587,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-26": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -420,12 +609,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-27": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -436,12 +631,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-28": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -452,15 +653,22 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-29": {
       "status": "at_risk",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "at_risk",
-          "reason": "Missed 1 of 3 workshops, must attend the last one"
+          "reason": "Missed 1 of 3 workshops, must attend the last one",
+          "nextStep": "Remind them about the next workshop."
         },
         {
           "requirementId": "req-2",
@@ -470,12 +678,25 @@
       ],
       "flags": [
         "Missed 1 of 3 workshops, must attend the last one"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "Missed 1 of 3 workshops, must attend the last one",
+          "nextStep": "Remind them about the next workshop.",
+          "requirementId": "req-1"
+        }
       ]
     },
     "enr-30": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -486,12 +707,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-31": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -502,12 +729,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-32": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -518,12 +751,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-33": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -534,12 +773,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-34": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -550,12 +795,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-35": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -566,12 +817,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-36": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -582,15 +839,21 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-37": {
-      "status": "missing",
+      "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
-          "status": "missing",
-          "reason": "Missed 2 of 3 workshops, can no longer reach 3"
+          "status": "met",
+          "reason": "Attended 3 workshops (needs 3)"
         },
         {
           "requirementId": "req-2",
@@ -598,14 +861,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": [
-        "Missed 2 of 3 workshops, can no longer reach 3"
-      ]
+      "flags": [],
+      "issues": []
     },
     "enr-38": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -616,12 +883,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-39": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -632,12 +905,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-40": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -648,12 +927,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-41": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -664,12 +949,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-42": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -680,12 +971,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-43": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -696,12 +993,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-44": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -712,15 +1015,22 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-45": {
       "status": "at_risk",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "at_risk",
-          "reason": "Missed 1 of 3 workshops, must attend the last one"
+          "reason": "Missed 1 of 3 workshops, must attend the last one",
+          "nextStep": "Remind them about the next workshop."
         },
         {
           "requirementId": "req-2",
@@ -730,12 +1040,25 @@
       ],
       "flags": [
         "Missed 1 of 3 workshops, must attend the last one"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "Missed 1 of 3 workshops, must attend the last one",
+          "nextStep": "Remind them about the next workshop.",
+          "requirementId": "req-1"
+        }
       ]
     },
     "enr-46": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -746,12 +1069,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-47": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -762,12 +1091,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-48": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -778,12 +1113,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-49": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -794,12 +1135,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-50": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -810,29 +1157,41 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-51": {
       "status": "met",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
         },
         {
           "requirementId": "req-2",
-          "status": "met",
+          "status": "excused",
           "reason": "Excused: Medical leave Oct 5 to 12, approved by the program director",
           "excused": true
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-52": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -843,12 +1202,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-53": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -859,12 +1224,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-54": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -875,12 +1246,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-55": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -891,12 +1268,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-56": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -907,12 +1290,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-57": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -923,12 +1312,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-58": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -939,11 +1334,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-59": {
-      "status": "on_track",
+      "status": "at_risk",
       "results": [
+        {
+          "requirementId": "req-deposit",
+          "status": "at_risk",
+          "reason": "Deposit not paid",
+          "nextStep": "Ask them about it, then update Paid deposit."
+        },
         {
           "requirementId": "req-1",
           "status": "met",
@@ -955,12 +1357,27 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [
+        "Deposit not paid"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "Deposit not paid",
+          "nextStep": "Ask them about it, then update Paid deposit.",
+          "requirementId": "req-deposit"
+        }
+      ]
     },
     "enr-60": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -971,12 +1388,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-61": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -987,12 +1410,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-62": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1003,12 +1432,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-63": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1019,12 +1454,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-64": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1035,12 +1476,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-65": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1051,12 +1498,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-66": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1067,12 +1520,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-67": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1083,12 +1542,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-68": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1099,12 +1564,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-69": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1115,12 +1586,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-70": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1131,12 +1608,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-71": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1147,12 +1630,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-72": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1163,12 +1652,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-73": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1179,12 +1674,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-74": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1195,12 +1696,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-75": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1211,12 +1718,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-76": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1227,12 +1740,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-77": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1243,12 +1762,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-78": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1259,12 +1784,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-79": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1275,12 +1806,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-80": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1291,12 +1828,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-81": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1307,12 +1850,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-82": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1323,12 +1872,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-83": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1339,12 +1894,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-84": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1355,12 +1916,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-85": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1371,12 +1938,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-86": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1387,12 +1960,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-87": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1403,12 +1982,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-88": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1419,12 +2004,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-89": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1435,12 +2026,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-90": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1451,12 +2048,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-91": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1467,12 +2070,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-92": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1483,12 +2092,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-93": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1499,12 +2114,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-94": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1515,12 +2136,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-95": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1531,12 +2158,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-96": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1547,12 +2180,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-97": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1563,11 +2202,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-98": {
-      "status": "on_track",
+      "status": "at_risk",
       "results": [
+        {
+          "requirementId": "req-deposit",
+          "status": "at_risk",
+          "reason": "Deposit not paid",
+          "nextStep": "Ask them about it, then update Paid deposit."
+        },
         {
           "requirementId": "req-1",
           "status": "met",
@@ -1579,12 +2225,27 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [
+        "Deposit not paid"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "Deposit not paid",
+          "nextStep": "Ask them about it, then update Paid deposit.",
+          "requirementId": "req-deposit"
+        }
+      ]
     },
     "enr-99": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1595,12 +2256,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-100": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1611,12 +2278,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-101": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1627,12 +2300,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-102": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1643,12 +2322,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-103": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1659,12 +2344,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-104": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1675,12 +2366,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-105": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1691,12 +2388,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-106": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1707,12 +2410,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-107": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1723,12 +2432,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-108": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1739,12 +2454,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-109": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1755,12 +2476,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-110": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1771,12 +2498,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-111": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1787,12 +2520,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-112": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1803,12 +2542,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-113": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1819,12 +2564,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-114": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1835,12 +2586,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-115": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1851,12 +2608,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-116": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1867,12 +2630,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-117": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1883,12 +2652,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-118": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1899,12 +2674,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-119": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1915,12 +2696,18 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "enr-120": {
       "status": "on_track",
       "results": [
         {
+          "requirementId": "req-deposit",
+          "status": "met",
+          "reason": "Paid deposit: yes"
+        },
+        {
           "requirementId": "req-1",
           "status": "met",
           "reason": "Attended 3 workshops (needs 3)"
@@ -1931,7 +2718,8 @@
           "reason": "Attended 1 of 1 all hands so far"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     }
   },
   "teams": {
@@ -1941,13 +2729,13 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13",
-          "doneOn": "2026-10-13"
+          "reason": "Project brief handed in on Oct 12",
+          "doneOn": "2026-10-12"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15",
+          "reason": "User research plan handed in on Oct 15",
           "doneOn": "2026-10-15"
         },
         {
@@ -1982,7 +2770,8 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "team-2": {
       "status": "at_risk",
@@ -1990,14 +2779,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 12",
-          "doneOn": "2026-10-12"
+          "reason": "Project brief handed in on Oct 11",
+          "doneOn": "2026-10-11"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15",
-          "doneOn": "2026-10-15"
+          "reason": "User research plan handed in on Oct 17",
+          "doneOn": "2026-10-17"
         },
         {
           "requirementId": "req-7",
@@ -2033,7 +2822,14 @@
         }
       ],
       "flags": [
-        "1 member missing requirements"
+        "1 member behind"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "1 member behind",
+          "nextStep": "Check which members are behind and why."
+        }
       ]
     },
     "team-3": {
@@ -2042,8 +2838,8 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 12",
-          "doneOn": "2026-10-12"
+          "reason": "Project brief done on Oct 11",
+          "doneOn": "2026-10-11"
         },
         {
           "requirementId": "req-6",
@@ -2087,11 +2883,20 @@
         {
           "ruleId": "rule-meeting-gap",
           "status": "at_risk",
-          "reason": "No partner meeting in over 2 weeks"
+          "reason": "No partner meeting in over 2 weeks",
+          "nextStep": "Check Days since partner meeting and follow up."
         }
       ],
       "flags": [
         "No partner meeting in over 2 weeks"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "No partner meeting in over 2 weeks",
+          "nextStep": "Check Days since partner meeting and follow up.",
+          "ruleId": "rule-meeting-gap"
+        }
       ]
     },
     "team-4": {
@@ -2100,13 +2905,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 11",
+          "reason": "Project brief handed in on Oct 11",
           "doneOn": "2026-10-11"
         },
         {
           "requirementId": "req-6",
           "status": "at_risk",
-          "reason": "User research plan due in 4 days, not done yet"
+          "reason": "User research plan due in 4 days, not in yet",
+          "nextStep": "Remind them before Oct 23."
         },
         {
           "requirementId": "req-7",
@@ -2141,23 +2947,31 @@
         }
       ],
       "flags": [
-        "User research plan due in 4 days, not done yet"
+        "User research plan due in 4 days, not in yet"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "User research plan due in 4 days, not in yet",
+          "nextStep": "Remind them before Oct 23.",
+          "requirementId": "req-6"
+        }
       ]
     },
     "team-5": {
-      "status": "at_risk",
+      "status": "on_track",
       "results": [
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14",
-          "doneOn": "2026-10-14"
+          "reason": "Project brief handed in on Oct 11",
+          "doneOn": "2026-10-11"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 14",
-          "doneOn": "2026-10-14"
+          "reason": "User research plan handed in on Oct 17",
+          "doneOn": "2026-10-17"
         },
         {
           "requirementId": "req-7",
@@ -2191,16 +3005,8 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "ruleResults": [
-        {
-          "ruleId": "rule-open-issue",
-          "status": "at_risk",
-          "reason": "Has an open issue"
-        }
-      ],
-      "flags": [
-        "Has an open issue"
-      ]
+      "flags": [],
+      "issues": []
     },
     "team-6": {
       "status": "on_track",
@@ -2208,14 +3014,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 12",
-          "doneOn": "2026-10-12"
+          "reason": "Project brief handed in on Oct 13",
+          "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
-          "status": "met",
-          "reason": "User research plan done on Oct 14",
-          "doneOn": "2026-10-14"
+          "status": "excused",
+          "reason": "Excused until Oct 30: Partner asked to hold interviews until after its board meeting",
+          "excused": true
         },
         {
           "requirementId": "req-7",
@@ -2250,22 +3056,23 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "team-7": {
-      "status": "at_risk",
+      "status": "on_track",
       "results": [
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14",
-          "doneOn": "2026-10-14"
+          "reason": "Project brief done on Oct 12",
+          "doneOn": "2026-10-12"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 14",
-          "doneOn": "2026-10-14"
+          "reason": "User research plan done on Oct 17",
+          "doneOn": "2026-10-17"
         },
         {
           "requirementId": "req-7",
@@ -2299,23 +3106,23 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": [
-        "1 member missing requirements"
-      ]
+      "flags": [],
+      "issues": []
     },
     "team-8": {
-      "status": "at_risk",
+      "status": "on_track",
       "results": [
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14",
-          "doneOn": "2026-10-14"
+          "reason": "Project brief handed in on Oct 13",
+          "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
-          "status": "at_risk",
-          "reason": "User research plan due in 4 days, not done yet"
+          "status": "met",
+          "reason": "User research plan handed in on Oct 18",
+          "doneOn": "2026-10-18"
         },
         {
           "requirementId": "req-7",
@@ -2349,9 +3156,8 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": [
-        "User research plan due in 4 days, not done yet"
-      ]
+      "flags": [],
+      "issues": []
     },
     "team-9": {
       "status": "on_track",
@@ -2359,14 +3165,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13",
-          "doneOn": "2026-10-13"
+          "reason": "Project brief handed in on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 16",
-          "doneOn": "2026-10-16"
+          "reason": "User research plan handed in on Oct 18",
+          "doneOn": "2026-10-18"
         },
         {
           "requirementId": "req-7",
@@ -2400,26 +3206,29 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "team-10": {
-      "status": "missing",
+      "status": "late",
       "results": [
         {
           "requirementId": "req-5",
-          "status": "missing",
-          "reason": "Project brief overdue by 3 days"
+          "status": "late",
+          "reason": "Project brief overdue by 3 days",
+          "nextStep": "Nudge them, or accept it late if it came in another way."
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15",
-          "doneOn": "2026-10-15"
+          "reason": "User research plan handed in on Oct 17",
+          "doneOn": "2026-10-17"
         },
         {
           "requirementId": "req-7",
-          "status": "missing",
-          "reason": "September Meeting Report overdue by 14 days, 0 of 1 logged"
+          "status": "met",
+          "reason": "September Meeting Report logged (1)",
+          "doneOn": "2026-10-02"
         },
         {
           "requirementId": "req-8",
@@ -2449,21 +3258,29 @@
       ],
       "ruleResults": [
         {
-          "ruleId": "rule-meeting-gap",
-          "status": "at_risk",
-          "reason": "No partner meeting in over 2 weeks"
-        },
-        {
           "ruleId": "rule-open-issue",
           "status": "at_risk",
-          "reason": "Has an open issue"
+          "reason": "Has an open issue",
+          "nextStep": "Check Open issues and follow up."
         }
       ],
       "flags": [
         "Project brief overdue by 3 days",
-        "September Meeting Report overdue by 14 days, 0 of 1 logged",
-        "No partner meeting in over 2 weeks",
         "Has an open issue"
+      ],
+      "issues": [
+        {
+          "status": "late",
+          "reason": "Project brief overdue by 3 days",
+          "nextStep": "Nudge them, or accept it late if it came in another way.",
+          "requirementId": "req-5"
+        },
+        {
+          "status": "at_risk",
+          "reason": "Has an open issue",
+          "nextStep": "Check Open issues and follow up.",
+          "ruleId": "rule-open-issue"
+        }
       ]
     },
     "team-11": {
@@ -2478,7 +3295,8 @@
         {
           "requirementId": "req-6",
           "status": "at_risk",
-          "reason": "User research plan due in 4 days, not done yet"
+          "reason": "User research plan due in 4 days, not in yet",
+          "nextStep": "Remind them before Oct 23."
         },
         {
           "requirementId": "req-7",
@@ -2513,23 +3331,31 @@
         }
       ],
       "flags": [
-        "User research plan due in 4 days, not done yet"
+        "User research plan due in 4 days, not in yet"
+      ],
+      "issues": [
+        {
+          "status": "at_risk",
+          "reason": "User research plan due in 4 days, not in yet",
+          "nextStep": "Remind them before Oct 23.",
+          "requirementId": "req-6"
+        }
       ]
     },
     "team-12": {
-      "status": "at_risk",
+      "status": "on_track",
       "results": [
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13",
-          "doneOn": "2026-10-13"
+          "reason": "Project brief handed in on Oct 12",
+          "doneOn": "2026-10-12"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15",
-          "doneOn": "2026-10-15"
+          "reason": "User research plan handed in on Oct 16",
+          "doneOn": "2026-10-16"
         },
         {
           "requirementId": "req-7",
@@ -2563,22 +3389,8 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "ruleResults": [
-        {
-          "ruleId": "rule-meeting-gap",
-          "status": "at_risk",
-          "reason": "No partner meeting in over 2 weeks"
-        },
-        {
-          "ruleId": "rule-open-issue",
-          "status": "at_risk",
-          "reason": "Has an open issue"
-        }
-      ],
-      "flags": [
-        "No partner meeting in over 2 weeks",
-        "Has an open issue"
-      ]
+      "flags": [],
+      "issues": []
     },
     "team-13": {
       "status": "on_track",
@@ -2586,14 +3398,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14",
-          "doneOn": "2026-10-14"
+          "reason": "Project brief handed in on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 18",
-          "doneOn": "2026-10-18"
+          "reason": "User research plan handed in on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-7",
@@ -2627,7 +3439,8 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "team-14": {
       "status": "on_track",
@@ -2635,14 +3448,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14",
-          "doneOn": "2026-10-14"
+          "reason": "Project brief handed in on Oct 13",
+          "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 17",
-          "doneOn": "2026-10-17"
+          "reason": "User research plan handed in on Oct 16",
+          "doneOn": "2026-10-16"
         },
         {
           "requirementId": "req-7",
@@ -2677,7 +3490,8 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "team-15": {
       "status": "on_track",
@@ -2685,14 +3499,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13",
-          "doneOn": "2026-10-13"
+          "reason": "Project brief done on Oct 12",
+          "doneOn": "2026-10-12"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15",
-          "doneOn": "2026-10-15"
+          "reason": "User research plan done on Oct 17",
+          "doneOn": "2026-10-17"
         },
         {
           "requirementId": "req-7",
@@ -2726,27 +3540,29 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "team-16": {
-      "status": "missing",
+      "status": "late",
       "results": [
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13",
-          "doneOn": "2026-10-13"
+          "reason": "Project brief handed in on Oct 12",
+          "doneOn": "2026-10-12"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 18",
-          "doneOn": "2026-10-18"
+          "reason": "User research plan handed in on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-7",
-          "status": "missing",
-          "reason": "September Meeting Report overdue by 14 days, 0 of 1 logged"
+          "status": "late",
+          "reason": "September Meeting Report overdue by 14 days, 0 of 1 logged",
+          "nextStep": "Nudge them, or accept it late if it came in another way."
         },
         {
           "requirementId": "req-8",
@@ -2778,12 +3594,27 @@
         {
           "ruleId": "rule-open-issue",
           "status": "at_risk",
-          "reason": "Has an open issue"
+          "reason": "Has an open issue",
+          "nextStep": "Check Open issues and follow up."
         }
       ],
       "flags": [
         "September Meeting Report overdue by 14 days, 0 of 1 logged",
         "Has an open issue"
+      ],
+      "issues": [
+        {
+          "status": "late",
+          "reason": "September Meeting Report overdue by 14 days, 0 of 1 logged",
+          "nextStep": "Nudge them, or accept it late if it came in another way.",
+          "requirementId": "req-7"
+        },
+        {
+          "status": "at_risk",
+          "reason": "Has an open issue",
+          "nextStep": "Check Open issues and follow up.",
+          "ruleId": "rule-open-issue"
+        }
       ]
     },
     "team-17": {
@@ -2792,14 +3623,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 12",
-          "doneOn": "2026-10-12"
+          "reason": "Project brief handed in on Oct 14",
+          "doneOn": "2026-10-14"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 16",
-          "doneOn": "2026-10-16"
+          "reason": "User research plan handed in on Oct 17",
+          "doneOn": "2026-10-17"
         },
         {
           "requirementId": "req-7",
@@ -2833,7 +3664,8 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "team-18": {
       "status": "on_track",
@@ -2841,14 +3673,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 13",
+          "reason": "Project brief handed in on Oct 13",
           "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15",
-          "doneOn": "2026-10-15"
+          "reason": "User research plan handed in on Oct 18",
+          "doneOn": "2026-10-18"
         },
         {
           "requirementId": "req-7",
@@ -2882,7 +3714,8 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "team-19": {
       "status": "on_track",
@@ -2890,14 +3723,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 14",
-          "doneOn": "2026-10-14"
+          "reason": "Project brief done on Oct 15",
+          "doneOn": "2026-10-15"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 15",
-          "doneOn": "2026-10-15"
+          "reason": "User research plan done on Oct 18",
+          "doneOn": "2026-10-18"
         },
         {
           "requirementId": "req-7",
@@ -2931,7 +3764,8 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     },
     "team-20": {
       "status": "on_track",
@@ -2939,14 +3773,14 @@
         {
           "requirementId": "req-5",
           "status": "met",
-          "reason": "Project brief done on Oct 11",
-          "doneOn": "2026-10-11"
+          "reason": "Project brief handed in on Oct 13",
+          "doneOn": "2026-10-13"
         },
         {
           "requirementId": "req-6",
           "status": "met",
-          "reason": "User research plan done on Oct 17",
-          "doneOn": "2026-10-17"
+          "reason": "User research plan handed in on Oct 16",
+          "doneOn": "2026-10-16"
         },
         {
           "requirementId": "req-7",
@@ -2980,7 +3814,8 @@
           "reason": "Group and Individual Final Deliverable due Dec 18"
         }
       ],
-      "flags": []
+      "flags": [],
+      "issues": []
     }
   }
 }

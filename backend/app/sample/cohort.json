@@ -622,7 +622,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian"
+        ]
       }
     },
     {
@@ -633,7 +637,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -644,7 +649,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -655,7 +661,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegan"
+        ]
       }
     },
     {
@@ -666,7 +676,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -677,7 +688,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Gluten-free"
+        ]
       }
     },
     {
@@ -688,7 +703,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -699,7 +715,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Halal"
+        ]
       }
     },
     {
@@ -710,7 +730,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -721,7 +742,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -732,7 +754,12 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian",
+          "Nut allergy"
+        ]
       }
     },
     {
@@ -743,7 +770,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -754,7 +782,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian"
+        ]
       }
     },
     {
@@ -765,7 +797,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -776,7 +809,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -787,7 +821,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegan"
+        ]
       }
     },
     {
@@ -798,7 +836,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -809,7 +848,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Gluten-free"
+        ]
       }
     },
     {
@@ -820,7 +863,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -831,7 +875,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Halal"
+        ]
       }
     },
     {
@@ -842,7 +890,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -853,7 +902,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -864,7 +914,12 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": false,
+        "field-dietary": [
+          "Vegetarian",
+          "Nut allergy"
+        ]
       }
     },
     {
@@ -875,7 +930,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -886,7 +942,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian"
+        ]
       }
     },
     {
@@ -897,7 +957,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -908,7 +969,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -919,7 +981,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegan"
+        ]
       }
     },
     {
@@ -930,7 +996,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -941,7 +1008,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Gluten-free"
+        ]
       }
     },
     {
@@ -952,7 +1023,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -963,7 +1035,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Halal"
+        ]
       }
     },
     {
@@ -974,7 +1050,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -985,7 +1062,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -996,7 +1074,12 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian",
+          "Nut allergy"
+        ]
       }
     },
     {
@@ -1007,7 +1090,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1018,7 +1102,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian"
+        ]
       }
     },
     {
@@ -1029,7 +1117,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1040,7 +1129,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1051,7 +1141,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegan"
+        ]
       }
     },
     {
@@ -1062,7 +1156,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1073,7 +1168,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Gluten-free"
+        ]
       }
     },
     {
@@ -1084,7 +1183,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1095,7 +1195,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Halal"
+        ]
       }
     },
     {
@@ -1106,7 +1210,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1117,7 +1222,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1128,7 +1234,12 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian",
+          "Nut allergy"
+        ]
       }
     },
     {
@@ -1139,7 +1250,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1150,7 +1262,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian"
+        ]
       }
     },
     {
@@ -1161,7 +1277,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1172,7 +1289,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1183,7 +1301,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegan"
+        ]
       }
     },
     {
@@ -1194,7 +1316,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1205,7 +1328,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Gluten-free"
+        ]
       }
     },
     {
@@ -1216,7 +1343,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1227,7 +1355,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Halal"
+        ]
       }
     },
     {
@@ -1238,7 +1370,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1249,7 +1382,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1260,7 +1394,12 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": false,
+        "field-dietary": [
+          "Vegetarian",
+          "Nut allergy"
+        ]
       }
     },
     {
@@ -1271,7 +1410,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1282,7 +1422,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian"
+        ]
       }
     },
     {
@@ -1293,7 +1437,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1304,7 +1449,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1315,7 +1461,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegan"
+        ]
       }
     },
     {
@@ -1326,7 +1476,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1337,7 +1488,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Gluten-free"
+        ]
       }
     },
     {
@@ -1348,7 +1503,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1359,7 +1515,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Halal"
+        ]
       }
     },
     {
@@ -1370,7 +1530,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1381,7 +1542,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1392,7 +1554,12 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian",
+          "Nut allergy"
+        ]
       }
     },
     {
@@ -1403,7 +1570,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1414,7 +1582,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian"
+        ]
       }
     },
     {
@@ -1425,7 +1597,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1436,7 +1609,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1447,7 +1621,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegan"
+        ]
       }
     },
     {
@@ -1458,7 +1636,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1469,7 +1648,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Gluten-free"
+        ]
       }
     },
     {
@@ -1480,7 +1663,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1491,7 +1675,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Halal"
+        ]
       }
     },
     {
@@ -1502,7 +1690,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1513,7 +1702,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1524,7 +1714,12 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian",
+          "Nut allergy"
+        ]
       }
     },
     {
@@ -1535,7 +1730,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1546,7 +1742,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian"
+        ]
       }
     },
     {
@@ -1557,7 +1757,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1568,7 +1769,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1579,7 +1781,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegan"
+        ]
       }
     },
     {
@@ -1590,7 +1796,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1601,7 +1808,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Gluten-free"
+        ]
       }
     },
     {
@@ -1612,7 +1823,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1623,7 +1835,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Halal"
+        ]
       }
     },
     {
@@ -1634,7 +1850,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1645,7 +1862,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1656,7 +1874,12 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian",
+          "Nut allergy"
+        ]
       }
     },
     {
@@ -1667,7 +1890,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1678,7 +1902,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian"
+        ]
       }
     },
     {
@@ -1689,7 +1917,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": false
       }
     },
     {
@@ -1700,7 +1929,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1711,7 +1941,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegan"
+        ]
       }
     },
     {
@@ -1722,7 +1956,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true
       }
     },
     {
@@ -1733,7 +1968,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "San Francisco"
+        "field-location": "San Francisco",
+        "field-deposit": true,
+        "field-dietary": [
+          "Gluten-free"
+        ]
       }
     },
     {
@@ -1744,7 +1983,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true
       }
     },
     {
@@ -1755,7 +1995,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true,
+        "field-dietary": [
+          "Halal"
+        ]
       }
     },
     {
@@ -1766,7 +2010,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true
       }
     },
     {
@@ -1777,7 +2022,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true
       }
     },
     {
@@ -1788,7 +2034,12 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian",
+          "Nut allergy"
+        ]
       }
     },
     {
@@ -1799,7 +2050,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true
       }
     },
     {
@@ -1810,7 +2062,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian"
+        ]
       }
     },
     {
@@ -1821,7 +2077,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true
       }
     },
     {
@@ -1832,7 +2089,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true
       }
     },
     {
@@ -1843,7 +2101,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegan"
+        ]
       }
     },
     {
@@ -1854,7 +2116,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true
       }
     },
     {
@@ -1865,7 +2128,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "Buenos Aires"
+        "field-location": "Buenos Aires",
+        "field-deposit": true,
+        "field-dietary": [
+          "Gluten-free"
+        ]
       }
     },
     {
@@ -1876,7 +2143,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Communication Manager",
-        "field-location": "VSY"
+        "field-location": "VSY",
+        "field-deposit": true
       }
     },
     {
@@ -1887,7 +2155,11 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Schedule Manager",
-        "field-location": "VSY"
+        "field-location": "VSY",
+        "field-deposit": true,
+        "field-dietary": [
+          "Halal"
+        ]
       }
     },
     {
@@ -1898,7 +2170,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Project Timeline Manager",
-        "field-location": "VSY"
+        "field-location": "VSY",
+        "field-deposit": true
       }
     },
     {
@@ -1909,7 +2182,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Production Manager",
-        "field-location": "VSY"
+        "field-location": "VSY",
+        "field-deposit": true
       }
     },
     {
@@ -1920,7 +2194,12 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Team Manager",
-        "field-location": "VSY"
+        "field-location": "VSY",
+        "field-deposit": true,
+        "field-dietary": [
+          "Vegetarian",
+          "Nut allergy"
+        ]
       }
     },
     {
@@ -1931,7 +2210,8 @@
       "joinedAt": "2026-09-07",
       "fields": {
         "field-role": "Documentation Manager",
-        "field-location": "VSY"
+        "field-location": "VSY",
+        "field-deposit": true
       }
     }
   ],
@@ -2846,7 +3126,8 @@
       "location": "In person, San Francisco",
       "host": "CCP team",
       "description": "Introduction to CCP, your team and your project. Attendance at your session is required and no make-up work is available.\n\nM30s in San Francisco: in person, 10:00 am to 1:00 pm PT.\n\nGroups 22 and 23 (predominantly M30s in Buenos Aires): 7:00 to 9:00 am UTC, see the Google Calendar invitation.\n\nGroup 24 (most VSYs): 2:00 to 4:00 pm UTC, see the Google Calendar invitation.",
-      "checkinToken": "chk-ev-1-zsdgn"
+      "checkinToken": "chk-ev-1-zsdgn",
+      "attendanceTaken": true
     },
     {
       "id": "ev-2",
@@ -2874,7 +3155,8 @@
           "url": "https://drive.example.org/partner-briefs"
         }
       ],
-      "checkinToken": "chk-ev-2-qoubj"
+      "checkinToken": "chk-ev-2-qoubj",
+      "attendanceTaken": true
     },
     {
       "id": "ev-4",
@@ -2902,7 +3184,8 @@
           "url": "https://video.example.org/partner-call"
         }
       ],
-      "checkinToken": "chk-ev-4-13vh0c"
+      "checkinToken": "chk-ev-4-13vh0c",
+      "attendanceTaken": true
     },
     {
       "id": "ev-3",
@@ -2930,7 +3213,8 @@
           "url": "https://forms.example.org/interview-consent"
         }
       ],
-      "checkinToken": "chk-ev-3-1er4oj"
+      "checkinToken": "chk-ev-3-1er4oj",
+      "attendanceTaken": true
     },
     {
       "id": "ev-5",
@@ -2958,7 +3242,22 @@
           "url": "https://forms.example.org/maker-lab"
         }
       ],
-      "checkinToken": "chk-ev-5-aeoq5"
+      "checkinToken": "chk-ev-5-aeoq5",
+      "attendanceTaken": true
+    },
+    {
+      "id": "ev-16",
+      "cohortId": "c-fall-2026",
+      "title": "Faculty grader introductions",
+      "category": "meeting",
+      "date": "2026-10-16",
+      "startTime": "16:00",
+      "endTime": "17:00",
+      "location": "https://meet.example.org/graders",
+      "host": "Faculty graders",
+      "description": "Each team meets the faculty grader who will mark its final deliverable: how grading works, what good looks like, and when to book office hours.",
+      "isRequired": true,
+      "checkinToken": "chk-ev-16"
     },
     {
       "id": "ev-6",
@@ -2976,7 +3275,8 @@
           "url": "https://forms.example.org/social-rsvp"
         }
       ],
-      "checkinToken": "chk-ev-6-vco52"
+      "checkinToken": "chk-ev-6-vco52",
+      "attendanceTaken": true
     },
     {
       "id": "ev-9",
@@ -4011,6 +4311,16 @@
       "source": "link"
     },
     {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-37",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-5",
+      "enrollmentId": "enr-37",
+      "source": "link"
+    },
+    {
       "eventId": "ev-6",
       "enrollmentId": "enr-37",
       "source": "link"
@@ -4041,12 +4351,22 @@
       "source": "link"
     },
     {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-38",
+      "source": "manual"
+    },
+    {
       "eventId": "ev-1",
       "enrollmentId": "enr-39",
       "source": "link"
     },
     {
       "eventId": "ev-2",
+      "enrollmentId": "enr-39",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
       "enrollmentId": "enr-39",
       "source": "link"
     },
@@ -4063,12 +4383,12 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-39",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-40",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-2",
@@ -4078,7 +4398,7 @@
     {
       "eventId": "ev-4",
       "enrollmentId": "enr-40",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-3",
@@ -4098,15 +4418,10 @@
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-41",
-      "source": "manual"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-41",
       "source": "link"
     },
     {
-      "eventId": "ev-4",
+      "eventId": "ev-2",
       "enrollmentId": "enr-41",
       "source": "link"
     },
@@ -4117,33 +4432,33 @@
     },
     {
       "eventId": "ev-5",
+      "enrollmentId": "enr-41",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
       "enrollmentId": "enr-41",
       "source": "link"
     },
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-42",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-42",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-42",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-3",
       "enrollmentId": "enr-42",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-42",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-1",
@@ -4166,6 +4481,11 @@
       "source": "link"
     },
     {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-43",
+      "source": "link"
+    },
+    {
       "eventId": "ev-1",
       "enrollmentId": "enr-44",
       "source": "link"
@@ -4193,7 +4513,7 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-44",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-1",
@@ -4208,15 +4528,10 @@
     {
       "eventId": "ev-4",
       "enrollmentId": "enr-45",
-      "source": "manual"
-    },
-    {
-      "eventId": "ev-3",
-      "enrollmentId": "enr-45",
       "source": "link"
     },
     {
-      "eventId": "ev-6",
+      "eventId": "ev-3",
       "enrollmentId": "enr-45",
       "source": "link"
     },
@@ -4241,6 +4556,11 @@
       "source": "link"
     },
     {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-46",
+      "source": "link"
+    },
+    {
       "eventId": "ev-1",
       "enrollmentId": "enr-47",
       "source": "link"
@@ -4296,17 +4616,17 @@
       "source": "link"
     },
     {
-      "eventId": "ev-6",
-      "enrollmentId": "enr-48",
-      "source": "link"
-    },
-    {
       "eventId": "ev-1",
       "enrollmentId": "enr-49",
       "source": "link"
     },
     {
       "eventId": "ev-2",
+      "enrollmentId": "enr-49",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
       "enrollmentId": "enr-49",
       "source": "link"
     },
@@ -4323,24 +4643,24 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-49",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-1",
-      "enrollmentId": "enr-50",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-50",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-50",
       "source": "manual"
     },
     {
+      "eventId": "ev-1",
+      "enrollmentId": "enr-50",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-50",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-50",
+      "source": "link"
+    },
+    {
       "eventId": "ev-3",
       "enrollmentId": "enr-50",
       "source": "link"
@@ -4381,26 +4701,26 @@
       "source": "link"
     },
     {
-      "eventId": "ev-6",
-      "enrollmentId": "enr-51",
-      "source": "link"
-    },
-    {
       "eventId": "ev-1",
-      "enrollmentId": "enr-52",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-52",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-3",
       "enrollmentId": "enr-52",
       "source": "manual"
     },
     {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-52",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-52",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-52",
+      "source": "link"
+    },
+    {
       "eventId": "ev-5",
       "enrollmentId": "enr-52",
       "source": "link"
@@ -4408,7 +4728,7 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-52",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-1",
@@ -4423,7 +4743,7 @@
     {
       "eventId": "ev-4",
       "enrollmentId": "enr-53",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-3",
@@ -4432,11 +4752,6 @@
     },
     {
       "eventId": "ev-5",
-      "enrollmentId": "enr-53",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
       "enrollmentId": "enr-53",
       "source": "link"
     },
@@ -4461,17 +4776,17 @@
       "source": "link"
     },
     {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-54",
+      "source": "link"
+    },
+    {
       "eventId": "ev-1",
       "enrollmentId": "enr-55",
       "source": "link"
     },
     {
       "eventId": "ev-2",
-      "enrollmentId": "enr-55",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
       "enrollmentId": "enr-55",
       "source": "link"
     },
@@ -4483,19 +4798,24 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-55",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-1",
-      "enrollmentId": "enr-56",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-56",
       "source": "manual"
     },
     {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-55",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-1",
+      "enrollmentId": "enr-56",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-56",
+      "source": "link"
+    },
+    {
       "eventId": "ev-4",
       "enrollmentId": "enr-56",
       "source": "link"
@@ -4511,11 +4831,6 @@
       "source": "link"
     },
     {
-      "eventId": "ev-6",
-      "enrollmentId": "enr-56",
-      "source": "link"
-    },
-    {
       "eventId": "ev-1",
       "enrollmentId": "enr-57",
       "source": "link"
@@ -4526,36 +4841,41 @@
       "source": "link"
     },
     {
-      "eventId": "ev-3",
-      "enrollmentId": "enr-57",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-5",
-      "enrollmentId": "enr-57",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
+      "eventId": "ev-4",
       "enrollmentId": "enr-57",
       "source": "manual"
     },
     {
-      "eventId": "ev-1",
-      "enrollmentId": "enr-58",
+      "eventId": "ev-3",
+      "enrollmentId": "enr-57",
       "source": "link"
     },
     {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-58",
+      "eventId": "ev-5",
+      "enrollmentId": "enr-57",
       "source": "link"
     },
     {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-58",
+      "eventId": "ev-6",
+      "enrollmentId": "enr-57",
       "source": "manual"
     },
     {
+      "eventId": "ev-1",
+      "enrollmentId": "enr-58",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-58",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-58",
+      "source": "link"
+    },
+    {
       "eventId": "ev-3",
       "enrollmentId": "enr-58",
       "source": "link"
@@ -4602,31 +4922,26 @@
     },
     {
       "eventId": "ev-1",
-      "enrollmentId": "enr-60",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-60",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-60",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-3",
       "enrollmentId": "enr-60",
       "source": "manual"
     },
     {
-      "eventId": "ev-5",
+      "eventId": "ev-2",
       "enrollmentId": "enr-60",
       "source": "link"
     },
     {
-      "eventId": "ev-6",
+      "eventId": "ev-4",
+      "enrollmentId": "enr-60",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-60",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-5",
       "enrollmentId": "enr-60",
       "source": "link"
     },
@@ -4638,7 +4953,7 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-61",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-3",
@@ -4648,67 +4963,67 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-61",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-61",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-1",
+      "enrollmentId": "enr-62",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-62",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-62",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-62",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-5",
+      "enrollmentId": "enr-62",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-62",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-1",
+      "enrollmentId": "enr-63",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-63",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-63",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-63",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-5",
+      "enrollmentId": "enr-63",
       "source": "manual"
-    },
-    {
-      "eventId": "ev-1",
-      "enrollmentId": "enr-62",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-62",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-62",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-3",
-      "enrollmentId": "enr-62",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-5",
-      "enrollmentId": "enr-62",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
-      "enrollmentId": "enr-62",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-1",
-      "enrollmentId": "enr-63",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-63",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-63",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-3",
-      "enrollmentId": "enr-63",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-5",
-      "enrollmentId": "enr-63",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
-      "enrollmentId": "enr-63",
-      "source": "link"
     },
     {
       "eventId": "ev-1",
@@ -4718,7 +5033,12 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-64",
-      "source": "manual"
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-64",
+      "source": "link"
     },
     {
       "eventId": "ev-3",
@@ -4773,7 +5093,7 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-66",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-4",
@@ -4783,12 +5103,12 @@
     {
       "eventId": "ev-3",
       "enrollmentId": "enr-66",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-66",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-6",
@@ -4798,7 +5118,7 @@
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-67",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-2",
@@ -4823,7 +5143,7 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-67",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-1",
@@ -4853,7 +5173,7 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-68",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-1",
@@ -4866,11 +5186,6 @@
       "source": "link"
     },
     {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-69",
-      "source": "link"
-    },
-    {
       "eventId": "ev-3",
       "enrollmentId": "enr-69",
       "source": "link"
@@ -4878,105 +5193,105 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-69",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-70",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-70",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-3",
       "enrollmentId": "enr-70",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-70",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-1",
-      "enrollmentId": "enr-71",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-71",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-71",
-      "source": "manual"
-    },
-    {
-      "eventId": "ev-3",
-      "enrollmentId": "enr-71",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-5",
-      "enrollmentId": "enr-71",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-1",
-      "enrollmentId": "enr-72",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-72",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-72",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-3",
-      "enrollmentId": "enr-72",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-5",
-      "enrollmentId": "enr-72",
-      "source": "manual"
-    },
-    {
-      "eventId": "ev-1",
-      "enrollmentId": "enr-73",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-73",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-73",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-3",
-      "enrollmentId": "enr-73",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-5",
-      "enrollmentId": "enr-73",
       "source": "link"
     },
     {
       "eventId": "ev-6",
+      "enrollmentId": "enr-70",
+      "source": "manual"
+    },
+    {
+      "eventId": "ev-1",
+      "enrollmentId": "enr-71",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-71",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-71",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-5",
+      "enrollmentId": "enr-71",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-71",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-1",
+      "enrollmentId": "enr-72",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-72",
+      "source": "manual"
+    },
+    {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-72",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-5",
+      "enrollmentId": "enr-72",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-72",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-1",
+      "enrollmentId": "enr-73",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-73",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-73",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-73",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-5",
       "enrollmentId": "enr-73",
       "source": "link"
     },
@@ -5031,11 +5346,16 @@
       "source": "link"
     },
     {
-      "eventId": "ev-3",
+      "eventId": "ev-4",
       "enrollmentId": "enr-76",
       "source": "link"
     },
     {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-76",
+      "source": "manual"
+    },
+    {
       "eventId": "ev-5",
       "enrollmentId": "enr-76",
       "source": "link"
@@ -5048,7 +5368,7 @@
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-77",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-2",
@@ -5078,7 +5398,7 @@
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-78",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-2",
@@ -5086,14 +5406,9 @@
       "source": "link"
     },
     {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-78",
-      "source": "link"
-    },
-    {
       "eventId": "ev-3",
       "enrollmentId": "enr-78",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-5",
@@ -5101,6 +5416,11 @@
       "source": "link"
     },
     {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-78",
+      "source": "link"
+    },
+    {
       "eventId": "ev-1",
       "enrollmentId": "enr-79",
       "source": "link"
@@ -5123,7 +5443,7 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-79",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-6",
@@ -5138,11 +5458,6 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-80",
-      "source": "manual"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-80",
       "source": "link"
     },
     {
@@ -5156,6 +5471,11 @@
       "source": "link"
     },
     {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-80",
+      "source": "link"
+    },
+    {
       "eventId": "ev-1",
       "enrollmentId": "enr-81",
       "source": "link"
@@ -5166,17 +5486,17 @@
       "source": "link"
     },
     {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-81",
-      "source": "link"
-    },
-    {
       "eventId": "ev-3",
       "enrollmentId": "enr-81",
       "source": "link"
     },
     {
       "eventId": "ev-5",
+      "enrollmentId": "enr-81",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
       "enrollmentId": "enr-81",
       "source": "link"
     },
@@ -5223,12 +5543,12 @@
     {
       "eventId": "ev-4",
       "enrollmentId": "enr-83",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-3",
       "enrollmentId": "enr-83",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-5",
@@ -5238,22 +5558,17 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-83",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-84",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-84",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-84",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-3",
@@ -5263,7 +5578,7 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-84",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-1",
@@ -5272,6 +5587,11 @@
     },
     {
       "eventId": "ev-2",
+      "enrollmentId": "enr-85",
+      "source": "manual"
+    },
+    {
+      "eventId": "ev-4",
       "enrollmentId": "enr-85",
       "source": "link"
     },
@@ -5288,7 +5608,7 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-85",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-1",
@@ -5298,7 +5618,7 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-86",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-4",
@@ -5313,7 +5633,7 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-86",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-6",
@@ -5328,12 +5648,12 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-87",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-4",
       "enrollmentId": "enr-87",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-3",
@@ -5343,7 +5663,7 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-87",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-6",
@@ -5358,7 +5678,7 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-88",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-4",
@@ -5372,11 +5692,6 @@
     },
     {
       "eventId": "ev-5",
-      "enrollmentId": "enr-88",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
       "enrollmentId": "enr-88",
       "source": "link"
     },
@@ -5391,6 +5706,11 @@
       "source": "link"
     },
     {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-89",
+      "source": "link"
+    },
+    {
       "eventId": "ev-3",
       "enrollmentId": "enr-89",
       "source": "link"
@@ -5461,17 +5781,17 @@
       "source": "link"
     },
     {
-      "eventId": "ev-6",
-      "enrollmentId": "enr-91",
-      "source": "link"
-    },
-    {
       "eventId": "ev-1",
       "enrollmentId": "enr-92",
       "source": "link"
     },
     {
       "eventId": "ev-2",
+      "enrollmentId": "enr-92",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
       "enrollmentId": "enr-92",
       "source": "link"
     },
@@ -5516,32 +5836,27 @@
       "source": "link"
     },
     {
-      "eventId": "ev-6",
-      "enrollmentId": "enr-93",
-      "source": "link"
-    },
-    {
       "eventId": "ev-1",
-      "enrollmentId": "enr-94",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-94",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-3",
       "enrollmentId": "enr-94",
       "source": "manual"
     },
     {
-      "eventId": "ev-5",
+      "eventId": "ev-2",
       "enrollmentId": "enr-94",
       "source": "link"
     },
     {
-      "eventId": "ev-6",
+      "eventId": "ev-4",
+      "enrollmentId": "enr-94",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-94",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-5",
       "enrollmentId": "enr-94",
       "source": "link"
     },
@@ -5556,6 +5871,11 @@
       "source": "link"
     },
     {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-95",
+      "source": "manual"
+    },
+    {
       "eventId": "ev-3",
       "enrollmentId": "enr-95",
       "source": "link"
@@ -5568,7 +5888,7 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-95",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-1",
@@ -5588,27 +5908,22 @@
     {
       "eventId": "ev-3",
       "enrollmentId": "enr-96",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-5",
-      "enrollmentId": "enr-96",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
       "enrollmentId": "enr-96",
       "source": "link"
     },
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-97",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-97",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-3",
@@ -5618,7 +5933,7 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-97",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-1",
@@ -5627,6 +5942,11 @@
     },
     {
       "eventId": "ev-2",
+      "enrollmentId": "enr-98",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
       "enrollmentId": "enr-98",
       "source": "link"
     },
@@ -5667,11 +5987,6 @@
     },
     {
       "eventId": "ev-5",
-      "enrollmentId": "enr-99",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
       "enrollmentId": "enr-99",
       "source": "link"
     },
@@ -5696,6 +6011,11 @@
       "source": "link"
     },
     {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-100",
+      "source": "link"
+    },
+    {
       "eventId": "ev-1",
       "enrollmentId": "enr-101",
       "source": "link"
@@ -5723,70 +6043,70 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-101",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-1",
-      "enrollmentId": "enr-102",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-102",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-102",
-      "source": "manual"
-    },
-    {
-      "eventId": "ev-3",
-      "enrollmentId": "enr-102",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-5",
-      "enrollmentId": "enr-102",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
-      "enrollmentId": "enr-102",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-1",
-      "enrollmentId": "enr-103",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-103",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-103",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-3",
-      "enrollmentId": "enr-103",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-5",
-      "enrollmentId": "enr-103",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
-      "enrollmentId": "enr-103",
       "source": "manual"
     },
     {
       "eventId": "ev-1",
+      "enrollmentId": "enr-102",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-102",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-102",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-102",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-5",
+      "enrollmentId": "enr-102",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-102",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-1",
+      "enrollmentId": "enr-103",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-2",
+      "enrollmentId": "enr-103",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-103",
+      "source": "manual"
+    },
+    {
+      "eventId": "ev-3",
+      "enrollmentId": "enr-103",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-5",
+      "enrollmentId": "enr-103",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-103",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-1",
       "enrollmentId": "enr-104",
       "source": "link"
     },
@@ -5808,7 +6128,7 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-104",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-6",
@@ -5823,7 +6143,7 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-105",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-4",
@@ -5843,7 +6163,7 @@
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-105",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-1",
@@ -5858,7 +6178,7 @@
     {
       "eventId": "ev-4",
       "enrollmentId": "enr-106",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-3",
@@ -5867,11 +6187,6 @@
     },
     {
       "eventId": "ev-5",
-      "enrollmentId": "enr-106",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
       "enrollmentId": "enr-106",
       "source": "link"
     },
@@ -5882,6 +6197,11 @@
     },
     {
       "eventId": "ev-2",
+      "enrollmentId": "enr-107",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
       "enrollmentId": "enr-107",
       "source": "link"
     },
@@ -5908,12 +6228,7 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-108",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-108",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-3",
@@ -5923,6 +6238,11 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-108",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-108",
       "source": "manual"
     },
     {
@@ -5938,7 +6258,7 @@
     {
       "eventId": "ev-4",
       "enrollmentId": "enr-109",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-3",
@@ -5978,12 +6298,7 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-110",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
-      "enrollmentId": "enr-110",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-1",
@@ -5993,7 +6308,12 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-111",
-      "source": "manual"
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
+      "enrollmentId": "enr-111",
+      "source": "link"
     },
     {
       "eventId": "ev-3",
@@ -6003,32 +6323,32 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-111",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-6",
       "enrollmentId": "enr-111",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-112",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-112",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-4",
       "enrollmentId": "enr-112",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-3",
       "enrollmentId": "enr-112",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-5",
@@ -6088,7 +6408,7 @@
     {
       "eventId": "ev-3",
       "enrollmentId": "enr-114",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-5",
@@ -6103,7 +6423,7 @@
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-115",
-      "source": "manual"
+      "source": "link"
     },
     {
       "eventId": "ev-2",
@@ -6122,11 +6442,6 @@
     },
     {
       "eventId": "ev-5",
-      "enrollmentId": "enr-115",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-6",
       "enrollmentId": "enr-115",
       "source": "link"
     },
@@ -6137,6 +6452,11 @@
     },
     {
       "eventId": "ev-2",
+      "enrollmentId": "enr-116",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-4",
       "enrollmentId": "enr-116",
       "source": "link"
     },
@@ -6162,11 +6482,6 @@
     },
     {
       "eventId": "ev-2",
-      "enrollmentId": "enr-117",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
       "enrollmentId": "enr-117",
       "source": "link"
     },
@@ -6183,7 +6498,7 @@
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-118",
-      "source": "link"
+      "source": "manual"
     },
     {
       "eventId": "ev-2",
@@ -6197,21 +6512,21 @@
     },
     {
       "eventId": "ev-5",
+      "enrollmentId": "enr-118",
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
       "enrollmentId": "enr-118",
       "source": "link"
     },
     {
       "eventId": "ev-1",
       "enrollmentId": "enr-119",
-      "source": "manual"
-    },
-    {
-      "eventId": "ev-2",
-      "enrollmentId": "enr-119",
       "source": "link"
     },
     {
-      "eventId": "ev-4",
+      "eventId": "ev-2",
       "enrollmentId": "enr-119",
       "source": "link"
     },
@@ -6224,6 +6539,11 @@
       "eventId": "ev-5",
       "enrollmentId": "enr-119",
       "source": "link"
+    },
+    {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-119",
+      "source": "manual"
     },
     {
       "eventId": "ev-1",
@@ -6233,11 +6553,6 @@
     {
       "eventId": "ev-2",
       "enrollmentId": "enr-120",
-      "source": "link"
-    },
-    {
-      "eventId": "ev-4",
-      "enrollmentId": "enr-120",
       "source": "manual"
     },
     {
@@ -6248,10 +6563,27 @@
     {
       "eventId": "ev-5",
       "enrollmentId": "enr-120",
-      "source": "manual"
+      "source": "link"
+    },
+    {
+      "eventId": "ev-6",
+      "enrollmentId": "enr-120",
+      "source": "link"
     }
   ],
   "requirements": [
+    {
+      "id": "req-deposit",
+      "name": "Program deposit",
+      "scope": "participant",
+      "type": "field_check",
+      "params": {
+        "fieldId": "field-deposit",
+        "check": "checked",
+        "status": "at_risk",
+        "message": "Deposit not paid"
+      }
+    },
     {
       "id": "req-1",
       "name": "Workshop attendance",
@@ -6391,182 +6723,218 @@
     {
       "requirementId": "req-5",
       "subjectId": "team-1",
-      "completedAt": "2026-10-13"
+      "completedAt": "2026-10-12",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-1",
-      "completedAt": "2026-10-15"
+      "completedAt": "2026-10-15",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-2",
-      "completedAt": "2026-10-12"
+      "completedAt": "2026-10-11",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-2",
-      "completedAt": "2026-10-15"
+      "completedAt": "2026-10-17",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-3",
-      "completedAt": "2026-10-12"
+      "completedAt": "2026-10-11",
+      "source": "staff"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-3",
-      "completedAt": "2026-10-15"
+      "completedAt": "2026-10-15",
+      "source": "staff"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-4",
-      "completedAt": "2026-10-11"
+      "completedAt": "2026-10-11",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-5",
-      "completedAt": "2026-10-14"
+      "completedAt": "2026-10-11",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-5",
-      "completedAt": "2026-10-14"
+      "completedAt": "2026-10-17",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-6",
-      "completedAt": "2026-10-12"
-    },
-    {
-      "requirementId": "req-6",
-      "subjectId": "team-6",
-      "completedAt": "2026-10-14"
+      "completedAt": "2026-10-13",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-7",
-      "completedAt": "2026-10-14"
+      "completedAt": "2026-10-12",
+      "source": "staff"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-7",
-      "completedAt": "2026-10-14"
+      "completedAt": "2026-10-17",
+      "source": "staff"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-8",
-      "completedAt": "2026-10-14"
+      "completedAt": "2026-10-13",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-9",
-      "completedAt": "2026-10-13"
+      "completedAt": "2026-10-14",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-9",
-      "completedAt": "2026-10-16"
+      "completedAt": "2026-10-18",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-10",
-      "completedAt": "2026-10-15"
+      "completedAt": "2026-10-17",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-11",
-      "completedAt": "2026-10-14"
+      "completedAt": "2026-10-14",
+      "source": "staff"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-12",
-      "completedAt": "2026-10-13"
+      "completedAt": "2026-10-12",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-12",
-      "completedAt": "2026-10-15"
+      "completedAt": "2026-10-16",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-13",
-      "completedAt": "2026-10-14"
+      "completedAt": "2026-10-15",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-13",
-      "completedAt": "2026-10-18"
+      "completedAt": "2026-10-15",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-14",
-      "completedAt": "2026-10-14"
+      "completedAt": "2026-10-13",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-14",
-      "completedAt": "2026-10-17"
+      "completedAt": "2026-10-16",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-15",
-      "completedAt": "2026-10-13"
+      "completedAt": "2026-10-12",
+      "source": "staff"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-15",
-      "completedAt": "2026-10-15"
+      "completedAt": "2026-10-17",
+      "source": "staff"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-16",
-      "completedAt": "2026-10-13"
+      "completedAt": "2026-10-12",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-16",
-      "completedAt": "2026-10-18"
+      "completedAt": "2026-10-14",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-17",
-      "completedAt": "2026-10-12"
+      "completedAt": "2026-10-14",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-17",
-      "completedAt": "2026-10-16"
+      "completedAt": "2026-10-17",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-18",
-      "completedAt": "2026-10-13"
+      "completedAt": "2026-10-13",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-18",
-      "completedAt": "2026-10-15"
+      "completedAt": "2026-10-18",
+      "source": "submission"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-19",
-      "completedAt": "2026-10-14"
+      "completedAt": "2026-10-15",
+      "source": "staff"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-19",
-      "completedAt": "2026-10-15"
+      "completedAt": "2026-10-18",
+      "source": "staff"
     },
     {
       "requirementId": "req-5",
       "subjectId": "team-20",
-      "completedAt": "2026-10-11"
+      "completedAt": "2026-10-13",
+      "source": "submission"
     },
     {
       "requirementId": "req-6",
       "subjectId": "team-20",
-      "completedAt": "2026-10-17"
+      "completedAt": "2026-10-16",
+      "source": "submission"
+    },
+    {
+      "requirementId": "req-6",
+      "subjectId": "team-8",
+      "completedAt": "2026-10-18",
+      "source": "submission"
     }
   ],
   "exemptions": [
@@ -6574,6 +6942,12 @@
       "requirementId": "req-2",
       "subjectId": "enr-51",
       "reason": "Medical leave Oct 5 to 12, approved by the program director"
+    },
+    {
+      "requirementId": "req-6",
+      "subjectId": "team-6",
+      "reason": "Partner asked to hold interviews until after its board meeting",
+      "until": "2026-10-30"
     }
   ],
   "fields": [
@@ -6601,6 +6975,29 @@
       "required": false,
       "showInList": true,
       "visibleToParticipant": true
+    },
+    {
+      "id": "field-deposit",
+      "label": "Paid deposit",
+      "type": "checkbox",
+      "required": false,
+      "showInList": false,
+      "visibleToParticipant": true
+    },
+    {
+      "id": "field-dietary",
+      "label": "Dietary needs",
+      "type": "multi_select",
+      "options": [
+        "Vegetarian",
+        "Vegan",
+        "Gluten-free",
+        "Halal",
+        "Nut allergy"
+      ],
+      "required": false,
+      "showInList": false,
+      "visibleToParticipant": true
     }
   ],
   "partners": [
@@ -6617,7 +7014,13 @@
           "title": "Program director",
           "email": "maya@bayview-community-pantry.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-mission-housing-collective",
@@ -6632,7 +7035,13 @@
           "title": "Program director",
           "email": "daniel@mission-housing-collective.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-eastside-learning-center",
@@ -6647,7 +7056,13 @@
           "title": "Program director",
           "email": "ruth@eastside-learning-center.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": false,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-northgate-public-library",
@@ -6662,7 +7077,13 @@
           "title": "Program director",
           "email": "imran@northgate-public-library.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-green-blocks-initiative",
@@ -6677,7 +7098,13 @@
           "title": "Program director",
           "email": "lena@green-blocks-initiative.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-golden-years-network",
@@ -6692,7 +7119,13 @@
           "title": "Program director",
           "email": "carlos@golden-years-network.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-spokes-together",
@@ -6707,7 +7140,13 @@
           "title": "Program director",
           "email": "grace@spokes-together.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-new-roots-alliance",
@@ -6722,7 +7161,13 @@
           "title": "Program director",
           "email": "hannah@new-roots-alliance.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-harborview-free-clinic",
@@ -6737,7 +7182,13 @@
           "title": "Program director",
           "email": "minh@harborview-free-clinic.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-westside-residents-assoc",
@@ -6752,7 +7203,13 @@
           "title": "Program director",
           "email": "sara@westside-residents-assoc.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": false,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-second-plate",
@@ -6767,7 +7224,13 @@
           "title": "Program director",
           "email": "maya@second-plate.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-city-arts-fund",
@@ -6782,7 +7245,13 @@
           "title": "Program director",
           "email": "daniel@city-arts-fund.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-bay-rides-coalition",
@@ -6797,7 +7266,13 @@
           "title": "Program director",
           "email": "ruth@bay-rides-coalition.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-oakland-open-door",
@@ -6812,7 +7287,13 @@
           "title": "Program director",
           "email": "imran@oakland-open-door.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-richmond-reads",
@@ -6827,7 +7308,13 @@
           "title": "Program director",
           "email": "lena@richmond-reads.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-fruitvale-merchants-group",
@@ -6842,7 +7329,13 @@
           "title": "Program director",
           "email": "carlos@fruitvale-merchants-group.example.org"
         }
-      ]
+      ],
+      "stage": "confirmed",
+      "checklist": {
+        "agreement_signed": true,
+        "contact_named": true,
+        "kickoff_booked": false
+      }
     },
     {
       "id": "partner-sunset-mutual-aid",
@@ -6857,7 +7350,13 @@
           "title": "Program director",
           "email": "grace@sunset-mutual-aid.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-baylands-stewards",
@@ -6872,7 +7371,13 @@
           "title": "Program director",
           "email": "hannah@baylands-stewards.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-san-jose-legal-access",
@@ -6887,7 +7392,13 @@
           "title": "Program director",
           "email": "minh@san-jose-legal-access.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     },
     {
       "id": "partner-marin-veterans-hub",
@@ -6902,7 +7413,13 @@
           "title": "Program director",
           "email": "sara@marin-veterans-hub.example.org"
         }
-      ]
+      ],
+      "stage": "active",
+      "checklist": {
+        "kickoff_held": true,
+        "checkins_set": true,
+        "midpoint_review": false
+      }
     }
   ],
   "staff": [
@@ -6954,6 +7471,15 @@
       "createdAt": "2026-10-18T16:00:00.000Z"
     },
     {
+      "id": "note-4",
+      "subjectType": "partner",
+      "subjectId": "partner-green-blocks-initiative",
+      "body": "New main contact is their volunteer manager. Intro call went well; the team meets them Thursday.",
+      "author": "Theo Okonkwo",
+      "followUpDone": false,
+      "createdAt": "2026-10-17T16:00:00.000Z"
+    },
+    {
       "id": "note-8",
       "subjectType": "team",
       "subjectId": "team-4",
@@ -7003,6 +7529,16 @@
       "createdAt": "2026-10-16T16:00:00.000Z"
     },
     {
+      "id": "note-16",
+      "subjectType": "participant",
+      "subjectId": "enr-29",
+      "body": "Missed Workshop 3 because they were sick. Reminded them Workshop 4 is the last chance to reach three.",
+      "author": "Arina Alibayeva",
+      "followUpDate": "2026-10-28",
+      "followUpDone": false,
+      "createdAt": "2026-10-16T16:00:00.000Z"
+    },
+    {
       "id": "note-2",
       "subjectType": "participant",
       "subjectId": "enr-12",
@@ -7029,7 +7565,7 @@
       "body": "Main contact is leaving. Find out who takes over before the midpoint showcase.",
       "author": "Theo Okonkwo",
       "followUpDate": "2026-10-16",
-      "followUpDone": false,
+      "followUpDone": true,
       "createdAt": "2026-10-14T16:00:00.000Z"
     },
     {
@@ -7039,16 +7575,6 @@
       "body": "No partner meeting since Oct 2. The partner is traveling until the 20th; the team will meet them on the 22nd.",
       "author": "Jonah Reyes",
       "followUpDate": "2026-10-22",
-      "followUpDone": false,
-      "createdAt": "2026-10-14T16:00:00.000Z"
-    },
-    {
-      "id": "note-16",
-      "subjectType": "participant",
-      "subjectId": "enr-37",
-      "body": "No reply to two emails. Asked their team manager to check in with them.",
-      "author": "Arina Alibayeva",
-      "followUpDate": "2026-10-20",
       "followUpDone": false,
       "createdAt": "2026-10-14T16:00:00.000Z"
     },
@@ -7070,16 +7596,6 @@
       "followUpDate": "2026-10-26",
       "followUpDone": false,
       "createdAt": "2026-10-13T16:00:00.000Z"
-    },
-    {
-      "id": "note-4",
-      "subjectType": "team",
-      "subjectId": "team-12",
-      "body": "No partner meetings logged yet. Check whether they're meeting and not logging it.",
-      "author": "Arina Alibayeva",
-      "followUpDate": "2026-10-23",
-      "followUpDone": false,
-      "createdAt": "2026-10-12T16:00:00.000Z"
     },
     {
       "id": "note-12",
@@ -7126,21 +7642,685 @@
       "requirementId": "req-7",
       "subjectId": "team-16",
       "sentBy": "Maya Lindgren",
-      "sentOn": "2026-10-16"
+      "sentOn": "2026-10-16",
+      "followUpOn": "2026-10-19"
     },
     {
       "id": "nudge-2",
       "requirementId": "req-1",
       "subjectId": "enr-12",
       "sentBy": "Arina Alibayeva",
-      "sentOn": "2026-10-15"
+      "sentOn": "2026-10-15",
+      "followUpOn": "2026-10-18",
+      "outcome": "escalated"
     },
     {
       "id": "nudge-3",
       "requirementId": "req-5",
       "subjectId": "team-10",
+      "sentBy": "Lucia Ferrante",
+      "sentOn": "2026-10-14",
+      "followUpOn": "2026-10-17",
+      "outcome": "escalated"
+    },
+    {
+      "id": "nudge-4",
+      "requirementId": "req-6",
+      "subjectId": "team-8",
+      "sentBy": "Maya Lindgren",
+      "sentOn": "2026-10-15",
+      "followUpOn": "2026-10-18",
+      "resolvedOn": "2026-10-18",
+      "outcome": "resolved"
+    },
+    {
+      "id": "nudge-5",
+      "subjectId": "partner-green-blocks-initiative",
+      "sentBy": "Theo Okonkwo",
+      "sentOn": "2026-10-14",
+      "followUpOn": "2026-10-17",
+      "resolvedOn": "2026-10-17",
+      "outcome": "resolved"
+    },
+    {
+      "id": "nudge-6",
+      "subjectId": "team-3",
+      "sentBy": "Jonah Reyes",
+      "sentOn": "2026-10-16",
+      "followUpOn": "2026-10-22"
+    },
+    {
+      "id": "nudge-7",
+      "requirementId": "req-7",
+      "subjectId": "team-13",
+      "sentBy": "Jonah Reyes",
+      "sentOn": "2026-10-06",
+      "followUpOn": "2026-10-09",
+      "resolvedOn": "2026-10-08",
+      "outcome": "resolved"
+    },
+    {
+      "id": "nudge-8",
+      "requirementId": "req-1",
+      "subjectId": "enr-4",
       "sentBy": "Arina Alibayeva",
-      "sentOn": "2026-10-17"
+      "sentOn": "2026-10-16",
+      "followUpOn": "2026-10-27"
+    }
+  ],
+  "submissions": [
+    {
+      "id": "sub-req-5-team-1",
+      "requirementId": "req-5",
+      "subjectId": "team-1",
+      "url": "https://docs.example.org/harbor-brief",
+      "submittedBy": "Andrei Farouk",
+      "submittedOn": "2026-10-12"
+    },
+    {
+      "id": "sub-req-6-team-1",
+      "requirementId": "req-6",
+      "subjectId": "team-1",
+      "url": "https://docs.example.org/harbor-research-plan",
+      "submittedBy": "Andrei Farouk",
+      "submittedOn": "2026-10-15"
+    },
+    {
+      "id": "sub-req-5-team-2",
+      "requirementId": "req-5",
+      "subjectId": "team-2",
+      "url": "https://docs.example.org/lantern-brief",
+      "submittedBy": "Tariq Rahman",
+      "submittedOn": "2026-10-11"
+    },
+    {
+      "id": "sub-req-6-team-2",
+      "requirementId": "req-6",
+      "subjectId": "team-2",
+      "url": "https://docs.example.org/lantern-research-plan",
+      "submittedBy": "Tariq Rahman",
+      "submittedOn": "2026-10-17"
+    },
+    {
+      "id": "sub-req-5-team-4",
+      "requirementId": "req-5",
+      "subjectId": "team-4",
+      "url": "https://docs.example.org/meridian-brief",
+      "submittedBy": "Rafael Reyes",
+      "submittedOn": "2026-10-11"
+    },
+    {
+      "id": "sub-req-5-team-5",
+      "requirementId": "req-5",
+      "subjectId": "team-5",
+      "url": "https://docs.example.org/orchard-brief",
+      "submittedBy": "Samir Nowak",
+      "submittedOn": "2026-10-11"
+    },
+    {
+      "id": "sub-req-6-team-5",
+      "requirementId": "req-6",
+      "subjectId": "team-5",
+      "url": "https://docs.example.org/orchard-research-plan",
+      "submittedBy": "Samir Nowak",
+      "submittedOn": "2026-10-17"
+    },
+    {
+      "id": "sub-req-5-team-6",
+      "requirementId": "req-5",
+      "subjectId": "team-6",
+      "url": "https://docs.example.org/beacon-brief",
+      "submittedBy": "Paula Hassan",
+      "submittedOn": "2026-10-13"
+    },
+    {
+      "id": "sub-req-5-team-8",
+      "requirementId": "req-5",
+      "subjectId": "team-8",
+      "url": "https://docs.example.org/willow-brief",
+      "submittedBy": "Amara Yilmaz",
+      "submittedOn": "2026-10-13"
+    },
+    {
+      "id": "sub-req-5-team-9",
+      "requirementId": "req-5",
+      "subjectId": "team-9",
+      "url": "https://docs.example.org/atlas-brief",
+      "submittedBy": "Fatima Iyer",
+      "submittedOn": "2026-10-14"
+    },
+    {
+      "id": "sub-req-6-team-9",
+      "requirementId": "req-6",
+      "subjectId": "team-9",
+      "url": "https://docs.example.org/atlas-research-plan",
+      "submittedBy": "Fatima Iyer",
+      "submittedOn": "2026-10-18"
+    },
+    {
+      "id": "sub-req-6-team-10",
+      "requirementId": "req-6",
+      "subjectId": "team-10",
+      "url": "https://docs.example.org/ember-research-plan",
+      "submittedBy": "Ximena Wang",
+      "submittedOn": "2026-10-17"
+    },
+    {
+      "id": "sub-req-5-team-12",
+      "requirementId": "req-5",
+      "subjectId": "team-12",
+      "url": "https://docs.example.org/juniper-brief",
+      "submittedBy": "Emeka Clarke",
+      "submittedOn": "2026-10-12"
+    },
+    {
+      "id": "sub-req-6-team-12",
+      "requirementId": "req-6",
+      "subjectId": "team-12",
+      "url": "https://docs.example.org/juniper-research-plan",
+      "submittedBy": "Emeka Clarke",
+      "submittedOn": "2026-10-16"
+    },
+    {
+      "id": "sub-req-5-team-13",
+      "requirementId": "req-5",
+      "subjectId": "team-13",
+      "url": "https://docs.example.org/redwood-brief",
+      "submittedBy": "Georgia Dubois",
+      "submittedOn": "2026-10-15"
+    },
+    {
+      "id": "sub-req-6-team-13",
+      "requirementId": "req-6",
+      "subjectId": "team-13",
+      "url": "https://docs.example.org/redwood-research-plan",
+      "submittedBy": "Georgia Dubois",
+      "submittedOn": "2026-10-15"
+    },
+    {
+      "id": "sub-req-5-team-14",
+      "requirementId": "req-5",
+      "subjectId": "team-14",
+      "url": "https://docs.example.org/cypress-brief",
+      "submittedBy": "Rafael Abebe",
+      "submittedOn": "2026-10-13"
+    },
+    {
+      "id": "sub-req-6-team-14",
+      "requirementId": "req-6",
+      "subjectId": "team-14",
+      "url": "https://docs.example.org/cypress-research-plan",
+      "submittedBy": "Rafael Abebe",
+      "submittedOn": "2026-10-16"
+    },
+    {
+      "id": "sub-req-5-team-16",
+      "requirementId": "req-5",
+      "subjectId": "team-16",
+      "url": "https://docs.example.org/horizon-brief",
+      "submittedBy": "Noah Garcia",
+      "submittedOn": "2026-10-12"
+    },
+    {
+      "id": "sub-req-6-team-16",
+      "requirementId": "req-6",
+      "subjectId": "team-16",
+      "url": "https://docs.example.org/horizon-research-plan",
+      "submittedBy": "Noah Garcia",
+      "submittedOn": "2026-10-14"
+    },
+    {
+      "id": "sub-req-5-team-17",
+      "requirementId": "req-5",
+      "subjectId": "team-17",
+      "url": "https://docs.example.org/sequoia-brief",
+      "submittedBy": "Farah Costa",
+      "submittedOn": "2026-10-14"
+    },
+    {
+      "id": "sub-req-6-team-17",
+      "requirementId": "req-6",
+      "subjectId": "team-17",
+      "url": "https://docs.example.org/sequoia-research-plan",
+      "submittedBy": "Farah Costa",
+      "submittedOn": "2026-10-17"
+    },
+    {
+      "id": "sub-req-5-team-18",
+      "requirementId": "req-5",
+      "subjectId": "team-18",
+      "url": "https://docs.example.org/marina-brief",
+      "submittedBy": "Yuki Duarte",
+      "submittedOn": "2026-10-13"
+    },
+    {
+      "id": "sub-req-6-team-18",
+      "requirementId": "req-6",
+      "subjectId": "team-18",
+      "url": "https://docs.example.org/marina-research-plan",
+      "submittedBy": "Yuki Duarte",
+      "submittedOn": "2026-10-18"
+    },
+    {
+      "id": "sub-req-5-team-20",
+      "requirementId": "req-5",
+      "subjectId": "team-20",
+      "url": "https://docs.example.org/golden-brief",
+      "submittedBy": "Elena Ivanova",
+      "submittedOn": "2026-10-13"
+    },
+    {
+      "id": "sub-req-6-team-20",
+      "requirementId": "req-6",
+      "subjectId": "team-20",
+      "url": "https://docs.example.org/golden-research-plan",
+      "submittedBy": "Elena Ivanova",
+      "submittedOn": "2026-10-16"
+    },
+    {
+      "id": "sub-req-6-team-8",
+      "requirementId": "req-6",
+      "subjectId": "team-8",
+      "url": "https://docs.example.org/willow-research-plan",
+      "submittedBy": "Amara Yilmaz",
+      "submittedOn": "2026-10-18"
+    }
+  ],
+  "activities": [
+    {
+      "id": "act-1",
+      "subjectType": "team",
+      "subjectId": "team-8",
+      "kind": "status",
+      "text": "Back on track",
+      "on": "2026-10-18",
+      "tone": "good"
+    },
+    {
+      "id": "act-2",
+      "subjectType": "team",
+      "subjectId": "team-8",
+      "kind": "nudge_resolved",
+      "text": "Resolved after the nudge on Oct 15: User research plan",
+      "on": "2026-10-18",
+      "tone": "good"
+    },
+    {
+      "id": "act-3",
+      "subjectType": "team",
+      "subjectId": "team-8",
+      "kind": "submission",
+      "text": "Handed in User research plan",
+      "on": "2026-10-18",
+      "tone": "good"
+    },
+    {
+      "id": "act-4",
+      "subjectType": "team",
+      "subjectId": "team-10",
+      "kind": "nudge_escalated",
+      "text": "Not resolved by Oct 17, after the nudge on Oct 14: Project brief",
+      "on": "2026-10-18",
+      "tone": "bad"
+    },
+    {
+      "id": "act-5",
+      "subjectType": "participant",
+      "subjectId": "enr-12",
+      "kind": "nudge_escalated",
+      "text": "Not resolved by Oct 18, after the nudge on Oct 15: Workshop attendance",
+      "on": "2026-10-18",
+      "tone": "bad"
+    },
+    {
+      "id": "act-6",
+      "subjectType": "team",
+      "subjectId": "team-5",
+      "kind": "status",
+      "text": "Back on track",
+      "on": "2026-10-17",
+      "tone": "good"
+    },
+    {
+      "id": "act-7",
+      "subjectType": "partner",
+      "subjectId": "partner-green-blocks-initiative",
+      "kind": "nudge_resolved",
+      "text": "Follow-up closed as sorted",
+      "on": "2026-10-17",
+      "tone": "good",
+      "actor": "Theo Okonkwo"
+    },
+    {
+      "id": "act-8",
+      "subjectType": "team",
+      "subjectId": "team-10",
+      "kind": "status",
+      "text": "Now late: Project brief overdue by 1 day",
+      "on": "2026-10-17",
+      "tone": "bad"
+    },
+    {
+      "id": "act-9",
+      "subjectType": "team",
+      "subjectId": "team-12",
+      "kind": "status",
+      "text": "Back on track",
+      "on": "2026-10-17",
+      "tone": "good"
+    },
+    {
+      "id": "act-10",
+      "subjectType": "team",
+      "subjectId": "team-3",
+      "kind": "status",
+      "text": "Now at risk: No partner meeting in over 2 weeks",
+      "on": "2026-10-16",
+      "tone": "bad"
+    },
+    {
+      "id": "act-11",
+      "subjectType": "team",
+      "subjectId": "team-4",
+      "kind": "status",
+      "text": "Now at risk: User research plan due in 7 days",
+      "on": "2026-10-16",
+      "tone": "bad"
+    },
+    {
+      "id": "act-12",
+      "subjectType": "team",
+      "subjectId": "team-11",
+      "kind": "status",
+      "text": "Now at risk: User research plan due in 7 days",
+      "on": "2026-10-16",
+      "tone": "bad"
+    },
+    {
+      "id": "act-13",
+      "subjectType": "team",
+      "subjectId": "team-8",
+      "kind": "status",
+      "text": "Now at risk: User research plan due in 7 days",
+      "on": "2026-10-16",
+      "tone": "bad"
+    },
+    {
+      "id": "act-14",
+      "subjectType": "team",
+      "subjectId": "team-2",
+      "kind": "status",
+      "text": "Now at risk: 1 member behind",
+      "on": "2026-10-16",
+      "tone": "bad"
+    },
+    {
+      "id": "act-15",
+      "subjectType": "participant",
+      "subjectId": "enr-12",
+      "kind": "status",
+      "text": "Now unable to meet a requirement: Missed 2 of 3 workshops, can no longer reach 3",
+      "on": "2026-10-16",
+      "tone": "bad"
+    },
+    {
+      "id": "act-16",
+      "subjectType": "team",
+      "subjectId": "team-12",
+      "kind": "status",
+      "text": "Now at risk: Has an open issue",
+      "on": "2026-10-15",
+      "tone": "bad"
+    },
+    {
+      "id": "act-17",
+      "subjectType": "team",
+      "subjectId": "team-5",
+      "kind": "status",
+      "text": "Now at risk: Has an open issue",
+      "on": "2026-10-14",
+      "tone": "bad"
+    },
+    {
+      "id": "act-18",
+      "subjectType": "team",
+      "subjectId": "team-10",
+      "kind": "status",
+      "text": "Now at risk: Has an open issue",
+      "on": "2026-10-13",
+      "tone": "bad"
+    },
+    {
+      "id": "act-19",
+      "subjectType": "team",
+      "subjectId": "team-6",
+      "kind": "excused",
+      "text": "Excused from User research plan until Oct 30: Partner asked to hold interviews until after its board meeting",
+      "on": "2026-10-12",
+      "actor": "Arina Alibayeva"
+    },
+    {
+      "id": "act-20",
+      "subjectType": "team",
+      "subjectId": "team-16",
+      "kind": "status",
+      "text": "Now at risk: Has an open issue",
+      "on": "2026-10-09",
+      "tone": "bad"
+    },
+    {
+      "id": "act-21",
+      "subjectType": "team",
+      "subjectId": "team-13",
+      "kind": "status",
+      "text": "Back on track",
+      "on": "2026-10-08",
+      "tone": "good"
+    },
+    {
+      "id": "act-22",
+      "subjectType": "team",
+      "subjectId": "team-13",
+      "kind": "nudge_resolved",
+      "text": "Resolved after the nudge on Oct 6: September Meeting Report",
+      "on": "2026-10-08",
+      "tone": "good"
+    },
+    {
+      "id": "act-26",
+      "subjectType": "team",
+      "subjectId": "team-7",
+      "kind": "status",
+      "text": "Back on track",
+      "on": "2026-10-07",
+      "tone": "good"
+    },
+    {
+      "id": "act-23",
+      "subjectType": "team",
+      "subjectId": "team-13",
+      "kind": "status",
+      "text": "Now late: September Meeting Report overdue by 1 day",
+      "on": "2026-10-06",
+      "tone": "bad"
+    },
+    {
+      "id": "act-24",
+      "subjectType": "team",
+      "subjectId": "team-16",
+      "kind": "status",
+      "text": "Now late: September Meeting Report overdue by 1 day",
+      "on": "2026-10-06",
+      "tone": "bad"
+    },
+    {
+      "id": "act-25",
+      "subjectType": "team",
+      "subjectId": "team-7",
+      "kind": "status",
+      "text": "Now late: September Meeting Report overdue by 1 day",
+      "on": "2026-10-06",
+      "tone": "bad"
+    },
+    {
+      "id": "act-27",
+      "subjectType": "partner",
+      "subjectId": "partner-fruitvale-merchants-group",
+      "kind": "stage",
+      "text": "Moved to Confirmed",
+      "on": "2026-10-06"
+    },
+    {
+      "id": "act-28",
+      "subjectType": "partner",
+      "subjectId": "partner-bayview-community-pantry",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-29",
+      "subjectType": "partner",
+      "subjectId": "partner-mission-housing-collective",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-30",
+      "subjectType": "partner",
+      "subjectId": "partner-eastside-learning-center",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-31",
+      "subjectType": "partner",
+      "subjectId": "partner-northgate-public-library",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-32",
+      "subjectType": "partner",
+      "subjectId": "partner-green-blocks-initiative",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-33",
+      "subjectType": "partner",
+      "subjectId": "partner-golden-years-network",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-34",
+      "subjectType": "partner",
+      "subjectId": "partner-spokes-together",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-35",
+      "subjectType": "partner",
+      "subjectId": "partner-new-roots-alliance",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-36",
+      "subjectType": "partner",
+      "subjectId": "partner-harborview-free-clinic",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-37",
+      "subjectType": "partner",
+      "subjectId": "partner-westside-residents-assoc",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-38",
+      "subjectType": "partner",
+      "subjectId": "partner-second-plate",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-39",
+      "subjectType": "partner",
+      "subjectId": "partner-city-arts-fund",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-40",
+      "subjectType": "partner",
+      "subjectId": "partner-bay-rides-coalition",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-41",
+      "subjectType": "partner",
+      "subjectId": "partner-oakland-open-door",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-42",
+      "subjectType": "partner",
+      "subjectId": "partner-richmond-reads",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-43",
+      "subjectType": "partner",
+      "subjectId": "partner-sunset-mutual-aid",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-44",
+      "subjectType": "partner",
+      "subjectId": "partner-baylands-stewards",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-45",
+      "subjectType": "partner",
+      "subjectId": "partner-san-jose-legal-access",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
+    },
+    {
+      "id": "act-46",
+      "subjectType": "partner",
+      "subjectId": "partner-marin-veterans-hub",
+      "kind": "stage",
+      "text": "Moved to Active",
+      "on": "2026-09-10"
     }
   ],
   "recordTypes": [
@@ -8334,6 +9514,64 @@
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
+        "rf-m-summary": "Prototype walkthrough",
+        "rf-m-date": "2026-10-03",
+        "rf-m-team": "team-10",
+        "rf-m-attended": [
+          "enr-55",
+          "enr-57",
+          "enr-58",
+          "enr-59",
+          "enr-60"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-03T18:00:00.000Z"
+    },
+    {
+      "id": "rec-54",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Feedback on wireframes",
+        "rf-m-date": "2026-10-11",
+        "rf-m-team": "team-10",
+        "rf-m-attended": [
+          "enr-55",
+          "enr-56",
+          "enr-58",
+          "enr-60"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-11T18:00:00.000Z"
+    },
+    {
+      "id": "rec-55",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Planning next sprint",
+        "rf-m-date": "2026-10-17",
+        "rf-m-team": "team-10",
+        "rf-m-attended": [
+          "enr-55",
+          "enr-56",
+          "enr-58",
+          "enr-60"
+        ],
+        "rf-m-partner": false,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-17T18:00:00.000Z"
+    },
+    {
+      "id": "rec-56",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
         "rf-m-summary": "Kickoff and scope",
         "rf-m-date": "2026-09-10",
         "rf-m-team": "team-11",
@@ -8350,45 +9588,46 @@
       "createdAt": "2026-09-10T18:00:00.000Z"
     },
     {
-      "id": "rec-54",
+      "id": "rec-57",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Weekly sync",
-        "rf-m-date": "2026-09-19",
+        "rf-m-date": "2026-09-17",
         "rf-m-team": "team-11",
         "rf-m-attended": [
           "enr-61",
+          "enr-62",
           "enr-63",
-          "enr-65",
-          "enr-66"
+          "enr-64",
+          "enr-65"
         ],
         "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-19T18:00:00.000Z"
+      "createdAt": "2026-09-17T18:00:00.000Z"
     },
     {
-      "id": "rec-55",
+      "id": "rec-58",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Interview findings review",
-        "rf-m-date": "2026-09-27",
+        "rf-m-date": "2026-09-26",
         "rf-m-team": "team-11",
         "rf-m-attended": [
           "enr-61",
           "enr-63",
-          "enr-65",
-          "enr-66"
+          "enr-64",
+          "enr-65"
         ],
         "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-27T18:00:00.000Z"
+      "createdAt": "2026-09-26T18:00:00.000Z"
     },
     {
-      "id": "rec-56",
+      "id": "rec-59",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -8408,12 +9647,32 @@
       "createdAt": "2026-10-03T18:00:00.000Z"
     },
     {
-      "id": "rec-57",
+      "id": "rec-60",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Feedback on wireframes",
-        "rf-m-date": "2026-10-10",
+        "rf-m-date": "2026-10-12",
+        "rf-m-team": "team-11",
+        "rf-m-attended": [
+          "enr-61",
+          "enr-63",
+          "enr-64",
+          "enr-65",
+          "enr-66"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-12T18:00:00.000Z"
+    },
+    {
+      "id": "rec-61",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Planning next sprint",
+        "rf-m-date": "2026-10-18",
         "rf-m-team": "team-11",
         "rf-m-attended": [
           "enr-61",
@@ -8422,85 +9681,65 @@
           "enr-64",
           "enr-65"
         ],
-        "rf-m-partner": false,
+        "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-10T18:00:00.000Z"
+      "createdAt": "2026-10-18T18:00:00.000Z"
     },
     {
-      "id": "rec-58",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Planning next sprint",
-        "rf-m-date": "2026-10-19",
-        "rf-m-team": "team-11",
-        "rf-m-attended": [
-          "enr-61",
-          "enr-63",
-          "enr-64",
-          "enr-65"
-        ],
-        "rf-m-partner": false,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-10-19T18:00:00.000Z"
-    },
-    {
-      "id": "rec-59",
+      "id": "rec-62",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Kickoff and scope",
-        "rf-m-date": "2026-09-10",
-        "rf-m-team": "team-13",
+        "rf-m-date": "2026-09-11",
+        "rf-m-team": "team-12",
         "rf-m-attended": [
-          "enr-73",
-          "enr-74",
-          "enr-75",
-          "enr-76",
-          "enr-77",
-          "enr-78"
+          "enr-67",
+          "enr-68",
+          "enr-69",
+          "enr-71",
+          "enr-72"
         ],
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-10T18:00:00.000Z"
+      "createdAt": "2026-09-11T18:00:00.000Z"
     },
     {
-      "id": "rec-60",
+      "id": "rec-63",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Weekly sync",
         "rf-m-date": "2026-09-18",
-        "rf-m-team": "team-13",
+        "rf-m-team": "team-12",
         "rf-m-attended": [
-          "enr-74",
-          "enr-75",
-          "enr-76",
-          "enr-77",
-          "enr-78"
+          "enr-67",
+          "enr-69",
+          "enr-70",
+          "enr-71",
+          "enr-72"
         ],
-        "rf-m-partner": false,
+        "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
       "createdAt": "2026-09-18T18:00:00.000Z"
     },
     {
-      "id": "rec-61",
+      "id": "rec-64",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Interview findings review",
         "rf-m-date": "2026-09-25",
-        "rf-m-team": "team-13",
+        "rf-m-team": "team-12",
         "rf-m-attended": [
-          "enr-73",
-          "enr-74",
-          "enr-75",
-          "enr-76",
-          "enr-78"
+          "enr-67",
+          "enr-68",
+          "enr-69",
+          "enr-71",
+          "enr-72"
         ],
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
@@ -8508,32 +9747,87 @@
       "createdAt": "2026-09-25T18:00:00.000Z"
     },
     {
-      "id": "rec-62",
+      "id": "rec-65",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Prototype walkthrough",
-        "rf-m-date": "2026-10-02",
-        "rf-m-team": "team-13",
+        "rf-m-date": "2026-10-01",
+        "rf-m-team": "team-12",
         "rf-m-attended": [
-          "enr-73",
-          "enr-74",
-          "enr-75",
-          "enr-77",
-          "enr-78"
+          "enr-68",
+          "enr-69",
+          "enr-71",
+          "enr-72"
         ],
-        "rf-m-partner": true,
+        "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-02T18:00:00.000Z"
+      "createdAt": "2026-10-01T18:00:00.000Z"
     },
     {
-      "id": "rec-63",
+      "id": "rec-66",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Feedback on wireframes",
-        "rf-m-date": "2026-10-09",
+        "rf-m-date": "2026-10-10",
+        "rf-m-team": "team-12",
+        "rf-m-attended": [
+          "enr-72"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-10T18:00:00.000Z"
+    },
+    {
+      "id": "rec-67",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Planning next sprint",
+        "rf-m-date": "2026-10-19",
+        "rf-m-team": "team-12",
+        "rf-m-attended": [
+          "enr-67",
+          "enr-68",
+          "enr-69",
+          "enr-70",
+          "enr-72"
+        ],
+        "rf-m-partner": false,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-19T18:00:00.000Z"
+    },
+    {
+      "id": "rec-68",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Kickoff and scope",
+        "rf-m-date": "2026-09-11",
+        "rf-m-team": "team-13",
+        "rf-m-attended": [
+          "enr-73",
+          "enr-75",
+          "enr-76",
+          "enr-77",
+          "enr-78"
+        ],
+        "rf-m-partner": false,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-09-11T18:00:00.000Z"
+    },
+    {
+      "id": "rec-69",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Weekly sync",
+        "rf-m-date": "2026-09-19",
         "rf-m-team": "team-13",
         "rf-m-attended": [
           "enr-73",
@@ -8545,19 +9839,57 @@
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-09T18:00:00.000Z"
+      "createdAt": "2026-09-19T18:00:00.000Z"
     },
     {
-      "id": "rec-64",
+      "id": "rec-70",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
-        "rf-m-summary": "Planning next sprint",
-        "rf-m-date": "2026-10-16",
+        "rf-m-summary": "Interview findings review",
+        "rf-m-date": "2026-09-26",
         "rf-m-team": "team-13",
         "rf-m-attended": [
           "enr-73",
           "enr-74",
+          "enr-75",
+          "enr-76",
+          "enr-78"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-09-26T18:00:00.000Z"
+    },
+    {
+      "id": "rec-71",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Prototype walkthrough",
+        "rf-m-date": "2026-10-03",
+        "rf-m-team": "team-13",
+        "rf-m-attended": [
+          "enr-73",
+          "enr-74",
+          "enr-75",
+          "enr-76",
+          "enr-78"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-03T18:00:00.000Z"
+    },
+    {
+      "id": "rec-72",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Feedback on wireframes",
+        "rf-m-date": "2026-10-10",
+        "rf-m-team": "team-13",
+        "rf-m-attended": [
           "enr-75",
           "enr-77",
           "enr-78"
@@ -8565,10 +9897,29 @@
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-16T18:00:00.000Z"
+      "createdAt": "2026-10-10T18:00:00.000Z"
     },
     {
-      "id": "rec-65",
+      "id": "rec-73",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Planning next sprint",
+        "rf-m-date": "2026-10-19",
+        "rf-m-team": "team-13",
+        "rf-m-attended": [
+          "enr-74",
+          "enr-75",
+          "enr-76",
+          "enr-78"
+        ],
+        "rf-m-partner": false,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-19T18:00:00.000Z"
+    },
+    {
+      "id": "rec-74",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -8578,52 +9929,60 @@
         "rf-m-attended": [
           "enr-79",
           "enr-80",
+          "enr-81",
           "enr-82",
-          "enr-83"
+          "enr-83",
+          "enr-84"
         ],
-        "rf-m-partner": true,
+        "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
       "createdAt": "2026-09-10T18:00:00.000Z"
     },
     {
-      "id": "rec-66",
+      "id": "rec-75",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Weekly sync",
-        "rf-m-date": "2026-09-16",
+        "rf-m-date": "2026-09-18",
         "rf-m-team": "team-14",
         "rf-m-attended": [
+          "enr-79",
+          "enr-80",
+          "enr-81",
+          "enr-82",
+          "enr-83",
+          "enr-84"
+        ],
+        "rf-m-partner": false,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-09-18T18:00:00.000Z"
+    },
+    {
+      "id": "rec-76",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Interview findings review",
+        "rf-m-date": "2026-09-25",
+        "rf-m-team": "team-14",
+        "rf-m-attended": [
+          "enr-79",
+          "enr-80",
+          "enr-81",
+          "enr-82",
           "enr-83",
           "enr-84"
         ],
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-16T18:00:00.000Z"
+      "createdAt": "2026-09-25T18:00:00.000Z"
     },
     {
-      "id": "rec-67",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Interview findings review",
-        "rf-m-date": "2026-09-24",
-        "rf-m-team": "team-14",
-        "rf-m-attended": [
-          "enr-79",
-          "enr-80",
-          "enr-81",
-          "enr-83"
-        ],
-        "rf-m-partner": true,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-09-24T18:00:00.000Z"
-    },
-    {
-      "id": "rec-68",
+      "id": "rec-77",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -8632,38 +9991,37 @@
         "rf-m-team": "team-14",
         "rf-m-attended": [
           "enr-79",
+          "enr-80",
           "enr-81",
-          "enr-82",
-          "enr-83",
-          "enr-84"
+          "enr-82"
         ],
-        "rf-m-partner": false,
+        "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
       "createdAt": "2026-10-01T18:00:00.000Z"
     },
     {
-      "id": "rec-69",
+      "id": "rec-78",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Feedback on wireframes",
-        "rf-m-date": "2026-10-09",
+        "rf-m-date": "2026-10-07",
         "rf-m-team": "team-14",
         "rf-m-attended": [
           "enr-79",
+          "enr-80",
           "enr-81",
-          "enr-82",
           "enr-83",
           "enr-84"
         ],
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-09T18:00:00.000Z"
+      "createdAt": "2026-10-07T18:00:00.000Z"
     },
     {
-      "id": "rec-70",
+      "id": "rec-79",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -8671,39 +10029,36 @@
         "rf-m-date": "2026-10-16",
         "rf-m-team": "team-14",
         "rf-m-attended": [
-          "enr-79",
-          "enr-80",
-          "enr-81",
           "enr-82",
+          "enr-83",
           "enr-84"
         ],
-        "rf-m-partner": true,
+        "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
       "createdAt": "2026-10-16T18:00:00.000Z"
     },
     {
-      "id": "rec-71",
+      "id": "rec-80",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Kickoff and scope",
-        "rf-m-date": "2026-09-12",
+        "rf-m-date": "2026-09-11",
         "rf-m-team": "team-15",
         "rf-m-attended": [
-          "enr-85",
           "enr-86",
           "enr-87",
-          "enr-89",
-          "enr-90"
+          "enr-88",
+          "enr-89"
         ],
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-12T18:00:00.000Z"
+      "createdAt": "2026-09-11T18:00:00.000Z"
     },
     {
-      "id": "rec-72",
+      "id": "rec-81",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -8711,23 +10066,24 @@
         "rf-m-date": "2026-09-18",
         "rf-m-team": "team-15",
         "rf-m-attended": [
+          "enr-85",
           "enr-86",
           "enr-88",
           "enr-89",
           "enr-90"
         ],
-        "rf-m-partner": true,
+        "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
       "createdAt": "2026-09-18T18:00:00.000Z"
     },
     {
-      "id": "rec-73",
+      "id": "rec-82",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Interview findings review",
-        "rf-m-date": "2026-09-24",
+        "rf-m-date": "2026-09-25",
         "rf-m-team": "team-15",
         "rf-m-attended": [
           "enr-85",
@@ -8739,60 +10095,37 @@
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-24T18:00:00.000Z"
+      "createdAt": "2026-09-25T18:00:00.000Z"
     },
     {
-      "id": "rec-74",
+      "id": "rec-83",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Prototype walkthrough",
-        "rf-m-date": "2026-09-30",
+        "rf-m-date": "2026-10-04",
         "rf-m-team": "team-15",
         "rf-m-attended": [
           "enr-85",
           "enr-86",
           "enr-87",
-          "enr-88",
           "enr-89",
           "enr-90"
         ],
         "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-30T18:00:00.000Z"
+      "createdAt": "2026-10-04T18:00:00.000Z"
     },
     {
-      "id": "rec-75",
+      "id": "rec-84",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Feedback on wireframes",
-        "rf-m-date": "2026-10-08",
+        "rf-m-date": "2026-10-10",
         "rf-m-team": "team-15",
         "rf-m-attended": [
-          "enr-85",
-          "enr-86",
-          "enr-87",
-          "enr-88",
-          "enr-89",
-          "enr-90"
-        ],
-        "rf-m-partner": false,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-10-08T18:00:00.000Z"
-    },
-    {
-      "id": "rec-76",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Planning next sprint",
-        "rf-m-date": "2026-10-15",
-        "rf-m-team": "team-15",
-        "rf-m-attended": [
-          "enr-85",
           "enr-86",
           "enr-87",
           "enr-88",
@@ -8802,29 +10135,49 @@
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-15T18:00:00.000Z"
+      "createdAt": "2026-10-10T18:00:00.000Z"
     },
     {
-      "id": "rec-77",
+      "id": "rec-85",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Planning next sprint",
+        "rf-m-date": "2026-10-18",
+        "rf-m-team": "team-15",
+        "rf-m-attended": [
+          "enr-85",
+          "enr-87",
+          "enr-89",
+          "enr-90"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-18T18:00:00.000Z"
+    },
+    {
+      "id": "rec-86",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Kickoff and scope",
-        "rf-m-date": "2026-09-12",
+        "rf-m-date": "2026-09-11",
         "rf-m-team": "team-16",
         "rf-m-attended": [
           "enr-91",
           "enr-92",
           "enr-93",
-          "enr-96"
+          "enr-94",
+          "enr-95"
         ],
-        "rf-m-partner": false,
+        "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-12T18:00:00.000Z"
+      "createdAt": "2026-09-11T18:00:00.000Z"
     },
     {
-      "id": "rec-78",
+      "id": "rec-87",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -8834,63 +10187,7 @@
         "rf-m-attended": [
           "enr-91",
           "enr-92",
-          "enr-94",
-          "enr-95",
-          "enr-96"
-        ],
-        "rf-m-partner": true,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-09-19T18:00:00.000Z"
-    },
-    {
-      "id": "rec-79",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Interview findings review",
-        "rf-m-date": "2026-09-25",
-        "rf-m-team": "team-16",
-        "rf-m-attended": [
           "enr-93",
-          "enr-94",
-          "enr-95"
-        ],
-        "rf-m-partner": true,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-09-25T18:00:00.000Z"
-    },
-    {
-      "id": "rec-80",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Prototype walkthrough",
-        "rf-m-date": "2026-10-02",
-        "rf-m-team": "team-16",
-        "rf-m-attended": [
-          "enr-92",
-          "enr-93",
-          "enr-94",
-          "enr-95"
-        ],
-        "rf-m-partner": true,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-10-02T18:00:00.000Z"
-    },
-    {
-      "id": "rec-81",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Feedback on wireframes",
-        "rf-m-date": "2026-10-09",
-        "rf-m-team": "team-16",
-        "rf-m-attended": [
-          "enr-91",
-          "enr-92",
           "enr-94",
           "enr-95",
           "enr-96"
@@ -8898,30 +10195,90 @@
         "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-09T18:00:00.000Z"
+      "createdAt": "2026-09-19T18:00:00.000Z"
     },
     {
-      "id": "rec-82",
+      "id": "rec-88",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
-        "rf-m-summary": "Planning next sprint",
-        "rf-m-date": "2026-10-16",
+        "rf-m-summary": "Interview findings review",
+        "rf-m-date": "2026-09-27",
         "rf-m-team": "team-16",
         "rf-m-attended": [
           "enr-91",
           "enr-92",
           "enr-93",
-          "enr-95",
           "enr-96"
         ],
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-16T18:00:00.000Z"
+      "createdAt": "2026-09-27T18:00:00.000Z"
     },
     {
-      "id": "rec-83",
+      "id": "rec-89",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Prototype walkthrough",
+        "rf-m-date": "2026-10-04",
+        "rf-m-team": "team-16",
+        "rf-m-attended": [
+          "enr-91",
+          "enr-92",
+          "enr-93",
+          "enr-94",
+          "enr-95",
+          "enr-96"
+        ],
+        "rf-m-partner": false,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-04T18:00:00.000Z"
+    },
+    {
+      "id": "rec-90",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Feedback on wireframes",
+        "rf-m-date": "2026-10-10",
+        "rf-m-team": "team-16",
+        "rf-m-attended": [
+          "enr-91",
+          "enr-93",
+          "enr-94",
+          "enr-95",
+          "enr-96"
+        ],
+        "rf-m-partner": false,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-10T18:00:00.000Z"
+    },
+    {
+      "id": "rec-91",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Planning next sprint",
+        "rf-m-date": "2026-10-18",
+        "rf-m-team": "team-16",
+        "rf-m-attended": [
+          "enr-91",
+          "enr-92",
+          "enr-93",
+          "enr-94",
+          "enr-96"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-18T18:00:00.000Z"
+    },
+    {
+      "id": "rec-92",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -8929,28 +10286,28 @@
         "rf-m-date": "2026-09-11",
         "rf-m-team": "team-17",
         "rf-m-attended": [
-          "enr-97",
           "enr-98",
+          "enr-99",
           "enr-100",
-          "enr-101"
+          "enr-101",
+          "enr-102"
         ],
-        "rf-m-partner": false,
+        "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
       "createdAt": "2026-09-11T18:00:00.000Z"
     },
     {
-      "id": "rec-84",
+      "id": "rec-93",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Weekly sync",
-        "rf-m-date": "2026-09-17",
+        "rf-m-date": "2026-09-19",
         "rf-m-team": "team-17",
         "rf-m-attended": [
           "enr-97",
           "enr-98",
-          "enr-99",
           "enr-100",
           "enr-101",
           "enr-102"
@@ -8958,37 +10315,17 @@
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-17T18:00:00.000Z"
+      "createdAt": "2026-09-19T18:00:00.000Z"
     },
     {
-      "id": "rec-85",
+      "id": "rec-94",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Interview findings review",
-        "rf-m-date": "2026-09-24",
+        "rf-m-date": "2026-09-25",
         "rf-m-team": "team-17",
         "rf-m-attended": [
-          "enr-98",
-          "enr-100",
-          "enr-101",
-          "enr-102"
-        ],
-        "rf-m-partner": true,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-09-24T18:00:00.000Z"
-    },
-    {
-      "id": "rec-86",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Prototype walkthrough",
-        "rf-m-date": "2026-10-01",
-        "rf-m-team": "team-17",
-        "rf-m-attended": [
-          "enr-97",
           "enr-98",
           "enr-99",
           "enr-100",
@@ -8997,36 +10334,35 @@
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-01T18:00:00.000Z"
+      "createdAt": "2026-09-25T18:00:00.000Z"
     },
     {
-      "id": "rec-87",
+      "id": "rec-95",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
-        "rf-m-summary": "Feedback on wireframes",
-        "rf-m-date": "2026-10-09",
+        "rf-m-summary": "Prototype walkthrough",
+        "rf-m-date": "2026-10-04",
         "rf-m-team": "team-17",
         "rf-m-attended": [
           "enr-97",
           "enr-98",
           "enr-99",
           "enr-100",
-          "enr-101",
           "enr-102"
         ],
         "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-09T18:00:00.000Z"
+      "createdAt": "2026-10-04T18:00:00.000Z"
     },
     {
-      "id": "rec-88",
+      "id": "rec-96",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
-        "rf-m-summary": "Planning next sprint",
-        "rf-m-date": "2026-10-17",
+        "rf-m-summary": "Feedback on wireframes",
+        "rf-m-date": "2026-10-10",
         "rf-m-team": "team-17",
         "rf-m-attended": [
           "enr-97",
@@ -9034,13 +10370,32 @@
           "enr-99",
           "enr-102"
         ],
+        "rf-m-partner": false,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-10T18:00:00.000Z"
+    },
+    {
+      "id": "rec-97",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Planning next sprint",
+        "rf-m-date": "2026-10-18",
+        "rf-m-team": "team-17",
+        "rf-m-attended": [
+          "enr-97",
+          "enr-98",
+          "enr-100",
+          "enr-102"
+        ],
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-17T18:00:00.000Z"
+      "createdAt": "2026-10-18T18:00:00.000Z"
     },
     {
-      "id": "rec-89",
+      "id": "rec-98",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9048,10 +10403,7 @@
         "rf-m-date": "2026-09-10",
         "rf-m-team": "team-18",
         "rf-m-attended": [
-          "enr-103",
           "enr-104",
-          "enr-105",
-          "enr-106",
           "enr-107"
         ],
         "rf-m-partner": false,
@@ -9060,66 +10412,68 @@
       "createdAt": "2026-09-10T18:00:00.000Z"
     },
     {
-      "id": "rec-90",
+      "id": "rec-99",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Weekly sync",
-        "rf-m-date": "2026-09-18",
-        "rf-m-team": "team-18",
-        "rf-m-attended": [
-          "enr-104",
-          "enr-105",
-          "enr-106",
-          "enr-107"
-        ],
-        "rf-m-partner": true,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-09-18T18:00:00.000Z"
-    },
-    {
-      "id": "rec-91",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Interview findings review",
-        "rf-m-date": "2026-09-27",
+        "rf-m-date": "2026-09-19",
         "rf-m-team": "team-18",
         "rf-m-attended": [
           "enr-103",
           "enr-104",
           "enr-105",
+          "enr-106",
+          "enr-107",
+          "enr-108"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-09-19T18:00:00.000Z"
+    },
+    {
+      "id": "rec-100",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Interview findings review",
+        "rf-m-date": "2026-09-28",
+        "rf-m-team": "team-18",
+        "rf-m-attended": [
+          "enr-103",
+          "enr-104",
+          "enr-105",
+          "enr-106",
           "enr-107",
           "enr-108"
         ],
         "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-27T18:00:00.000Z"
+      "createdAt": "2026-09-28T18:00:00.000Z"
     },
     {
-      "id": "rec-92",
+      "id": "rec-101",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Prototype walkthrough",
-        "rf-m-date": "2026-10-05",
+        "rf-m-date": "2026-10-06",
         "rf-m-team": "team-18",
         "rf-m-attended": [
+          "enr-103",
           "enr-104",
-          "enr-105",
           "enr-106",
-          "enr-107",
-          "enr-108"
+          "enr-107"
         ],
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-05T18:00:00.000Z"
+      "createdAt": "2026-10-06T18:00:00.000Z"
     },
     {
-      "id": "rec-93",
+      "id": "rec-102",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9127,10 +10481,8 @@
         "rf-m-date": "2026-10-13",
         "rf-m-team": "team-18",
         "rf-m-attended": [
-          "enr-103",
           "enr-104",
           "enr-106",
-          "enr-107",
           "enr-108"
         ],
         "rf-m-partner": true,
@@ -9139,104 +10491,31 @@
       "createdAt": "2026-10-13T18:00:00.000Z"
     },
     {
-      "id": "rec-94",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Planning next sprint",
-        "rf-m-date": "2026-10-19",
-        "rf-m-team": "team-18",
-        "rf-m-attended": [
-          "enr-104",
-          "enr-105",
-          "enr-106",
-          "enr-107"
-        ],
-        "rf-m-partner": true,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-10-19T18:00:00.000Z"
-    },
-    {
-      "id": "rec-95",
+      "id": "rec-103",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Kickoff and scope",
-        "rf-m-date": "2026-09-11",
+        "rf-m-date": "2026-09-12",
         "rf-m-team": "team-19",
         "rf-m-attended": [
-          "enr-109",
           "enr-110",
-          "enr-111",
-          "enr-113"
+          "enr-112",
+          "enr-113",
+          "enr-114"
         ],
         "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-11T18:00:00.000Z"
+      "createdAt": "2026-09-12T18:00:00.000Z"
     },
     {
-      "id": "rec-96",
+      "id": "rec-104",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Weekly sync",
-        "rf-m-date": "2026-09-19",
-        "rf-m-team": "team-19",
-        "rf-m-attended": [
-          "enr-109",
-          "enr-110",
-          "enr-113"
-        ],
-        "rf-m-partner": true,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-09-19T18:00:00.000Z"
-    },
-    {
-      "id": "rec-97",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Interview findings review",
-        "rf-m-date": "2026-09-28",
-        "rf-m-team": "team-19",
-        "rf-m-attended": [
-          "enr-109",
-          "enr-111",
-          "enr-113",
-          "enr-114"
-        ],
-        "rf-m-partner": true,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-09-28T18:00:00.000Z"
-    },
-    {
-      "id": "rec-98",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Prototype walkthrough",
-        "rf-m-date": "2026-10-04",
-        "rf-m-team": "team-19",
-        "rf-m-attended": [
-          "enr-110",
-          "enr-113"
-        ],
-        "rf-m-partner": false,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-10-04T18:00:00.000Z"
-    },
-    {
-      "id": "rec-99",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Feedback on wireframes",
-        "rf-m-date": "2026-10-13",
+        "rf-m-date": "2026-09-21",
         "rf-m-team": "team-19",
         "rf-m-attended": [
           "enr-109",
@@ -9249,10 +10528,69 @@
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-13T18:00:00.000Z"
+      "createdAt": "2026-09-21T18:00:00.000Z"
     },
     {
-      "id": "rec-100",
+      "id": "rec-105",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Interview findings review",
+        "rf-m-date": "2026-09-30",
+        "rf-m-team": "team-19",
+        "rf-m-attended": [
+          "enr-109",
+          "enr-110",
+          "enr-111",
+          "enr-113",
+          "enr-114"
+        ],
+        "rf-m-partner": false,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-09-30T18:00:00.000Z"
+    },
+    {
+      "id": "rec-106",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Prototype walkthrough",
+        "rf-m-date": "2026-10-09",
+        "rf-m-team": "team-19",
+        "rf-m-attended": [
+          "enr-109",
+          "enr-110",
+          "enr-111",
+          "enr-112",
+          "enr-113",
+          "enr-114"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-09T18:00:00.000Z"
+    },
+    {
+      "id": "rec-107",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Feedback on wireframes",
+        "rf-m-date": "2026-10-18",
+        "rf-m-team": "team-19",
+        "rf-m-attended": [
+          "enr-112",
+          "enr-113",
+          "enr-114"
+        ],
+        "rf-m-partner": false,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-18T18:00:00.000Z"
+    },
+    {
+      "id": "rec-108",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9263,54 +10601,57 @@
           "enr-115",
           "enr-116",
           "enr-117",
-          "enr-118",
           "enr-119"
         ],
-        "rf-m-partner": true,
+        "rf-m-partner": false,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
       "createdAt": "2026-09-12T18:00:00.000Z"
     },
     {
-      "id": "rec-101",
+      "id": "rec-109",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Weekly sync",
-        "rf-m-date": "2026-09-19",
+        "rf-m-date": "2026-09-20",
         "rf-m-team": "team-20",
         "rf-m-attended": [
           "enr-115",
+          "enr-116",
           "enr-117",
           "enr-118",
-          "enr-120"
-        ],
-        "rf-m-partner": true,
-        "rf-m-notes": "Went through progress since last week and open questions."
-      },
-      "createdAt": "2026-09-19T18:00:00.000Z"
-    },
-    {
-      "id": "rec-102",
-      "typeId": "rt-meetings",
-      "cohortId": "c-fall-2026",
-      "values": {
-        "rf-m-summary": "Interview findings review",
-        "rf-m-date": "2026-09-25",
-        "rf-m-team": "team-20",
-        "rf-m-attended": [
-          "enr-115",
-          "enr-117",
           "enr-119",
           "enr-120"
         ],
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-09-25T18:00:00.000Z"
+      "createdAt": "2026-09-20T18:00:00.000Z"
     },
     {
-      "id": "rec-103",
+      "id": "rec-110",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Interview findings review",
+        "rf-m-date": "2026-09-26",
+        "rf-m-team": "team-20",
+        "rf-m-attended": [
+          "enr-115",
+          "enr-116",
+          "enr-117",
+          "enr-118",
+          "enr-119",
+          "enr-120"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-09-26T18:00:00.000Z"
+    },
+    {
+      "id": "rec-111",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9318,7 +10659,9 @@
         "rf-m-date": "2026-10-04",
         "rf-m-team": "team-20",
         "rf-m-attended": [
+          "enr-115",
           "enr-116",
+          "enr-117",
           "enr-118",
           "enr-119",
           "enr-120"
@@ -9329,12 +10672,32 @@
       "createdAt": "2026-10-04T18:00:00.000Z"
     },
     {
-      "id": "rec-104",
+      "id": "rec-112",
       "typeId": "rt-meetings",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-m-summary": "Feedback on wireframes",
-        "rf-m-date": "2026-10-13",
+        "rf-m-date": "2026-10-10",
+        "rf-m-team": "team-20",
+        "rf-m-attended": [
+          "enr-115",
+          "enr-117",
+          "enr-118",
+          "enr-119",
+          "enr-120"
+        ],
+        "rf-m-partner": true,
+        "rf-m-notes": "Went through progress since last week and open questions."
+      },
+      "createdAt": "2026-10-10T18:00:00.000Z"
+    },
+    {
+      "id": "rec-113",
+      "typeId": "rt-meetings",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-m-summary": "Planning next sprint",
+        "rf-m-date": "2026-10-19",
         "rf-m-team": "team-20",
         "rf-m-attended": [
           "enr-115",
@@ -9347,24 +10710,24 @@
         "rf-m-partner": true,
         "rf-m-notes": "Went through progress since last week and open questions."
       },
-      "createdAt": "2026-10-13T18:00:00.000Z"
+      "createdAt": "2026-10-19T18:00:00.000Z"
     },
     {
-      "id": "rec-105",
+      "id": "rec-114",
       "typeId": "rt-issues",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-i-title": "Partner contact changed jobs",
-        "rf-i-status": "Open",
+        "rf-i-status": "Resolved",
         "rf-i-severity": "High",
         "rf-i-team": "team-5",
         "rf-i-opened": "2026-10-14",
-        "rf-i-details": "Their main contact left the organization. Waiting to hear who takes over."
+        "rf-i-details": "Their main contact left the organization. The volunteer manager took over on Oct 17."
       },
       "createdAt": "2026-10-14T18:00:00.000Z"
     },
     {
-      "id": "rec-106",
+      "id": "rec-115",
       "typeId": "rt-issues",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9378,7 +10741,7 @@
       "createdAt": "2026-10-02T18:00:00.000Z"
     },
     {
-      "id": "rec-107",
+      "id": "rec-116",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9390,7 +10753,7 @@
       "createdAt": "2026-10-01T18:00:00.000Z"
     },
     {
-      "id": "rec-108",
+      "id": "rec-117",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9402,7 +10765,7 @@
       "createdAt": "2026-10-02T18:00:00.000Z"
     },
     {
-      "id": "rec-109",
+      "id": "rec-118",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9414,7 +10777,7 @@
       "createdAt": "2026-10-03T18:00:00.000Z"
     },
     {
-      "id": "rec-110",
+      "id": "rec-119",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9426,7 +10789,7 @@
       "createdAt": "2026-10-04T18:00:00.000Z"
     },
     {
-      "id": "rec-111",
+      "id": "rec-120",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9438,7 +10801,7 @@
       "createdAt": "2026-10-01T18:00:00.000Z"
     },
     {
-      "id": "rec-112",
+      "id": "rec-121",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9450,7 +10813,7 @@
       "createdAt": "2026-10-02T18:00:00.000Z"
     },
     {
-      "id": "rec-113",
+      "id": "rec-122",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9462,7 +10825,7 @@
       "createdAt": "2026-10-07T18:00:00.000Z"
     },
     {
-      "id": "rec-114",
+      "id": "rec-123",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9474,7 +10837,7 @@
       "createdAt": "2026-10-04T18:00:00.000Z"
     },
     {
-      "id": "rec-115",
+      "id": "rec-124",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9486,7 +10849,19 @@
       "createdAt": "2026-10-01T18:00:00.000Z"
     },
     {
-      "id": "rec-116",
+      "id": "rec-125",
+      "typeId": "rt-reports",
+      "cohortId": "c-fall-2026",
+      "values": {
+        "rf-r-title": "Ember · September",
+        "rf-r-date": "2026-10-02",
+        "rf-r-team": "team-10",
+        "rf-r-month": "September"
+      },
+      "createdAt": "2026-10-02T18:00:00.000Z"
+    },
+    {
+      "id": "rec-126",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9498,7 +10873,7 @@
       "createdAt": "2026-10-03T18:00:00.000Z"
     },
     {
-      "id": "rec-117",
+      "id": "rec-127",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9510,7 +10885,7 @@
       "createdAt": "2026-10-04T18:00:00.000Z"
     },
     {
-      "id": "rec-118",
+      "id": "rec-128",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9522,7 +10897,7 @@
       "createdAt": "2026-10-07T18:00:00.000Z"
     },
     {
-      "id": "rec-119",
+      "id": "rec-129",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9534,7 +10909,7 @@
       "createdAt": "2026-10-02T18:00:00.000Z"
     },
     {
-      "id": "rec-120",
+      "id": "rec-130",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9546,7 +10921,7 @@
       "createdAt": "2026-10-03T18:00:00.000Z"
     },
     {
-      "id": "rec-121",
+      "id": "rec-131",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9558,7 +10933,7 @@
       "createdAt": "2026-10-01T18:00:00.000Z"
     },
     {
-      "id": "rec-122",
+      "id": "rec-132",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9570,7 +10945,7 @@
       "createdAt": "2026-10-09T18:00:00.000Z"
     },
     {
-      "id": "rec-123",
+      "id": "rec-133",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9582,7 +10957,7 @@
       "createdAt": "2026-10-03T18:00:00.000Z"
     },
     {
-      "id": "rec-124",
+      "id": "rec-134",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9594,7 +10969,7 @@
       "createdAt": "2026-10-04T18:00:00.000Z"
     },
     {
-      "id": "rec-125",
+      "id": "rec-135",
       "typeId": "rt-issues",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9608,7 +10983,7 @@
       "createdAt": "2026-10-13T18:00:00.000Z"
     },
     {
-      "id": "rec-126",
+      "id": "rec-136",
       "typeId": "rt-issues",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9622,21 +10997,21 @@
       "createdAt": "2026-10-09T18:00:00.000Z"
     },
     {
-      "id": "rec-127",
+      "id": "rec-137",
       "typeId": "rt-issues",
       "cohortId": "c-fall-2026",
       "values": {
         "rf-i-title": "Unclear who the main partner contact is",
-        "rf-i-status": "Open",
+        "rf-i-status": "Resolved",
         "rf-i-severity": "Medium",
         "rf-i-team": "team-12",
         "rf-i-opened": "2026-10-15",
-        "rf-i-details": "Two people at the partner have given different directions. The team asked who has the final say."
+        "rf-i-details": "Two people at the partner had given different directions. Sorted on Oct 17: the program lead has the final say."
       },
       "createdAt": "2026-10-15T18:00:00.000Z"
     },
     {
-      "id": "rec-128",
+      "id": "rec-138",
       "typeId": "rt-issues",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9650,7 +11025,7 @@
       "createdAt": "2026-09-29T18:00:00.000Z"
     },
     {
-      "id": "rec-129",
+      "id": "rec-139",
       "typeId": "rt-issues",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9664,7 +11039,7 @@
       "createdAt": "2026-10-05T18:00:00.000Z"
     },
     {
-      "id": "rec-130",
+      "id": "rec-140",
       "typeId": "rt-issues",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9678,7 +11053,7 @@
       "createdAt": "2026-09-24T18:00:00.000Z"
     },
     {
-      "id": "rec-131",
+      "id": "rec-141",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9690,7 +11065,7 @@
       "createdAt": "2026-10-16T18:00:00.000Z"
     },
     {
-      "id": "rec-132",
+      "id": "rec-142",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
@@ -9702,7 +11077,7 @@
       "createdAt": "2026-10-17T18:00:00.000Z"
     },
     {
-      "id": "rec-133",
+      "id": "rec-143",
       "typeId": "rt-reports",
       "cohortId": "c-fall-2026",
       "values": {
