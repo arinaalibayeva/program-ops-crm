@@ -76,7 +76,15 @@ export function timeZoneName(timeZone: string): string {
   }
 }
 
-/** "Times are in Pacific Time." for the program's time zone, or nothing without one. */
+/** The program's offset from UTC right now, like "UTC+1" or "UTC-7:30", or nothing without a zone. */
 export function timesAreIn(timeZone: string | undefined): string | undefined {
-  return timeZone ? `Times are in ${timeZoneName(timeZone)}.` : undefined;
+  if (!timeZone) return undefined;
+  try {
+    const offset = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "shortOffset" })
+      .formatToParts(new Date())
+      .find((p) => p.type === "timeZoneName")?.value;
+    return offset ? offset.replace(/^GMT/, "UTC") : timeZone;
+  } catch {
+    return timeZone;
+  }
 }

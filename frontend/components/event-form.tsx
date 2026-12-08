@@ -164,8 +164,7 @@ export function EventFields({
               </div>
               {timesAreIn(data.organization?.timezone) && (
                 <p className="text-xs text-muted-foreground sm:col-span-3">
-                  {timesAreIn(data.organization?.timezone)} Everyone sees them in the program&apos;s time
-                  zone, wherever they are.
+                  {timesAreIn(data.organization?.timezone)}
                 </p>
               )}
             </>
