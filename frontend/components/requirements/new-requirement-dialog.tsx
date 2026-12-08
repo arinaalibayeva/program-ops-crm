@@ -21,8 +21,10 @@ import {
   EVENT_CATEGORIES,
   type Condition,
   type EventCategory,
+  type FlagStatus,
   type RequirementType,
 } from "@/lib/types";
+import { activeFields } from "@/lib/fields";
 import { DescriptionField, RecordFilterFields } from "./requirement-fields";
 
 const TYPE_OPTIONS: { value: RequirementType; label: string; hint: string }[] =
@@ -47,6 +49,11 @@ const TYPE_OPTIONS: { value: RequirementType; label: string; hint: string }[] =
       label: "Log records by a date",
       hint: 'e.g. "one meeting report per team by Oct 31". Logging the record meets it, with no box to tick.',
     },
+    {
+      value: "field_check",
+      label: "A participant field is filled in",
+      hint: 'e.g. "deposit paid" or "dietary needs given". Flags everyone whose field isn\'t set.',
+    },
   ];
 
 export function NewRequirementDialog() {
@@ -63,7 +70,14 @@ export function NewRequirementDialog() {
   const [minRecords, setMinRecords] = useState(1);
   const [filter, setFilter] = useState<Condition>();
   const [description, setDescription] = useState("");
+  const [fieldId, setFieldId] = useState("");
+  const [check, setCheck] = useState<"filled" | "checked" | "is">("filled");
+  const [checkValue, setCheckValue] = useState("");
+  const [flagAs, setFlagAs] = useState<FlagStatus>("at_risk");
+  const [message, setMessage] = useState("");
   const [error, setError] = useState<string>();
+  const fields = activeFields(data);
+  const field = fields.find((f) => f.id === fieldId) ?? fields[0];
 
   // Only record types that link to what the requirement applies to can count.
   const recordTypes = data.recordTypes.filter((t) =>
@@ -114,6 +128,22 @@ export function NewRequirementDialog() {
           dateFieldId: recordType.fields.find((f) => f.type === "date")?.id,
           ...(filter ? { filter } : {}),
           ...(description.trim() ? { description: description.trim() } : {}),
+        },
+      });
+    } else if (type === "field_check") {
+      if (!field) return setError("Add a participant field first.");
+      const how = field.type === "checkbox" ? "checked" : check;
+      if (how === "is" && !checkValue) return setError("Choose the value it must be.");
+      addRequirement({
+        name: name.trim(),
+        scope: "participant",
+        type,
+        params: {
+          fieldId: field.id,
+          check: how,
+          ...(how === "is" ? { value: checkValue } : {}),
+          status: flagAs,
+          ...(message.trim() ? { message: message.trim() } : {}),
         },
       });
     } else {
@@ -279,6 +309,89 @@ export function NewRequirementDialog() {
 
           {(type === "complete_by" || type === "record_by") && (
             <DescriptionField value={description} onChange={setDescription} />
+          )}
+
+          {type === "field_check" && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="field">Field</Label>
+                  <NativeSelect
+                    id="field"
+                    value={field?.id ?? ""}
+                    onChange={(e) => {
+                      setFieldId(e.target.value);
+                      setCheckValue("");
+                    }}
+                    className="w-full"
+                  >
+                    {fields.length === 0 && <option value="">No fields yet</option>}
+                    {fields.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="check">Must be</Label>
+                  {field?.type === "checkbox" ? (
+                    <p className="pt-2 text-sm">Ticked</p>
+                  ) : (
+                    <NativeSelect
+                      id="check"
+                      value={check}
+                      onChange={(e) => setCheck(e.target.value as "filled" | "is")}
+                      className="w-full"
+                    >
+                      <option value="filled">Filled in</option>
+                      {field?.options && <option value="is">A set value</option>}
+                    </NativeSelect>
+                  )}
+                </div>
+              </div>
+              {check === "is" && field?.options && field.type !== "checkbox" && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="check-value">Value</Label>
+                  <NativeSelect
+                    id="check-value"
+                    value={checkValue}
+                    onChange={(e) => setCheckValue(e.target.value)}
+                    className="w-full"
+                  >
+                    <option value="">Choose…</option>
+                    {field.options.map((o) => (
+                      <option key={o} value={o}>
+                        {o}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+              )}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="flag-as">If not, flag as</Label>
+                  <NativeSelect
+                    id="flag-as"
+                    value={flagAs}
+                    onChange={(e) => setFlagAs(e.target.value as FlagStatus)}
+                    className="w-full"
+                  >
+                    <option value="at_risk">At risk</option>
+                    <option value="late">Late</option>
+                  </NativeSelect>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="message">Reason shown</Label>
+                  <Input
+                    id="message"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="e.g. Deposit not paid"
+                  />
+                </div>
+              </div>
+            </>
           )}
 
           {error && <p className="text-sm text-destructive">{error}</p>}

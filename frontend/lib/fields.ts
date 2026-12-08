@@ -57,3 +57,35 @@ export function validateFields(
     return `Fill in ${missing.map((f) => f.label).join(", ")}.`;
   }
 }
+
+/**
+ * How many of these people have each answer, for every choice and checkbox
+ * field: "Vegetarian 4 · Vegan 2", "Paid deposit 18 of 20". Empty answers
+ * and fields nobody has answered are left out.
+ */
+export function rollUp(
+  data: CohortData,
+  enrollmentIds: string[],
+): { field: FieldDefinition; counts: { value: string; n: number }[]; total: number }[] {
+  const people = data.enrollments.filter((e) => enrollmentIds.includes(e.id));
+  return activeFields(data)
+    .filter((f) => f.type === "select" || f.type === "multi_select" || f.type === "checkbox")
+    .map((field) => {
+      const counts = new Map<string, number>();
+      for (const e of people) {
+        const v = e.fields?.[field.id];
+        const values =
+          field.type === "checkbox" ? (v === true ? ["Yes"] : []) : Array.isArray(v) ? v : v ? [String(v)] : [];
+        for (const x of values) counts.set(x, (counts.get(x) ?? 0) + 1);
+      }
+      const order = field.options ?? [];
+      return {
+        field,
+        total: people.length,
+        counts: [...counts]
+          .map(([value, n]) => ({ value, n }))
+          .sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value) || b.n - a.n),
+      };
+    })
+    .filter((r) => r.counts.length > 0);
+}
