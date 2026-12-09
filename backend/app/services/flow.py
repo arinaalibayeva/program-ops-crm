@@ -9,7 +9,9 @@
   escalated, which moves it up the Today list.
 
 sweep() does all of this. It runs when the cohort is opened and after every
-saved change, and only writes when something actually changed.
+saved change, and only writes when something actually changed. Callers hold
+a lock on the cohort while it runs (see deps.py), so two people opening the
+program at once don't both write the same thing.
 """
 
 import datetime as dt

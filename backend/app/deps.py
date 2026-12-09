@@ -5,6 +5,7 @@ import logging
 
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from . import changes
@@ -56,6 +57,16 @@ def with_statuses(session: Session, cohort: m.Cohort) -> s.CohortData:
     return data
 
 
+def lock(session: Session, cohort: m.Cohort) -> None:
+    """Holds the cohort's row until this request commits or rolls back, so two
+    requests carrying the day forward (flow.sweep) take turns instead of both
+    writing the same status change or follow-up. SQLite has no row locks and
+    lets one writer in at a time anyway."""
+    if session.get_bind().dialect.name == "postgresql":
+        session.execute(select(m.Cohort.id).where(m.Cohort.id == cohort.id).with_for_update())
+        session.refresh(cohort)
+
+
 def saved(session: Session, cohort: m.Cohort, whole: bool = False):
     """Saves a change and replies with it: only what changed when the browser
     can use that, otherwise the whole cohort (always, with `whole`). Refuses the
@@ -65,6 +76,7 @@ def saved(session: Session, cohort: m.Cohort, whole: bool = False):
     if before is not None and before.cohort_id != cohort.id:
         before = None  # A different cohort, like a newly started one.
     session.flush()
+    lock(session, cohort)
     after_data = with_statuses(session, cohort)
     # Status changes, resolved nudges and new links that this change caused.
     if flow.sweep(session, cohort, after_data):
@@ -92,12 +104,32 @@ def saved(session: Session, cohort: m.Cohort, whole: bool = False):
 
 
 def opened(session: Session, cohort: m.Cohort) -> s.CohortData:
-    """The cohort as it's opened: the day carried forward first (see services/flow.py)."""
+    """The cohort as it's opened: the day carried forward first (see services/flow.py).
+
+    Most opens have nothing to carry forward and write nothing. The first look
+    only finds out whether there's something to do, without writing. If there
+    is, it's done under a lock on the cohort, from a fresh look, so a second
+    person opening it at the same moment waits and then finds it done. Should
+    the database still refuse (SQLite turns away a second writer rather than
+    queueing it), the cohort is shown as it is and the next open catches up."""
     data = with_statuses(session, cohort)
-    if flow.sweep(session, cohort, data):
-        changes.record(session, cohort, set(), None)
-        session.commit()
-        data = with_statuses(session, cohort)
+    with session.no_autoflush:
+        to_do = flow.sweep(session, cohort, data)
+    if to_do:
+        session.rollback()
+        try:
+            lock(session, cohort)
+            data = with_statuses(session, cohort)
+            if flow.sweep(session, cohort, data):
+                changes.record(session, cohort, set(), None)
+                session.commit()
+                data = with_statuses(session, cohort)
+            else:
+                session.rollback()
+        except (OperationalError, IntegrityError):
+            session.rollback()
+            log.warning("Carrying cohort %s forward clashed with another request; showing it as it is", cohort.id)
+            data = with_statuses(session, cohort)
     return data
 
 
