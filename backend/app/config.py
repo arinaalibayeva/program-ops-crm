@@ -25,6 +25,14 @@ class Settings(BaseSettings):
 
     # Sign-ups and reset emails allowed from one computer every 15 minutes.
     attempt_limit: int = 5
+    # Wrong guesses allowed from one computer every 15 minutes on the pages
+    # that need no sign-in: check-in emails and codes, and personal links.
+    # Right answers don't count, so a room checking in together isn't stopped.
+    public_failure_limit: int = 20
+    # Hand-ins from one personal link, and form answers from one computer to
+    # one form, every 15 minutes.
+    hand_in_limit: int = 20
+    form_limit: int = 40
 
     # Where the site is, for links in emails.
     site_url: str = "http://localhost:3000"

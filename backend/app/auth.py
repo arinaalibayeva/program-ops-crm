@@ -136,8 +136,12 @@ def find_user(session: Session, email: str) -> m.User | None:
 # Login locks an account after too many wrong passwords. Sign-up and reset
 # emails have no account to lock, so they limit attempts from one computer
 # instead: settings.attempt_limit tries (5 unless changed) per LOCK_MINUTES.
-# Attempts are kept in the database, so the limits survive restarts and are
-# shared by every server process.
+# Pages that need no sign-in (check-in, personal links, forms, the calendar
+# feed) count only wrong guesses, settings.public_failure_limit (20) per
+# LOCK_MINUTES for each visitor, so a room checking in together isn't stopped.
+# Hand-ins and form answers have their own caps (settings.hand_in_limit and
+# form_limit); see routes/public.py. Attempts are kept in the database, so the
+# limits survive restarts and are shared by every server process.
 
 LOCAL = {"127.0.0.1", "::1", "localhost", "testclient"}
 
@@ -152,15 +156,33 @@ def client_key(request: Request) -> str:
     return host
 
 
-def check_limit(session: Session, key: str, message: str) -> None:
-    """Counts this attempt and commits it, so it counts even if the request
-    then fails; refuses it once there have been too many recently."""
+def _recent(session: Session, key: str) -> int:
     since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=LOCK_MINUTES)
     session.execute(delete(m.RateLimitHit).where(m.RateLimitHit.at < since))
-    recent = session.scalar(select(func.count()).select_from(m.RateLimitHit).where(m.RateLimitHit.key == key))
-    if recent >= settings.attempt_limit:
+    return session.scalar(select(func.count()).select_from(m.RateLimitHit).where(m.RateLimitHit.key == key)) or 0
+
+
+def check_limit(session: Session, key: str, message: str, limit: int | None = None) -> None:
+    """Counts this attempt and commits it, so it counts even if the request
+    then fails; refuses it once there have been too many recently."""
+    if _recent(session, key) >= (limit or settings.attempt_limit):
         session.commit()
         raise HTTPException(status_code=429, detail=message)
+    session.add(m.RateLimitHit(key=key))
+    session.commit()
+
+
+def refuse_after_failures(session: Session, key: str, message: str) -> None:
+    """For guesses: refuses once this key has had too many wrong ones recently.
+    Right answers aren't counted (see count_failure)."""
+    if _recent(session, key) >= settings.public_failure_limit:
+        session.commit()
+        raise HTTPException(status_code=429, detail=message)
+
+
+def count_failure(session: Session, key: str) -> None:
+    """Counts one wrong guess, in its own commit so it counts whatever happens next."""
+    session.rollback()
     session.add(m.RateLimitHit(key=key))
     session.commit()
 

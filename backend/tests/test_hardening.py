@@ -29,6 +29,88 @@ def a_team_deadline(data: dict, flagged: bool = False) -> tuple[str, str]:
     raise AssertionError("No team has an open deadline in the sample.")
 
 
+# ---- Wrong guesses on public pages ----
+
+
+def test_wrong_check_in_emails_are_limited_but_right_ones_are_not(client, anonymous, monkeypatch):
+    monkeypatch.setattr(settings, "public_failure_limit", 3)
+    url = f"/api/checkin/{TODAY_EVENT}"
+    # A whole room checking in from one network isn't stopped.
+    for _ in range(5):
+        assert anonymous.post(url, json={"email": "andrei.farouk@example.edu"}).status_code == 200
+    for i in range(3):
+        assert anonymous.post(url, json={"email": f"nobody{i}@example.edu"}).json() == {"status": "not_found"}
+    refused = anonymous.post(url, json={"email": "andrei.farouk@example.edu"})
+    assert refused.status_code == 429
+    assert "Wait 15 minutes" in refused.json()["detail"]
+
+
+def test_a_wrong_email_does_not_move_the_version(client, anonymous):
+    before = cohort(client)["version"]
+    anonymous.post(f"/api/checkin/{TODAY_EVENT}", json={"email": "nobody@example.edu"})
+    assert cohort(client)["version"] == before
+
+
+def test_guessing_codes_and_links_is_limited(anonymous, monkeypatch):
+    monkeypatch.setattr(settings, "public_failure_limit", 3)
+    assert anonymous.get("/api/checkin/code/ZZZZZZ").status_code == 404
+    assert anonymous.get("/api/p/not-a-real-link-at-all").status_code == 404
+    assert anonymous.get("/api/checkin/chk-unknown").status_code == 404
+    # Every lookup by something guessable now waits, the real ones too.
+    assert anonymous.get(f"/api/checkin/{TODAY_EVENT}").status_code == 429
+    assert anonymous.get("/api/checkin/code/ZZZZZZ").status_code == 429
+    assert anonymous.post("/api/p/not-a-real-link-at-all/submit", json={"requirementId": "x"}).status_code == 429
+
+
+def test_each_visitor_has_their_own_count(anonymous, monkeypatch):
+    monkeypatch.setattr(settings, "public_failure_limit", 2)
+    one = {"x-forwarded-for": "203.0.113.1"}
+    two = {"x-forwarded-for": "203.0.113.2"}
+    for _ in range(2):
+        anonymous.get("/api/checkin/code/ZZZZZZ", headers=one)
+    assert anonymous.get(f"/api/checkin/{TODAY_EVENT}", headers=one).status_code == 429
+    assert anonymous.get(f"/api/checkin/{TODAY_EVENT}", headers=two).status_code == 200
+
+
+# ---- Handing in ----
+
+
+def test_hand_ins_from_one_link_are_limited(client, anonymous, monkeypatch):
+    monkeypatch.setattr(settings, "hand_in_limit", 2)
+    data = cohort(client)
+    team_id, req_id = a_team_deadline(data)
+    token = next(t["accessToken"] for t in data["teams"] if t["id"] == team_id)
+    for i in range(2):
+        response = anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": f"Version {i}"})
+        assert response.status_code == 200
+    assert anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": "Again"}).status_code == 429
+
+
+def test_a_long_link_is_refused(client, anonymous):
+    data = cohort(client)
+    team_id, req_id = a_team_deadline(data)
+    token = next(t["accessToken"] for t in data["teams"] if t["id"] == team_id)
+    response = anonymous.post(f"/api/p/{token}/submit", json={
+        "requirementId": req_id, "url": "https://example.com/" + "a" * 2100,
+    })
+    assert response.status_code == 400
+
+
+def test_an_excused_team_has_nothing_to_hand_in(client, anonymous):
+    data = cohort(client)
+    team_id, req_id = a_team_deadline(data)
+    client.put("/api/exemptions", json={"requirementId": req_id, "subjectId": team_id, "excused": True, "reason": "Paused"})
+    token = next(t["accessToken"] for t in data["teams"] if t["id"] == team_id)
+    response = anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": "Here"})
+    assert response.status_code == 400
+    assert "excused" in response.json()["detail"]
+    # An excuse that has ended no longer stops them.
+    client.put("/api/exemptions", json={
+        "requirementId": req_id, "subjectId": team_id, "excused": True, "reason": "Paused", "until": "2026-10-01",
+    })
+    assert anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": "Here"}).status_code == 200
+
+
 # ---- Opening the cohort ----
 
 
@@ -135,3 +217,11 @@ def test_a_save_returns_the_same_statuses_as_a_fresh_look(client):
 def test_lock_is_a_no_op_on_sqlite(session_factory):
     with session_factory() as session:
         deps.lock(session, session.scalars(select(m.Cohort)).first())
+
+
+@pytest.mark.parametrize("path", ["/api/checkin/code/ZZZZZZ", "/api/p/not-a-real-link-at-all"])
+def test_a_wrong_guess_is_counted_once(anonymous, session_factory, path):
+    anonymous.get(path)
+    with session_factory() as session:
+        hits = session.scalars(select(m.RateLimitHit)).all()
+    assert len(hits) == 1

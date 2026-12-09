@@ -37,6 +37,11 @@ def _subject(session: Session, token: str) -> tuple[str, m.Enrollment | m.Team, 
     raise HTTPException(status_code=404, detail="This link doesn't work.")
 
 
+def find(session: Session, token: str) -> None:
+    """Raises 404 unless the link works; for counting wrong guesses before doing anything."""
+    _subject(session, token)
+
+
 def _first(name: str) -> str:
     return name.split(" ")[0]
 
@@ -129,10 +134,13 @@ def submit(session: Session, token: str, body: s.PersonalSubmit) -> None:
         subject_id, by = subject.id, (body.name or "").strip()[:80] or None
     if subject_id is None:
         raise bad_request("You're not in a team yet, so this can't be handed in.")
+    excused = session.get(m.Exemption, (req.id, subject_id))
+    if excused is not None and (excused.until is None or excused.until >= data.today):
+        raise bad_request("You're excused from this one, so there's nothing to hand in.")
     url = (body.url or "").strip() or None
     text = (body.text or "").strip()[:2000] or None
-    if url and not URL.match(url):
-        raise bad_request("That link doesn't look right. It should start with https://")
+    if url and (len(url) > 2000 or not URL.match(url)):
+        raise bad_request("That link doesn't look right. It should start with https:// and be under 2,000 characters.")
     if not url and not text:
         raise bad_request("Add a link or a short note.")
     today = data.today
