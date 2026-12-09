@@ -6,9 +6,11 @@ import datetime as dt
 
 import pytest
 from sqlalchemy import select
+from starlette.requests import Request
 
 from app import deps
 from app import models as m
+from app.auth import CLIENT_HEADER, PROXY_HEADER, client_key
 from app.config import settings
 from app.services import flow, google_calendar
 
@@ -109,6 +111,40 @@ def test_an_excused_team_has_nothing_to_hand_in(client, anonymous):
         "requirementId": req_id, "subjectId": team_id, "excused": True, "reason": "Paused", "until": "2026-10-01",
     })
     assert anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": "Here"}).status_code == 200
+
+
+# ---- Telling visitors apart behind the website ----
+
+
+def request_from(host: str, headers: dict[str, str]) -> Request:
+    return Request({
+        "type": "http", "method": "GET", "path": "/", "query_string": b"",
+        "client": (host, 1234),
+        "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()],
+    })
+
+
+def test_forwarded_addresses_are_ignored_from_outside(monkeypatch):
+    monkeypatch.setattr(settings, "proxy_secret", None)
+    assert client_key(request_from("198.51.100.7", {"x-forwarded-for": "1.2.3.4"})) == "198.51.100.7"
+    # A proxy on the same machine is trusted.
+    assert client_key(request_from("127.0.0.1", {"x-forwarded-for": "1.2.3.4, 10.0.0.1"})) == "1.2.3.4"
+
+
+def test_the_website_passes_on_the_visitor_with_the_shared_secret(monkeypatch):
+    monkeypatch.setattr(settings, "proxy_secret", "s3cret-value")
+    hosted = {PROXY_HEADER: "s3cret-value", CLIENT_HEADER: "1.2.3.4"}
+    assert client_key(request_from("198.51.100.7", hosted)) == "1.2.3.4"
+    # A wrong or missing secret is the same as no header at all.
+    forged = {PROXY_HEADER: "guess", CLIENT_HEADER: "1.2.3.4"}
+    assert client_key(request_from("198.51.100.7", forged)) == "198.51.100.7"
+    assert client_key(request_from("198.51.100.7", {CLIENT_HEADER: "1.2.3.4"})) == "198.51.100.7"
+
+
+def test_without_a_secret_set_the_header_means_nothing(monkeypatch):
+    monkeypatch.setattr(settings, "proxy_secret", None)
+    headers = {PROXY_HEADER: "", CLIENT_HEADER: "1.2.3.4"}
+    assert client_key(request_from("198.51.100.7", headers)) == "198.51.100.7"
 
 
 # ---- Opening the cohort ----

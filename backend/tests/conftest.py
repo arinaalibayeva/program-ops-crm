@@ -25,6 +25,7 @@ def sign_in_required(monkeypatch):
     monkeypatch.setattr(settings, "public_failure_limit", 20)
     monkeypatch.setattr(settings, "hand_in_limit", 20)
     monkeypatch.setattr(settings, "form_limit", 40)
+    monkeypatch.setattr(settings, "proxy_secret", None)
     monkeypatch.setattr(settings, "smtp_host", None)
     monkeypatch.setattr(settings, "mail_file", None)
 

@@ -146,13 +146,24 @@ def find_user(session: Session, email: str) -> m.User | None:
 LOCAL = {"127.0.0.1", "::1", "localhost", "testclient"}
 
 
+PROXY_HEADER = "x-program-ops-proxy"
+CLIENT_HEADER = "x-program-ops-client"
+
+
 def client_key(request: Request) -> str:
-    """Who's asking. Next.js forwards the browser's address in X-Forwarded-For;
-    that header is only trusted from a proxy on this machine, since anyone can send it."""
+    """Who's asking. Anyone can send forwarding headers, so they're only trusted
+    from the website: with the shared proxy secret (a hosted site, where the
+    website reaches this server over the internet), or from a proxy on this
+    machine (running both on one computer)."""
     host = request.client.host if request.client else "unknown"
+    secret = settings.proxy_secret
+    sent = request.headers.get(PROXY_HEADER)
+    client = request.headers.get(CLIENT_HEADER)
+    if secret and sent and client and hmac.compare_digest(sent.encode(), secret.encode()):
+        return client.split(",")[0].strip()[:64]
     forwarded = request.headers.get("x-forwarded-for")
     if host in LOCAL and forwarded:
-        return forwarded.split(",")[0].strip()
+        return forwarded.split(",")[0].strip()[:64]
     return host
 
 

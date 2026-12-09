@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     # one form, every 15 minutes.
     hand_in_limit: int = 20
     form_limit: int = 40
+    # Shared with the website (PROXY_SECRET there too). The website passes each
+    # visitor's address on with it, so limits count each visitor, not the
+    # website's own address. Unset, only a proxy on the same machine is trusted.
+    proxy_secret: str | None = None
 
     # Where the site is, for links in emails.
     site_url: str = "http://localhost:3000"
