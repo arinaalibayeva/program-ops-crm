@@ -95,6 +95,43 @@ def test_the_first_look_writes_nothing(client, session_factory, monkeypatch):
     assert all(e.get("accessToken") for e in cohort(client)["enrollments"] if e["status"] == "active")
 
 
+def test_what_the_sweep_writes_leaves_statuses_as_they_were(client, session_factory):
+    """deps.resnapshot reuses the statuses from before the sweep, which only
+    holds if nothing the sweep writes changes a status."""
+    data = cohort(client)
+    team_id, req_id = a_team_deadline(data, flagged=True)
+    client.post("/api/nudges", json={"subjectId": team_id, "requirementId": req_id, "followUpOn": data["today"]})
+    with session_factory() as session:
+        # Days go by: follow-ups to escalate, links to make, status marks to write.
+        session.execute(m.StatusMark.__table__.delete())
+        for n in session.scalars(select(m.Nudge).where(m.Nudge.resolved_on.is_(None))):
+            n.follow_up_on = dt.date.fromisoformat(data["today"]) - dt.timedelta(days=1)
+        for e in session.scalars(select(m.Enrollment)).all()[:3]:
+            e.access_token = None
+        c = session.scalars(select(m.Cohort)).first()
+        c.swept_on = None
+        session.commit()
+
+        before = deps.with_statuses(session, c)
+        assert flow.sweep(session, c, before)
+        session.flush()
+        after = deps.with_statuses(session, c)
+        assert after.statuses == before.statuses
+        assert deps.resnapshot(session, c, before).statuses == after.statuses
+        session.rollback()
+
+
+def test_a_save_returns_the_same_statuses_as_a_fresh_look(client):
+    data = cohort(client)
+    team_id, req_id = a_team_deadline(data, flagged=True)
+    client.post("/api/nudges", json={"subjectId": team_id, "requirementId": req_id})
+    client.post("/api/completions/toggle", json={"requirementId": req_id, "subjectId": team_id})
+    fresh = cohort(client)
+    nudge = next(n for n in fresh["nudges"] if n["subjectId"] == team_id and n["requirementId"] == req_id)
+    assert nudge["outcome"] == "resolved"
+    assert next(r for r in fresh["statuses"]["teams"][team_id]["results"] if r["requirementId"] == req_id)["status"] == "met"
+
+
 def test_lock_is_a_no_op_on_sqlite(session_factory):
     with session_factory() as session:
         deps.lock(session, session.scalars(select(m.Cohort)).first())

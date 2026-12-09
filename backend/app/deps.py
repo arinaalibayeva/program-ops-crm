@@ -67,6 +67,16 @@ def lock(session: Session, cohort: m.Cohort) -> None:
         session.refresh(cohort)
 
 
+def resnapshot(session: Session, cohort: m.Cohort, data: s.CohortData) -> s.CohortData:
+    """The cohort again after flow.sweep wrote to it. The sweep only adds links,
+    status marks, follow-ups and history, none of which a status depends on, so
+    the statuses already worked out still hold."""
+    fresh = build_snapshot(session, cohort)
+    fresh.statuses = data.statuses
+    fresh.version = cohort.version or 0
+    return fresh
+
+
 def saved(session: Session, cohort: m.Cohort, whole: bool = False):
     """Saves a change and replies with it: only what changed when the browser
     can use that, otherwise the whole cohort (always, with `whole`). Refuses the
@@ -81,7 +91,7 @@ def saved(session: Session, cohort: m.Cohort, whole: bool = False):
     # Status changes, resolved nudges and new links that this change caused.
     if flow.sweep(session, cohort, after_data):
         session.flush()
-        after_data = with_statuses(session, cohort)
+        after_data = resnapshot(session, cohort, after_data)
     after = changes.dumped(after_data)
     patch, touched = changes.diff(before.data, after) if before else ({}, set())
     if before is not None:
@@ -123,7 +133,7 @@ def opened(session: Session, cohort: m.Cohort) -> s.CohortData:
             if flow.sweep(session, cohort, data):
                 changes.record(session, cohort, set(), None)
                 session.commit()
-                data = with_statuses(session, cohort)
+                data = resnapshot(session, cohort, data)
             else:
                 session.rollback()
         except (OperationalError, IntegrityError):
