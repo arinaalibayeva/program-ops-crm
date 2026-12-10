@@ -54,6 +54,21 @@ test("a partner opens beside the list, like a participant", async ({ page }) => 
   await expect(panel).toHaveCount(0);
 });
 
+test("problems across the program show on Requirements", async ({ page }) => {
+  await open(page, "/signup");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/requirements");
+  const across = page.getByRole("heading", { name: "Across the program" }).locator("..");
+  // Nobody took attendance at the grader introductions yet.
+  const row = across.getByRole("listitem").filter({ hasText: "Faculty grader introductions" });
+  await expect(row).toBeVisible();
+  await row.getByRole("button", { name: "Mark taken" }).click();
+  await expect(row).toHaveCount(0);
+  // The demo is shared by every test: put the sample back.
+  expect((await page.request.post("/api/reset")).ok()).toBe(true);
+});
+
 test("a shared link can be replaced, and the old one stops working", async ({ page, browser }) => {
   await open(page, "/signup");
   await page.getByRole("button", { name: "Explore the demo" }).click();
