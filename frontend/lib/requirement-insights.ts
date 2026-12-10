@@ -1,19 +1,10 @@
-// Shapes the rules engine's results for the Requirements page: per-rule rows,
-// plain-language summaries, team roll-ups, and status over time.
-//
-// History is worked out, not stored: the engine is re-run "as of" earlier
-// dates using only the attendance, completions, records and memberships that
-// existed by then. Rules are judged as they are written today.
+// Shapes the backend's statuses for the Requirements page: per-rule rows,
+// plain-language summaries and team roll-ups.
 
-import { addDays, categoryPlural } from "./events";
+import { categoryPlural } from "./events";
 import { formatDate } from "./format";
 import { linkLabel } from "./records";
-import {
-  activeMembers,
-  currentTeamId,
-  participantStatus,
-  teamStatus,
-} from "./requirements";
+import { activeMembers, currentTeamId } from "./requirements";
 import type {
   CohortData,
   Condition,
@@ -318,104 +309,5 @@ export function teamCell(
   };
 }
 
-// ---- The program as it stood on an earlier date ----
-
-function recordDate(
-  data: CohortData,
-  typeId: string,
-  values: Record<string, unknown>,
-  createdAt: string,
-): string {
-  const type = data.recordTypes.find((t) => t.id === typeId);
-  const dateField = type?.fields.find((f) => f.type === "date");
-  const value = dateField && values[dateField.id];
-  return typeof value === "string" && value ? value : createdAt.slice(0, 10);
-}
-
-export function dataAsOf(data: CohortData, date: string): CohortData {
-  return {
-    ...data,
-    today: date,
-    enrollments: data.enrollments
-      .filter((e) => e.joinedAt <= date)
-      // Someone who left after this date was still active then.
-      .map((e) =>
-        e.status === "withdrawn" && e.leftAt && e.leftAt > date
-          ? { ...e, status: "active" as const }
-          : e,
-      ),
-    memberships: data.memberships
-      .filter((m) => m.startDate <= date)
-      .map((m) =>
-        m.endDate && m.endDate > date ? { ...m, endDate: undefined } : m,
-      ),
-    completions: data.completions.filter((c) => c.completedAt <= date),
-    records: data.records.filter(
-      (r) => recordDate(data, r.typeId, r.values, r.createdAt) <= date,
-    ),
-  };
-}
-
-interface Snapshot {
-  date: string;
-  /** requirementId -> subjectId -> bucket */
-  byRule: Map<string, Map<string, Bucket>>;
-  /** Share of participants on track for every participant rule. */
-  peopleOnTrack: number;
-}
-
-function snapshot(data: CohortData): Snapshot {
-  const byRule = new Map<string, Map<string, Bucket>>(
-    data.requirements.map((r) => [r.id, new Map()]),
-  );
-  let fine = 0;
-  let people = 0;
-  for (const e of data.enrollments) {
-    if (e.status !== "active") continue;
-    const s = participantStatus(data, e.id);
-    people++;
-    if (s.results.every((r) => bucketOf(r.status) === "ok")) fine++;
-    for (const r of s.results)
-      byRule.get(r.requirementId)?.set(e.id, bucketOf(r.status));
-  }
-  for (const t of data.teams) {
-    // Only the team's own rules; the member roll-up is shown separately.
-    for (const r of teamStatus(data, t).results)
-      byRule.get(r.requirementId)?.set(t.id, bucketOf(r.status));
-  }
-  return {
-    date: data.today,
-    byRule,
-    peopleOnTrack: people ? fine / people : 1,
-  };
-}
-
-export interface WeekPoint {
-  week: number;
-  date: string;
-  peopleOnTrack: number;
-  /** requirementId -> share on track */
-  rules: Map<string, number>;
-}
-
-/** One point per finished week, plus today. Empty in the first week. */
-export function weeklyHistory(data: CohortData): WeekPoint[] {
-  const current = weekOf(data, data.today);
-  if (current < 2) return [];
-  const dates: string[] = [];
-  for (let w = 1; w < current; w++)
-    dates.push(addDays(data.cohort.startDate, w * 7 - 1));
-  dates.push(data.today);
-  return dates.map((date, i) => {
-    const snap = snapshot(dataAsOf(data, date));
-    const rules = new Map<string, number>();
-    for (const [id, subjects] of snap.byRule) {
-      const all = [...subjects.values()];
-      rules.set(
-        id,
-        all.length ? all.filter((b) => b === "ok").length / all.length : 1,
-      );
-    }
-    return { week: i + 1, date, peopleOnTrack: snap.peopleOnTrack, rules };
-  });
-}
+// Weekly history comes from the backend; see useWeeklyHistory in lib/statuses.ts.
+export type { WeekPoint } from "./types";

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 import { dockItems, type DockItem } from "@/lib/nav";
+import { IOS, type IosColor } from "@/lib/ios-colors";
 import { cn } from "@/lib/utils";
 import { CommandMenu } from "./command-menu";
 
@@ -13,6 +14,23 @@ function isActive(href: string, pathname: string): boolean {
   // Importing adds people, so it belongs to People.
   if (href === "/admin/participants" && pathname.startsWith("/admin/import")) return true;
   return pathname.startsWith(href);
+}
+
+/** Sets --section to the item's iOS colour, which sectionLook paints with. */
+function sectionTint(color: IosColor | undefined): React.CSSProperties {
+  return { "--section": color ? IOS[color] : "var(--primary)" } as React.CSSProperties;
+}
+
+/** Active: filled with the section's colour. Otherwise just the icon is coloured. */
+function sectionLook(active: boolean): string {
+  return active
+    ? "bg-(--section) text-white shadow-sm"
+    : "text-muted-foreground hover:bg-[color-mix(in_srgb,var(--section)_12%,transparent)] hover:text-foreground [&>svg]:text-(--section)";
+}
+
+/** What the guided tour calls a dock item, like dock-people. */
+function tourName(label: string): string {
+  return `dock-${label.toLowerCase()}`;
 }
 
 /** A plain click navigates here; ⌘, ctrl, shift or middle clicks open elsewhere. */
@@ -114,6 +132,7 @@ export function NavDock() {
             setTracking(false);
             grow(undefined);
           }}
+          data-tour="dock"
           className="pointer-events-auto flex items-end gap-0.5 rounded-full border bg-background/85 p-1.5 shadow-lg backdrop-blur-md"
         >
           {items.map((dockItem, i) => {
@@ -124,12 +143,8 @@ export function NavDock() {
             const ref = (el: HTMLElement | null) => {
               itemRefs.current[i] = el;
             };
-            const look = cn(
-              item,
-              active
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-            );
+            const look = cn(item, sectionLook(active));
+            const tint = sectionTint(dockItem.color);
             if (stack) {
               return (
                 <DockStack
@@ -139,6 +154,7 @@ export function NavDock() {
                   onNavigate={(to) => setPending({ href: to, from: pathname })}
                   buttonRef={ref}
                   className={look}
+                  style={tint}
                 />
               );
             }
@@ -149,7 +165,9 @@ export function NavDock() {
                 ref={ref}
                 onClick={(e) => opensHere(e) && setPending({ href, from: pathname })}
                 aria-current={active ? "page" : undefined}
+                data-tour={tourName(label)}
                 className={look}
+                style={tint}
               >
                 <Icon className="size-5" />
                 {short ? (
@@ -171,6 +189,7 @@ export function NavDock() {
             }}
             onClick={() => setSearchOpen(true)}
             aria-keyshortcuts="Meta+K Control+K"
+            data-tour="dock-search"
             className={cn(item, "text-muted-foreground hover:bg-accent hover:text-accent-foreground")}
           >
             <Search className="size-5" />
@@ -195,6 +214,7 @@ function DockStack({
   onNavigate,
   buttonRef,
   className,
+  style,
 }: {
   item: DockItem;
   /** The current page, or the one being opened. */
@@ -202,6 +222,7 @@ function DockStack({
   onNavigate: (href: string) => void;
   buttonRef: (el: HTMLElement | null) => void;
   className: string;
+  style: React.CSSProperties;
 }) {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -262,6 +283,7 @@ function DockStack({
                 href={link.href}
                 tabIndex={open ? undefined : -1}
                 aria-current={active ? "page" : undefined}
+                data-tour={tourName(link.label)}
                 onClick={(e) => {
                   setOpen(false);
                   if (opensHere(e)) onNavigate(link.href);
@@ -273,9 +295,10 @@ function DockStack({
                 </span>
                 <span
                   className={cn(
-                    "flex size-11 items-center justify-center rounded-xl border shadow-md transition-transform group-hover:scale-110",
-                    active ? "bg-primary text-primary-foreground" : "bg-background text-foreground",
+                    "flex size-11 items-center justify-center rounded-xl text-white shadow-md transition-transform group-hover:scale-110",
+                    active && "ring-2 ring-white ring-offset-2 ring-offset-(--tile)",
                   )}
+                  style={{ "--tile": link.color ? IOS[link.color] : "var(--primary)", background: "var(--tile)" } as React.CSSProperties}
                 >
                   <LinkIcon className="size-5" />
                 </span>
@@ -293,7 +316,9 @@ function DockStack({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={`${item.href}-stack`}
-        className={cn(className, open && "ring-2 ring-ring/40")}
+        data-tour={tourName(item.label)}
+        className={cn(className, open && "ring-2 ring-(--section)/40")}
+        style={style}
       >
         <Icon className="size-5" />
         {item.short ? (

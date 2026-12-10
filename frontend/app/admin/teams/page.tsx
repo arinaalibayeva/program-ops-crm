@@ -1,7 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
+import { Plus, Upload, UsersRound } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { EmptyState } from "@/components/empty-state";
 import { Card, CardContent } from "@/components/ui/card";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
@@ -23,6 +37,7 @@ const FILTERS: { value: "all" | Status; label: string }[] = [
 
 export default function TeamsPage() {
   const { data, teamStatuses, participantStatuses } = useCohort();
+  const [creating, setCreating] = useState(false);
   const { personFor, projectById, partnerById } = usePeopleIndex();
   const [filter, setFilter] =
     useState<(typeof FILTERS)[number]["value"]>("all");
@@ -53,7 +68,36 @@ export default function TeamsPage() {
 
   return (
     <>
-      <PageHeader title="Teams" />
+      <PageHeader
+        title="Teams"
+        actions={
+          <Button onClick={() => setCreating(true)}>
+            <Plus /> New team
+          </Button>
+        }
+      />
+      <NewTeamDialog open={creating} onOpenChange={setCreating} />
+      {data.teams.length === 0 ? (
+        <EmptyState
+          icon={UsersRound}
+          title="No teams yet"
+          actions={
+            <>
+              <Link href="/admin/import" className={buttonVariants({ variant: "outline" })}>
+                <Upload />
+                Import participants with teams
+              </Link>
+              <Button onClick={() => setCreating(true)}>
+                <Plus /> New team
+              </Button>
+            </>
+          }
+        >
+          Make a team here, then add people to it from the team&apos;s page. Or import a
+          spreadsheet with a Team column to make teams and fill them in one go.
+        </EmptyState>
+      ) : (
+      <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex gap-1 rounded-lg bg-muted p-0.5">
           {FILTERS.map((f) => (
@@ -120,9 +164,9 @@ export default function TeamsPage() {
                       const s = participantStatuses.get(m.id)?.status;
                       const ring =
                         s === "missing"
-                          ? "ring-ocean-900"
+                          ? "ring-bad"
                           : s === "at_risk"
-                            ? "ring-ocean-500"
+                            ? "ring-warn"
                             : "ring-background";
                       return (
                         <div
@@ -150,6 +194,80 @@ export default function TeamsPage() {
           );
         })}
       </div>
+      </>
+      )}
     </>
+  );
+}
+
+/** Makes an empty team and opens it, so people can be added straight away. */
+function NewTeamDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { data, addTeam } = useCohort();
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string>();
+
+  function close(next: boolean) {
+    if (!next) {
+      setName("");
+      setError(undefined);
+    }
+    onOpenChange(next);
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed) return setError("Enter a team name.");
+    if (data.teams.some((t) => t.name.toLowerCase() === trimmed.toLowerCase())) {
+      return setError("There's already a team with this name.");
+    }
+    const id = addTeam(trimmed);
+    close(false);
+    router.push(`/admin/teams/${id}`);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent className="sm:max-w-md">
+        <form onSubmit={submit} className="space-y-4">
+          <DialogHeader>
+            <DialogTitle>New team</DialogTitle>
+            <DialogDescription>
+              After creating it, choose Change members on the team&apos;s page to add people.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="new-team-name">Team name</Label>
+            <Input
+              id="new-team-name"
+              value={name}
+              maxLength={200}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Otters"
+              aria-describedby="new-team-hint"
+              autoFocus
+            />
+            <p id="new-team-hint" className="text-xs text-muted-foreground">
+              Just the name: it&apos;s shown as &ldquo;Team {name.trim() || "Otters"}&rdquo;.
+            </p>
+          </div>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <DialogFooter>
+            <Button type="submit">Create team</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

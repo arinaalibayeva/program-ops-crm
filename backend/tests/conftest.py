@@ -19,6 +19,11 @@ PASSWORD = "correct horse battery"
 def sign_in_required(monkeypatch):
     # The tests cover the real sign-in rules, which the hosted demo turns off.
     monkeypatch.setattr(settings, "require_sign_in", True)
+    # The defaults, whatever a local .env says, and no emails written to its mail file.
+    monkeypatch.setattr(settings, "public_demo", False)
+    monkeypatch.setattr(settings, "attempt_limit", 5)
+    monkeypatch.setattr(settings, "smtp_host", None)
+    monkeypatch.setattr(settings, "mail_file", None)
 
 
 @pytest.fixture
@@ -28,10 +33,11 @@ def session_factory():
     Base.metadata.create_all(engine)
     factory = sessionmaker(engine, expire_on_commit=False)
     with factory() as session:
-        session.add(m.User(id="user-admin", name="Test Admin", email="admin@example.edu", role="manager",
-                           password_hash=hash_password(PASSWORD)))
-        session.add(m.User(id="user-p", name="Pat Participant", email="pat@example.edu", role="participant",
-                           password_hash=hash_password(PASSWORD)))
+        session.add(m.Organization(id=m.DEMO_ORG_ID, name=m.DEMO_ORG_NAME))
+        session.add(m.User(id="user-admin", organization_id=m.DEMO_ORG_ID, name="Test Admin",
+                           email="admin@example.edu", role="manager", password_hash=hash_password(PASSWORD)))
+        session.add(m.User(id="user-p", organization_id=m.DEMO_ORG_ID, name="Pat Participant",
+                           email="pat@example.edu", role="participant", password_hash=hash_password(PASSWORD)))
         session.flush()
         seed(session, load_sample())
         session.commit()

@@ -9,7 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
-import { linkedIds, matches, targetHref } from "@/lib/records";
+import { targetHref } from "@/lib/records";
 import {
   countedEvents,
   relativeDay,
@@ -145,7 +145,7 @@ export function RuleDetail({
           )}
         </div>
         {affected.length === 0 ? (
-          <p className="text-sm text-ocean-700">
+          <p className="text-sm text-good-ink">
             ✓ Nobody needs attention for this rule.
           </p>
         ) : (
@@ -342,28 +342,7 @@ function Counted({
     );
   }
 
-  // Deadlines: who handed in, and when.
-  const dateFor = (subjectId: string): string | undefined => {
-    if (req.type === "complete_by") {
-      return data.completions.find(
-        (x) => x.requirementId === req.id && x.subjectId === subjectId,
-      )?.completedAt;
-    }
-    const { typeId, viaFieldId, dateFieldId, filter } = req.params;
-    const dates = data.records
-      .filter(
-        (r) =>
-          r.typeId === typeId &&
-          linkedIds(r.values[viaFieldId]).includes(subjectId) &&
-          (!filter || matches(data, r, filter)),
-      )
-      .map((r) => {
-        const v = dateFieldId ? r.values[dateFieldId] : undefined;
-        return typeof v === "string" && v ? v : r.createdAt.slice(0, 10);
-      })
-      .sort();
-    return dates[0];
-  };
+  // Deadlines: who handed in, and when (the backend says when).
   const submitted = rows.filter(
     (r) => r.result.status === "met" && !r.result.excused,
   );
@@ -388,7 +367,7 @@ function Counted({
           </div>
         ))}
         {submitted
-          .map((r) => ({ r, date: dateFor(r.id) }))
+          .map((r) => ({ r, date: r.result.doneOn }))
           .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""))
           .map(({ r, date }) => (
             <div

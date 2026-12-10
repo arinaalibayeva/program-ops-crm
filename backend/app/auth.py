@@ -11,7 +11,7 @@ import hmac
 import secrets
 
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from . import models as m
@@ -103,10 +103,13 @@ def signed_in_user(request: Request, session: Session = Depends(get_session)) ->
 
 
 def demo_user(session: Session) -> m.User:
-    """Who you are while sign-in is off: the program manager, preferring a real
-    account (one with a password) over the sample one."""
+    """Who you are while sign-in is off: the demo organization's program manager,
+    preferring a real account (one with a password) over the sample one. Never
+    someone from another organization, so the open demo can't reach their data."""
     user = session.scalars(
-        select(m.User).where(m.User.role == "manager").order_by(m.User.password_hash.is_(None), m.User.id)
+        select(m.User)
+        .where(m.User.organization_id == m.DEMO_ORG_ID, m.User.role == "manager")
+        .order_by(m.User.password_hash.is_(None), m.User.id)
     ).first()
     if user is None:
         raise HTTPException(status_code=401, detail="No manager account yet. Run app.create_user first.")
@@ -127,3 +130,43 @@ def require_manager(user: m.User = Depends(signed_in_user)) -> m.User:
 
 def find_user(session: Session, email: str) -> m.User | None:
     return session.scalars(select(m.User).where(func.lower(m.User.email) == email.strip().lower())).first()
+
+
+# ---- Limits on public actions ----
+# Login locks an account after too many wrong passwords. Sign-up and reset
+# emails have no account to lock, so they limit attempts from one computer
+# instead: settings.attempt_limit tries (5 unless changed) per LOCK_MINUTES.
+# Attempts are kept in the database, so the limits survive restarts and are
+# shared by every server process.
+
+LOCAL = {"127.0.0.1", "::1", "localhost", "testclient"}
+
+
+def client_key(request: Request) -> str:
+    """Who's asking. Next.js forwards the browser's address in X-Forwarded-For;
+    that header is only trusted from a proxy on this machine, since anyone can send it."""
+    host = request.client.host if request.client else "unknown"
+    forwarded = request.headers.get("x-forwarded-for")
+    if host in LOCAL and forwarded:
+        return forwarded.split(",")[0].strip()
+    return host
+
+
+def check_limit(session: Session, key: str, message: str) -> None:
+    """Counts this attempt and commits it, so it counts even if the request
+    then fails; refuses it once there have been too many recently."""
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=LOCK_MINUTES)
+    session.execute(delete(m.RateLimitHit).where(m.RateLimitHit.at < since))
+    recent = session.scalar(select(func.count()).select_from(m.RateLimitHit).where(m.RateLimitHit.key == key))
+    if recent >= settings.attempt_limit:
+        session.commit()
+        raise HTTPException(status_code=429, detail=message)
+    session.add(m.RateLimitHit(key=key))
+    session.commit()
+
+
+def check_signup_limit(session: Session, request: Request) -> None:
+    check_limit(
+        session, f"signup:{client_key(request)}",
+        f"Too many sign-up attempts. Wait {LOCK_MINUTES} minutes and try again.",
+    )

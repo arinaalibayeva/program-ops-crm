@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
@@ -12,9 +12,10 @@ import { cn } from "@/lib/utils";
 import {
   problemScore,
   ruleRows,
-  weeklyHistory,
   type SubjectRow,
 } from "@/lib/requirement-insights";
+import { markRequirementsReviewed } from "@/lib/onboarding";
+import { useWeeklyHistory } from "@/lib/statuses";
 import { useCohort } from "@/lib/store";
 import { useUrlParam } from "@/lib/url-param";
 import type { CohortData, Requirement } from "@/lib/types";
@@ -64,6 +65,8 @@ function exportCsv(
 
 export default function RequirementsPage() {
   const { data, participantStatuses, teamStatuses } = useCohort();
+  // Ticks "Review your requirements" off the Get started checklist.
+  useEffect(() => markRequirementsReviewed(data.cohort.id), [data.cohort.id]);
   const [filter, setFilter] = useState<Filter>("all");
   const [picked, setPicked] = useState<string>();
   // Calendar deadlines link here with ?rule=, opening that rule.
@@ -83,7 +86,7 @@ export default function RequirementsPage() {
       ),
     [data, statuses],
   );
-  const history = useMemo(() => weeklyHistory(data), [data]);
+  const history = useWeeklyHistory();
 
   const sorted = [...data.requirements].sort(
     (a, b) =>
@@ -163,7 +166,9 @@ export default function RequirementsPage() {
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Add a requirement to see who meets it.
+            {data.requirements.length === 0
+              ? "Add your first requirement, like attending 3 workshops or handing in a report by a date. Then you'll see who's on track, at risk or behind."
+              : "Add a requirement to see who meets it."}
           </p>
         )}
       </div>

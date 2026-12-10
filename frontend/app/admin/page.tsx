@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { TermProgress } from "@/components/today/term-progress";
 import { Agenda } from "@/components/today/agenda";
 import { Attention } from "@/components/today/attention";
+import { GetStarted } from "@/components/today/get-started";
 import { Interns } from "@/components/today/interns";
 import { useCohort } from "@/lib/store";
 import { followUpsOf } from "@/lib/notes";
@@ -23,6 +24,8 @@ export default function DashboardPage() {
       <PageHeader
         title={profile ? `Hi, ${profile.name.split(" ")[0]}` : "Hi"}
       />
+
+      <GetStarted />
 
       {/*
         The people you manage, then what needs a decision and what's coming;

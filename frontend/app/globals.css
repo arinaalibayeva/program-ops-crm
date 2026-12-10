@@ -18,16 +18,34 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-ocean-50: #f0f5fe;
-  --color-ocean-100: #e3ecfd;
-  --color-ocean-200: #cadbfb;
-  --color-ocean-300: #a5c3f8;
-  --color-ocean-400: #7da7f3;
-  --color-ocean-500: #5b8dec;
-  --color-ocean-600: #3a6bd5;
-  --color-ocean-700: #3360bd;
-  --color-ocean-800: #2b4f97;
-  --color-ocean-900: #1f3a70;
+  /* A blue scale built on iOS system blue (#007AFF at 600). */
+  --color-ocean-50: #f0f7ff;
+  --color-ocean-100: #e0eeff;
+  --color-ocean-200: #c2deff;
+  --color-ocean-300: #94c6ff;
+  --color-ocean-400: #5aa8ff;
+  --color-ocean-500: #2e90ff;
+  --color-ocean-600: #007aff;
+  --color-ocean-700: #0062cc;
+  --color-ocean-800: #004fa3;
+  --color-ocean-900: #003a7a;
+  /* iOS system colours, for sections and statuses. */
+  --color-ios-blue: #007aff;
+  --color-ios-green: #34c759;
+  --color-ios-orange: #ff9500;
+  --color-ios-red: #ff3b30;
+  --color-ios-indigo: #5856d6;
+  --color-ios-purple: #af52de;
+  --color-ios-pink: #ff2d55;
+  --color-ios-teal: #30b0c7;
+  --color-ios-yellow: #ffcc00;
+  /* Statuses: fills use the bright colour; text uses a darker one that's readable on white. */
+  --color-good: #34c759;
+  --color-good-ink: #248a3d;
+  --color-warn: #ff9500;
+  --color-warn-ink: #b25000;
+  --color-bad: #ff3b30;
+  --color-bad-ink: #d70015;
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -54,47 +72,48 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Cards and boxes: rounder than buttons and inputs (16px). */
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
 }
 
 :root {
-  /* A blue scale from pale sky to deep navy, with white surfaces. */
+  /* iOS-style: system blue, white surfaces on a light grey page. */
   --background: #ffffff;
-  --foreground: #1b2232;
+  --foreground: #1c1c1e;
   --card: #ffffff;
-  --card-foreground: #1b2232;
+  --card-foreground: #1c1c1e;
   --popover: #ffffff;
-  --popover-foreground: #1b2232;
-  --primary: #1d4580;
+  --popover-foreground: #1c1c1e;
+  --primary: #007aff;
   --primary-foreground: #ffffff;
-  --secondary: #e3ecfd;
-  --secondary-foreground: #3360bd;
-  --muted: #f3f6fb;
+  --secondary: #e0eeff;
+  --secondary-foreground: #0062cc;
+  --muted: #f2f2f7;
   /* Secondary text is black too; size and weight carry the hierarchy. */
-  --muted-foreground: #1b2232;
+  --muted-foreground: #1c1c1e;
   /* Only empty inputs stay light, so they never look filled in. */
-  --placeholder: #8a91a1;
-  --accent: #e3ecfd;
-  --accent-foreground: #2b4f97;
-  --destructive: oklch(0.5 0.18 25);
-  --border: #e6e9f0;
-  --input: #dce1ea;
-  --ring: #5b8dec;
-  --chart-1: oklch(0.3 0.085 258);
-  --chart-2: #3a7bc8;
-  --chart-3: oklch(0.68 0.06 235);
-  --chart-4: oklch(0.82 0.05 85);
-  --chart-5: oklch(0.22 0.06 258);
+  --placeholder: #8e8e93;
+  --accent: #e0eeff;
+  --accent-foreground: #0062cc;
+  --destructive: #ff3b30;
+  --border: #e5e5ea;
+  --input: #d1d1d6;
+  --ring: #007aff;
+  --chart-1: #007aff;
+  --chart-2: #34c759;
+  --chart-3: #ff9500;
+  --chart-4: #af52de;
+  --chart-5: #30b0c7;
   /* The page behind everything, and the sky on the sign-in page. */
-  --page: #eef1f7;
-  --canvas: #eef1f7;
-  --dusk: linear-gradient(160deg, #2b4f97 0%, #3a6bd5 55%, #7da7f3 100%);
+  --page: #f2f2f7;
+  --canvas: #f2f2f7;
+  --dusk: linear-gradient(160deg, #0062cc 0%, #007aff 50%, #5ac8fa 100%);
   /* Fine film grain, so gradients don't look flat or banded. */
   --grain: none;
   /* Components derive their corner radius from this. */
-  --radius: 0.25rem;
+  --radius: 0.5rem;
   --sidebar: oklch(0.992 0.005 85);
   --sidebar-foreground: oklch(0.24 0.045 258);
   --sidebar-primary: #1b3a66;

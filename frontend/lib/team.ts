@@ -14,6 +14,8 @@ export interface TeamMember {
   email: string;
   role: TeamRole;
   status: "active" | "invited" | "expired";
+  /** False while they haven't confirmed their email. */
+  emailVerified?: boolean;
 }
 
 export interface InviteLink {

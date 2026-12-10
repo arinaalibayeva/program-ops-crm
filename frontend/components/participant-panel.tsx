@@ -10,7 +10,6 @@ import {
   RecordsSection,
   RequirementsSection,
   TeamSection,
-  fullStatus,
 } from "@/components/participant-sections";
 import { StatusBadge } from "@/components/status-badge";
 import { Timeline } from "@/components/timeline";
@@ -25,7 +24,7 @@ const iconButton =
  * another without leaving it. The list stays usable behind it.
  */
 export function ParticipantPanel({ enrollmentId, onClose }: { enrollmentId: string; onClose: () => void }) {
-  const { data } = useCohort();
+  const { data, participantStatuses } = useCohort();
   const { enrollmentById, personFor } = usePeopleIndex();
   const panel = useRef<HTMLElement>(null);
   const enrollment = enrollmentById.get(enrollmentId);
@@ -50,8 +49,8 @@ export function ParticipantPanel({ enrollmentId, onClose }: { enrollmentId: stri
 
   if (!enrollment || !person) return null;
 
-  const status = enrollment.status === "active" ? fullStatus(data, enrollmentId) : undefined;
-  const section = { view: data, enrollment, update: () => {} };
+  const status = enrollment.status === "active" ? participantStatuses.get(enrollmentId) : undefined;
+  const section = { view: data, enrollment, update: () => {}, status };
 
   return (
     <aside

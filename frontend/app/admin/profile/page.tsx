@@ -2,21 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, KeyRound, LogOut, Pencil, Settings2 } from "lucide-react";
+import { Check, KeyRound, LogOut, Pencil, Settings2, SlidersHorizontal } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 import { InternsPanel } from "@/components/profile/interns-panel";
-import { REQUIRE_SIGN_IN, USE_BACKEND, signOut } from "@/lib/api";
+import { REQUIRE_SIGN_IN, signOut } from "@/lib/api";
 import { cohortWeek, formatDate, initials } from "@/lib/format";
 import { useCohort } from "@/lib/store";
 import { useProfile, type Profile } from "@/lib/profile";
 import { ROLE_LABELS } from "@/lib/team";
 
 const FIELDS: {
-  key: keyof Profile;
+  key: "name" | "email" | "jobTitle" | "pronouns" | "phone";
   label: string;
   type?: string;
   placeholder?: string;
@@ -147,7 +147,12 @@ export default function ProfilePage() {
           </Card>
 
           <Card className="gap-3 rounded-2xl px-5">
-            <h2 className="font-semibold">Your program</h2>
+            <div>
+              <h2 className="font-semibold">Your program</h2>
+              {data.organization && (
+                <div className="text-sm text-muted-foreground">{data.organization.name}</div>
+              )}
+            </div>
             <div>
               <div className="font-medium">
                 {data.program.name}, {data.cohort.name}
@@ -187,28 +192,31 @@ export default function ProfilePage() {
             </dl>
             <div className="flex flex-wrap gap-2 border-t pt-4">
               <Link
+                href="/admin/settings"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <SlidersHorizontal /> Program settings
+              </Link>
+              <Link
                 href="/admin/customize"
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >
                 <Settings2 /> Customize
               </Link>
-              {USE_BACKEND && (
-                <>
-                  <Link
-                    href="/admin/access"
-                    className={buttonVariants({
-                      variant: "outline",
-                      size: "sm",
-                    })}
-                  >
-                    <KeyRound /> Team access
-                  </Link>
-                  {REQUIRE_SIGN_IN && (
-                    <Button variant="outline" size="sm" onClick={signOut}>
-                      <LogOut /> Sign out
-                    </Button>
-                  )}
-                </>
+              <Link
+                href="/admin/access"
+                data-tour="team-access"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                })}
+              >
+                <KeyRound /> Team access
+              </Link>
+              {REQUIRE_SIGN_IN && (
+                <Button variant="outline" size="sm" onClick={signOut}>
+                  <LogOut /> Sign out
+                </Button>
               )}
             </div>
           </Card>
@@ -220,12 +228,13 @@ export default function ProfilePage() {
   );
 }
 
-function Detail({ label, value }: { label: string; value?: string }) {
+function Detail({ label, value, note }: { label: string; value?: string; note?: string }) {
   return (
     <div className="flex gap-3">
       <dt className="w-14 shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 truncate">
-        {value || <span className="text-muted-foreground">Not added</span>}
+      <dd className="min-w-0">
+        <div className="truncate">{value || <span className="text-muted-foreground">Not added</span>}</div>
+        {note && <div className="text-xs text-muted-foreground">{note}</div>}
       </dd>
     </div>
   );

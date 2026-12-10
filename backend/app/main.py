@@ -5,6 +5,7 @@ the frontend already uses, so the frontend just swaps in the new data.
 """
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from . import models as m
@@ -13,6 +14,10 @@ from .auth import (
     COOKIE,
     LOCK_MINUTES,
     SESSION_DAYS,
+    check_limit,
+    check_signup_limit,
+    client_key,
+    demo_user,
     end_session,
     find_user,
     is_locked,
@@ -22,31 +27,49 @@ from .auth import (
     start_session,
     verify_password,
 )
+from .clock import cohort_today, organization_today
 from .config import settings
 from .db import get_session
 from .seed import reset
+from .services import accounts
 from .services import actions
+from .services import cohorts
+from .services import organization as organizations
 from .services import records
 from .services import personal
+from .services import program_settings
+from .services import signup as signups
 from .services import team
-from .services.requirements import participant_summary, team_summary
-from .snapshot import build_snapshot, current_cohort, event_schema
+from .services.requirements import all_statuses, participant_summary, weekly_history
+from .snapshot import build_snapshot, current_cohort, event_schema, program_cohort
 
 app = FastAPI(title="Program Ops API")
+# The account visitors use when the public demo is on (settings.public_demo).
+DEMO_VISITOR_ID = "user-demo-visitor"
 # Everything except health, sign-in and check-in needs a signed-in admin.
 admin = APIRouter(dependencies=[Depends(require_admin)])
 
 
-def cohort_dep(session: Session = Depends(get_session)) -> m.Cohort:
-    cohort = current_cohort(session)
+def cohort_dep(session: Session = Depends(get_session), user: m.User = Depends(require_admin)) -> m.Cohort:
+    """The signed-in person's organization's cohort. Every admin route works on
+    this cohort only, and the services answer 404 for ids outside it, so one
+    organization can never see or change another's data."""
+    cohort = current_cohort(session, user.organization_id)
     if cohort is None:
         raise HTTPException(status_code=503, detail="No cohort yet. Run: python -m app.seed")
     return cohort
 
 
+def with_statuses(session: Session, cohort: m.Cohort) -> s.CohortData:
+    """The cohort with every status worked out, which is how the frontend gets them."""
+    data = build_snapshot(session, cohort)
+    data.statuses = all_statuses(data)
+    return data
+
+
 def saved(session: Session, cohort: m.Cohort) -> s.CohortData:
     session.commit()
-    return build_snapshot(session, cohort)
+    return with_statuses(session, cohort)
 
 
 # Responses leave out empty optional fields, like the frontend's optional types.
@@ -60,16 +83,18 @@ def health() -> dict:
 
 @admin.get("/api/cohort", response_model=s.CohortData, **api)
 def get_cohort(session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
-    return build_snapshot(session, cohort)
+    return with_statuses(session, cohort)
 
 
 @admin.get("/api/statuses", response_model=s.Statuses, **api)
 def get_statuses(session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
-    data = build_snapshot(session, cohort)
-    return s.Statuses(
-        participants={e.id: participant_summary(data, e.id) for e in data.enrollments if e.status == "active"},
-        teams={t.id: team_summary(data, t) for t in data.teams},
-    )
+    return all_statuses(build_snapshot(session, cohort))
+
+
+@admin.get("/api/history", response_model=list[s.WeekPoint], **api)
+def get_history(session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    """How the cohort stood at the end of each finished week, for the Requirements page's chart."""
+    return weekly_history(build_snapshot(session, cohort))
 
 
 # ---- Attendance and requirements ----
@@ -87,7 +112,13 @@ def toggle_attendance(
 def toggle_completion(
     body: s.CompletionToggle, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
 ):
-    actions.toggle_completion(session, cohort, body.requirement_id, body.subject_id, settings.today())
+    actions.toggle_completion(session, cohort, body.requirement_id, body.subject_id, cohort_today(session, cohort))
+    return saved(session, cohort)
+
+
+@admin.put("/api/exemptions", response_model=s.CohortData, **api)
+def set_exemption(body: s.ExemptionSet, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    actions.set_exemption(session, cohort, body.requirement_id, body.subject_id, body.excused, body.reason)
     return saved(session, cohort)
 
 
@@ -128,7 +159,7 @@ def add_nudge(
     cohort: m.Cohort = Depends(cohort_dep),
     user: m.User = Depends(require_admin),
 ):
-    actions.add_nudge(session, cohort, body, user.name, settings.today())
+    actions.add_nudge(session, cohort, body, user.name, cohort_today(session, cohort))
     return saved(session, cohort)
 
 
@@ -201,12 +232,110 @@ def set_project_partner(
     return saved(session, cohort)
 
 
+@admin.post("/api/teams", response_model=s.CohortData, **api)
+def add_team(body: s.TeamCreate, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    actions.add_team(session, cohort, body)
+    return saved(session, cohort)
+
+
+@admin.patch("/api/teams/{team_id}", response_model=s.CohortData, **api)
+def rename_team(
+    team_id: str, body: s.TeamRename, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
+):
+    actions.rename_team(session, cohort, team_id, body.name)
+    return saved(session, cohort)
+
+
+@admin.put("/api/teams/{team_id}/members", response_model=s.CohortData, **api)
+def set_team_members(
+    team_id: str, body: s.TeamMembers, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
+):
+    actions.set_team_members(session, cohort, team_id, body.enrollment_ids, cohort_today(session, cohort))
+    return saved(session, cohort)
+
+
+@admin.delete("/api/teams/{team_id}", response_model=s.CohortData, **api)
+def delete_team(team_id: str, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    actions.delete_team(session, cohort, team_id)
+    return saved(session, cohort)
+
+
 @admin.put("/api/teams/{team_id}/owner", response_model=s.CohortData, **api)
 def set_team_owner(
     team_id: str, body: s.TeamOwner, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
 ):
     actions.set_team_owner(session, cohort, team_id, body.owner_id)
     return saved(session, cohort)
+
+
+# ---- Program settings (managers only) ----
+
+
+@admin.patch("/api/settings", response_model=s.CohortData, **api)
+def update_settings(
+    body: s.SettingsPatch,
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+    manager: m.User = Depends(require_manager),
+):
+    program_settings.update(session, cohort, body)
+    return saved(session, cohort)
+
+
+@admin.get("/api/cohorts", response_model=list[s.CohortSummary], **api)
+def list_cohorts(
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+    user: m.User = Depends(require_admin),
+):
+    return cohorts.all_cohorts(session, user.organization_id, cohort)
+
+
+@admin.get("/api/cohorts/{cohort_id}/history", response_model=list[s.WeekPoint], **api)
+def view_cohort_history(
+    cohort_id: str, session: Session = Depends(get_session), user: m.User = Depends(require_admin)
+):
+    """The weekly history of any of the organization's cohorts, for looking back at a past one."""
+    return weekly_history(build_snapshot(session, cohorts.past_cohort(session, user.organization_id, cohort_id)))
+
+
+@admin.get("/api/cohorts/{cohort_id}", response_model=s.CohortData, **api)
+def view_cohort(cohort_id: str, session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    """Any of the organization's cohorts, to look at. Changes always go to the current one."""
+    return with_statuses(session, cohorts.past_cohort(session, user.organization_id, cohort_id))
+
+
+@admin.post("/api/cohorts", response_model=s.CohortData, **api)
+def start_next_cohort(
+    body: s.NewCohort,
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+    manager: m.User = Depends(require_manager),
+):
+    """Starts the program's next cohort, which the app then shows instead of this one."""
+    return saved(session, cohorts.start_next(session, cohort, body))
+
+
+@admin.get("/api/organization/export")
+def export_organization(session: Session = Depends(get_session), manager: m.User = Depends(require_manager)):
+    data = organizations.export(session, manager.organization_id)
+    day = organization_today(session, manager.organization_id).isoformat()
+    return JSONResponse(
+        data, headers={"Content-Disposition": f'attachment; filename="program-ops-export-{day}.json"'}
+    )
+
+
+@admin.post("/api/organization/delete", status_code=204)
+def delete_organization(
+    body: s.DeleteOrganization,
+    response: Response,
+    session: Session = Depends(get_session),
+    manager: m.User = Depends(require_manager),
+):
+    """Permanent. Asks for the organization's name and the manager's password first."""
+    organizations.delete_organization(session, manager, body)
+    session.commit()
+    response.delete_cookie(COOKIE, path="/")
 
 
 # ---- Participants ----
@@ -219,15 +348,38 @@ def update_participant(
     session: Session = Depends(get_session),
     cohort: m.Cohort = Depends(cohort_dep),
 ):
-    actions.update_participant(session, cohort, enrollment_id, body, settings.today())
+    actions.update_participant(session, cohort, enrollment_id, body, cohort_today(session, cohort))
     return saved(session, cohort)
+
+
+@admin.post("/api/participants/{enrollment_id}/preview", response_model=s.SubjectStatus, **api)
+def preview_participant(
+    enrollment_id: str,
+    body: s.ParticipantDraft,
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+):
+    """The participant's status if edit mode were saved now, without saving it."""
+    enrollment = session.get(m.Enrollment, enrollment_id)
+    if enrollment is None or enrollment.cohort_id != cohort.id:
+        raise HTTPException(status_code=404, detail="Participant not found.")
+    # Statuses don't depend on name, email or profile fields, so a half-typed
+    # email doesn't stop the preview: those keep their saved values.
+    person = session.get(m.Person, enrollment.person_id)
+    body = body.model_copy(update={"name": person.name, "email": person.email, "fields": enrollment.fields or {}})
+    try:
+        actions.update_participant(session, cohort, enrollment_id, body, cohort_today(session, cohort))
+        session.flush()
+        return participant_summary(build_snapshot(session, cohort), enrollment_id)
+    finally:
+        session.rollback()
 
 
 @admin.post("/api/participants", response_model=s.AddParticipantsResult, **api)
 def add_participants(
     body: s.AddParticipants, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
 ):
-    added = actions.add_participants(session, cohort, body.rows, settings.today())
+    added = actions.add_participants(session, cohort, body.rows, cohort_today(session, cohort))
     return s.AddParticipantsResult(added=added, data=saved(session, cohort))
 
 
@@ -293,7 +445,7 @@ def delete_field(field_id: str, session: Session = Depends(get_session), cohort:
 def profile_schema(user: m.User) -> s.Profile:
     return s.Profile(
         id=user.id, name=user.name, email=user.email, job_title=user.job_title,
-        pronouns=user.pronouns, phone=user.phone, role=user.role,
+        pronouns=user.pronouns, phone=user.phone, role=user.role, email_verified=user.email_verified,
     )
 
 
@@ -335,9 +487,24 @@ def get_me(user: m.User = Depends(require_admin)):
 
 @admin.put("/api/me", response_model=s.Profile, **api)
 def update_me(body: s.ProfileIn, session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    old_email = user.email
     actions.update_profile(session, user, body)
+    # A new address needs confirming, like at sign-up.
+    if user.email.lower() != old_email.lower():
+        user.email_verified = False
+        accounts.send_confirmation(session, user)
     session.commit()
     return profile_schema(user)
+
+
+@admin.post("/api/me/confirm-email", status_code=204)
+def resend_confirmation(session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    """Sends the confirmation link again."""
+    if user.email_verified:
+        return
+    check_limit(session, f"confirm:{user.id}", f"Too many emails sent. Wait {LOCK_MINUTES} minutes and try again.")
+    accounts.send_confirmation(session, user)
+    session.commit()
 
 
 # ---- Sign in ----
@@ -348,7 +515,8 @@ def login(body: s.LoginRequest, response: Response, session: Session = Depends(g
     user = find_user(session, body.email)
     if user is not None and is_locked(user):
         raise HTTPException(
-            status_code=429, detail=f"Too many tries. Wait {LOCK_MINUTES} minutes, or ask your manager for a new link."
+            status_code=429,
+            detail=f"Too many tries. Wait {LOCK_MINUTES} minutes, or reset your password from the sign-in page."
         )
     correct = user is not None and verify_password(body.password, user.password_hash)
     if user is not None:
@@ -376,6 +544,56 @@ def signed_in(session: Session, response: Response, user: m.User) -> s.Profile:
     return profile_schema(user)
 
 
+@app.post("/api/auth/signup", response_model=s.Profile, **api)
+def signup(body: s.SignupRequest, request: Request, response: Response, session: Session = Depends(get_session)):
+    """A new organization with its first program, cohort and manager, who is signed in."""
+    check_signup_limit(session, request)
+    user = signups.create_organization(session, body)
+    accounts.send_confirmation(session, user)
+    return signed_in(session, response, user)
+
+
+@app.get("/api/auth/options", response_model=s.AuthOptions)
+def auth_options():
+    return s.AuthOptions(public_demo=settings.public_demo)
+
+
+@app.post("/api/auth/demo", response_model=s.Profile, **api)
+def explore_demo(response: Response, session: Session = Depends(get_session)):
+    """Signs in to the demo organization as its visitor account, an admin, so
+    visitors can't invite people, change roles or change settings."""
+    if not settings.public_demo:
+        raise HTTPException(status_code=404, detail="The demo isn't open here.")
+    visitor = session.get(m.User, DEMO_VISITOR_ID)
+    if visitor is None:
+        demo_user(session)  # there must be a demo organization with a manager
+        visitor = m.User(
+            id=DEMO_VISITOR_ID, organization_id=m.DEMO_ORG_ID, name="Demo visitor",
+            email="visitor@demo.invalid", role="admin",
+        )
+        session.add(visitor)
+        session.flush()
+    return signed_in(session, response, visitor)
+
+
+@app.post("/api/auth/forgot", status_code=204)
+def forgot_password(body: s.ForgotPassword, request: Request, session: Session = Depends(get_session)):
+    """Emails a reset link. Answers the same whether or not the account exists."""
+    check_limit(
+        session, f"forgot:{client_key(request)}",
+        f"Too many reset emails asked for. Wait {LOCK_MINUTES} minutes and try again.",
+    )
+    accounts.send_reset(session, body.email)
+    session.commit()
+
+
+@app.post("/api/auth/confirm/{token}", response_model=s.Profile, **api)
+def confirm_email(token: str, session: Session = Depends(get_session)):
+    user = accounts.confirm(session, token)
+    session.commit()
+    return profile_schema(user)
+
+
 @app.post("/api/auth/logout", status_code=204)
 def logout(request: Request, response: Response, session: Session = Depends(get_session)):
     end_session(session, request.cookies.get(COOKIE))
@@ -388,9 +606,7 @@ def logout(request: Request, response: Response, session: Session = Depends(get_
 
 @app.get("/api/invites/{token}", response_model=s.InviteInfo, **api)
 def invite_info(token: str, session: Session = Depends(get_session)):
-    cohort = current_cohort(session)
-    program = session.get(m.Program, cohort.program_id) if cohort else None
-    return team.invite_info(session, token, program.name if program else None)
+    return team.invite_info(session, token)
 
 
 @app.post("/api/invites/{token}", response_model=s.Profile, **api)
@@ -402,8 +618,8 @@ def accept_invite(token: str, body: s.SetPassword, response: Response, session: 
 
 
 @admin.get("/api/team", response_model=list[s.TeamMember], **api)
-def get_team(session: Session = Depends(get_session)):
-    return team.members(session)
+def get_team(session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    return team.members(session, user.organization_id)
 
 
 @admin.post("/api/team/invites", response_model=s.InviteLink, **api)
@@ -431,26 +647,35 @@ def change_member_role(
 ):
     team.change_role(session, manager, user_id, body.role)
     session.commit()
-    return team.members(session)
+    return team.members(session, manager.organization_id)
+
+
+@admin.post("/api/team/handover", response_model=list[s.TeamMember], **api)
+def hand_over(body: s.Handover, session: Session = Depends(get_session), manager: m.User = Depends(require_manager)):
+    """Makes someone else the manager and you an admin."""
+    team.hand_over(session, manager, body.user_id)
+    session.commit()
+    return team.members(session, manager.organization_id)
 
 
 @admin.delete("/api/team/{user_id}", response_model=list[s.TeamMember], **api)
 def remove_member(user_id: str, session: Session = Depends(get_session), manager: m.User = Depends(require_manager)):
     team.remove(session, manager, user_id)
     session.commit()
-    return team.members(session)
+    return team.members(session, manager.organization_id)
 
 
 # ---- Demo data ----
 
 
 @admin.post("/api/reset", response_model=s.CohortData, **api)
-def reset_demo(session: Session = Depends(get_session)):
-    if not settings.allow_reset:
+def reset_demo(session: Session = Depends(get_session), user: m.User = Depends(require_admin)):
+    # Only the demo organization's sample data can be reloaded; real organizations' data is never wiped.
+    if not settings.allow_reset or user.organization_id != m.DEMO_ORG_ID:
         raise HTTPException(status_code=403, detail="Resetting is turned off here.")
     reset(session)
     session.commit()
-    return build_snapshot(session, current_cohort(session))
+    return with_statuses(session, current_cohort(session, m.DEMO_ORG_ID))
 
 
 # ---- Public check-in (no login, reveals nothing about participants) ----
@@ -462,14 +687,17 @@ def checkin_info(token: str, session: Session = Depends(get_session)):
     cohort = session.get(m.Cohort, event.cohort_id)
     program = session.get(m.Program, cohort.program_id)
     return s.CheckinInfo(
-        program_name=program.name, cohort_name=cohort.name, today=settings.today(), event=event_schema(event)
+        program_name=program.name, cohort_name=cohort.name, today=cohort_today(session, cohort),
+        event=event_schema(event),
     )
 
 
 @app.post("/api/checkin/{token}", response_model=s.CheckinResult, **api)
 def checkin(token: str, body: s.CheckinRequest, session: Session = Depends(get_session)):
     event = actions.checkin_event(session, token)
-    result = actions.check_in(session, event, body.email, settings.today())
+    # Open on the event's day where the program runs, not where the server is.
+    today = cohort_today(session, session.get(m.Cohort, event.cohort_id))
+    result = actions.check_in(session, event, body.email, today)
     session.commit()
     return result
 
@@ -477,10 +705,19 @@ def checkin(token: str, body: s.CheckinRequest, session: Session = Depends(get_s
 # ---- Forms (public: anyone with the link) ----
 
 
+def form_cohort(session: Session, form: m.RecordForm) -> m.Cohort:
+    """The cohort a form link collects for: its program's current one."""
+    program_id = session.get(m.RecordType, form.type_id).program_id
+    cohort = program_cohort(session, program_id)
+    if cohort is None:
+        raise HTTPException(status_code=404, detail="This form link isn't valid.")
+    return cohort
+
+
 @app.get("/api/f/{token}", response_model=s.PublicForm, **api)
-def form_info(token: str, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+def form_info(token: str, session: Session = Depends(get_session)):
     form = records.form_by_token(session, token)
-    program = session.get(m.Program, cohort.program_id)
+    program = session.get(m.Program, form_cohort(session, form).program_id)
     asked = {f.id: f for f in records.fields_of(session, form.type_id)}
     return s.PublicForm(
         title=form.title, description=form.description, program_name=program.name, roster=form.roster,
@@ -492,10 +729,9 @@ def form_info(token: str, session: Session = Depends(get_session), cohort: m.Coh
 
 
 @app.post("/api/f/{token}", response_model=s.FormResult, **api)
-def submit_form(
-    token: str, body: s.FormSubmission, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
-):
-    result = records.submit_form(session, cohort, records.form_by_token(session, token), body)
+def submit_form(token: str, body: s.FormSubmission, session: Session = Depends(get_session)):
+    form = records.form_by_token(session, token)
+    result = records.submit_form(session, form_cohort(session, form), form, body)
     session.commit()
     return result
 

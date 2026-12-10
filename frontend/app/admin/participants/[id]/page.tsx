@@ -11,7 +11,6 @@ import {
   RecordsSection,
   RequirementsSection,
   TeamSection,
-  fullStatus,
 } from "@/components/participant-sections";
 import { PageHeader } from "@/components/page-header";
 import { SectionBoard, type BoardLayout } from "@/components/section-board";
@@ -25,6 +24,7 @@ import {
   validateDraft,
   type ParticipantDraft,
 } from "@/lib/participant-draft";
+import { useParticipantStatus } from "@/lib/statuses";
 import { participantTimeline } from "@/lib/timeline";
 
 type SectionId =
@@ -82,12 +82,13 @@ export default function ParticipantPage({
   // Read after mount to avoid a server/client mismatch.
   useEffect(() => setLayout(loadLayout()), []);
 
-  // While editing, every section shows the draft applied to the data, so
-  // statuses update live before anything is saved.
+  // While editing, every section shows the draft applied to the data, and the
+  // backend previews the status it would give, before anything is saved.
   const view = useMemo(
     () => (draft ? applyDraft(data, id, draft) : data),
     [data, id, draft],
   );
+  const preview = useParticipantStatus(id, draft);
 
   const enrollment = view.enrollments.find((e) => e.id === id);
   const person =
@@ -96,8 +97,7 @@ export default function ParticipantPage({
     return <p className="text-muted-foreground">Participant not found.</p>;
   }
 
-  const status =
-    enrollment.status === "active" ? fullStatus(view, id) : undefined;
+  const status = enrollment.status === "active" ? preview.status : undefined;
   const update = (patch: Partial<ParticipantDraft>) =>
     setDraft((d) => (d ? { ...d, ...patch } : d));
 
@@ -131,7 +131,7 @@ export default function ParticipantPage({
     setError("");
   }
 
-  const section = { view, enrollment, draft, update };
+  const section = { view, enrollment, draft, update, status, updating: preview.updating };
 
   return (
     <>

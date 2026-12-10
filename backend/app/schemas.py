@@ -22,6 +22,12 @@ class CamelModel(BaseModel):
 # ---- Cohort data, as the frontend uses it ----
 
 
+class Organization(CamelModel):
+    id: str
+    name: str
+    timezone: str
+
+
 class Program(CamelModel):
     id: str
     name: str
@@ -429,9 +435,15 @@ class StaffMember(CamelModel):
 
 
 class CohortData(CamelModel):
+    # Left out of the sample file; the backend always sends it.
+    organization: Organization | None = None
     program: Program
     cohort: Cohort
     today: dt.date
+    # Set only for the demo organization, whose sample data can be reloaded.
+    demo: bool | None = None
+    # Every status, worked out on the server. Left out of the sample file and exports.
+    statuses: "Statuses | None" = None
     people: list[Person]
     enrollments: list[Enrollment]
     projects: list[Project]
@@ -462,6 +474,8 @@ class RequirementResult(CamelModel):
     status: Status
     reason: str
     excused: bool | None = None
+    # For deadlines that are done: the day it was handed in.
+    done_on: dt.date | None = None
 
 
 class RuleResult(CamelModel):
@@ -478,8 +492,29 @@ class SubjectStatus(CamelModel):
 
 
 class Statuses(CamelModel):
+    """Worked out on the server from the cohort it comes with; the frontend only shows these."""
+
     participants: dict[str, SubjectStatus]
     teams: dict[str, SubjectStatus]
+    # Record id -> flags from rules on its record type (records with none are left out).
+    records: dict[str, list[RuleResult]] = {}
+    # Calculation id -> subject id -> value; None when there's nothing to go on.
+    calculations: dict[str, dict[str, int | str | None]] = {}
+
+
+class WeekPoint(CamelModel):
+    """How the program stood at the end of one week."""
+
+    week: int
+    date: dt.date
+    # Share of participants on track for every participant requirement.
+    people_on_track: float
+    # Requirement id -> share of its participants or teams on track.
+    rules: dict[str, float]
+
+
+# CohortData mentions Statuses before it's defined.
+CohortData.model_rebuild()
 
 
 # ---- Requests ----
@@ -493,6 +528,13 @@ class AttendanceToggle(CamelModel):
 class CompletionToggle(CamelModel):
     requirement_id: str
     subject_id: str
+
+
+class ExemptionSet(CamelModel):
+    requirement_id: str
+    subject_id: str
+    excused: bool
+    reason: str | None = None
 
 
 class ParticipantDraft(CamelModel):
@@ -573,6 +615,7 @@ class ProfileIn(CamelModel):
 class Profile(ProfileIn):
     id: str
     role: str
+    email_verified: bool = True
 
 
 class PersonalItem(CamelModel):
@@ -606,6 +649,8 @@ class TeamMember(CamelModel):
     email: str
     role: str
     status: Literal["active", "invited", "expired"]
+    # False while they haven't confirmed their email; left out once they have.
+    email_verified: bool | None = None
 
 
 class InviteCreate(CamelModel):
@@ -640,3 +685,89 @@ class SetPassword(CamelModel):
 class LoginRequest(CamelModel):
     email: str
     password: str
+
+
+class SettingsPatch(CamelModel):
+    """Program settings a manager can change. Only the fields sent are changed."""
+
+    organization_name: str | None = None
+    program_name: str | None = None
+    cohort_name: str | None = None
+    start_date: dt.date | None = None
+    end_date: dt.date | None = None
+    timezone: str | None = None
+
+
+class TeamCreate(CamelModel):
+    id: str | None = None
+    name: str
+
+
+class TeamRename(CamelModel):
+    name: str
+
+
+class TeamMembers(CamelModel):
+    """Who's on a team now. Anyone left out leaves it; anyone added leaves their old team."""
+
+    enrollment_ids: list[str]
+
+
+class NewCohort(CamelModel):
+    """The next cohort of the program. Fields, partners and record types belong to
+    the program, so they carry over by themselves; these say what else to bring."""
+
+    name: str
+    start_date: dt.date
+    end_date: dt.date
+    copy_requirements: bool = True
+    copy_events: bool = False
+    # Enroll everyone still active in the current cohort.
+    carry_participants: bool = False
+
+
+class CohortSummary(CamelModel):
+    id: str
+    name: str
+    start_date: dt.date
+    end_date: dt.date
+    # The one the app shows and changes; the rest can only be looked at.
+    current: bool
+
+
+class ForgotPassword(CamelModel):
+    email: str
+
+
+class Handover(CamelModel):
+    user_id: str
+
+
+class DeleteOrganization(CamelModel):
+    """Both must match, so it can't happen by accident."""
+
+    organization_name: str
+    password: str
+
+
+class AuthOptions(CamelModel):
+    """What the sign-in and sign-up pages can offer."""
+
+    public_demo: bool
+
+
+Template = Literal["blank", "fellowship", "hackathon", "course"]
+
+
+class SignupRequest(CamelModel):
+    """A new organization: its first program, and the manager who runs it."""
+
+    organization_name: str
+    program_name: str
+    name: str
+    email: str
+    password: str
+    # The browser's time zone, like "America/Los_Angeles". Missing or unknown means UTC.
+    timezone: str | None = None
+    # Starting requirements and participant fields; blank means none.
+    template: Template = "blank"

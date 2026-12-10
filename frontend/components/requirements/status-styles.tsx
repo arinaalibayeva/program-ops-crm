@@ -1,13 +1,12 @@
 import type { Bucket } from "@/lib/requirement-insights";
 
-// One blue scale everywhere, like the pie charts: the darker, the more serious.
-// Deep navy = can no longer meet it, mid blue = at risk, pale blue = fine.
-// Words always sit beside the colour, so nobody has to rely on shade alone.
+// iOS status colours: red = can no longer meet it, orange = at risk, green = fine.
+// Words always sit beside the colour, so nobody has to rely on colour alone.
 
 export const SQUARE: Record<Bucket, string> = {
-  missing: "bg-ocean-900",
-  at_risk: "bg-ocean-500",
-  ok: "bg-ocean-200",
+  missing: "bg-bad",
+  at_risk: "bg-warn",
+  ok: "bg-good/45",
 };
 
 // Statuses are words, not badges: weight carries how serious it is.
@@ -24,9 +23,9 @@ export const CHIP: Record<Bucket, string> = {
 };
 
 export const TEXT: Record<Bucket, string> = {
-  missing: "text-ocean-900",
-  at_risk: "text-ocean-600",
-  ok: "text-ocean-700",
+  missing: "text-bad-ink",
+  at_risk: "text-warn-ink",
+  ok: "text-good-ink",
 };
 
 export const LABEL: Record<Bucket, string> = {

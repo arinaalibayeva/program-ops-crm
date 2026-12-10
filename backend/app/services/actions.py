@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from .. import schemas as s
+from ..snapshot import organization_of
 
 
 # Ids the browser picks so it can link to new things before the server answers.
@@ -101,22 +102,19 @@ def check_in(session: Session, event: m.Event, email: str, today: dt.date) -> s.
     if today > (event.end_date or event.date):
         return s.CheckinResult(status="closed")
 
-    person = session.scalars(
-        select(m.Person).where(func.lower(m.Person.email) == email.strip().lower())
+    # Only people in this event's cohort, so an email from another organization never matches.
+    found = session.execute(
+        select(m.Enrollment, m.Person)
+        .join(m.Person, m.Person.id == m.Enrollment.person_id)
+        .where(
+            m.Enrollment.cohort_id == event.cohort_id,
+            m.Enrollment.status == "active",
+            func.lower(m.Person.email) == email.strip().lower(),
+        )
     ).first()
-    enrollment = (
-        session.scalars(
-            select(m.Enrollment).where(
-                m.Enrollment.person_id == person.id,
-                m.Enrollment.cohort_id == event.cohort_id,
-                m.Enrollment.status == "active",
-            )
-        ).first()
-        if person
-        else None
-    )
-    if person is None or enrollment is None:
+    if found is None:
         return s.CheckinResult(status="not_found")
+    enrollment, person = found
 
     first_name = person.name.split(" ")[0]
     if session.get(m.Attendance, (event.id, enrollment.id)):
@@ -131,12 +129,33 @@ def check_in(session: Session, event: m.Event, email: str, today: dt.date) -> s.
 def toggle_completion(
     session: Session, cohort: m.Cohort, requirement_id: str, subject_id: str, today: dt.date
 ) -> None:
-    _requirement(session, cohort, requirement_id)
+    req = _requirement(session, cohort, requirement_id)
+    if not _subject_exists(session, cohort, req.scope, subject_id):
+        raise not_found(req.scope.capitalize())
     record = session.get(m.Completion, (requirement_id, subject_id))
     if record:
         session.delete(record)
     else:
         session.add(m.Completion(requirement_id=requirement_id, subject_id=subject_id, completed_at=today))
+
+
+def set_exemption(
+    session: Session, cohort: m.Cohort, requirement_id: str, subject_id: str, excused: bool, reason: str | None
+) -> None:
+    """Excuses a participant or team from one requirement, or takes the excuse back."""
+    req = _requirement(session, cohort, requirement_id)
+    if not _subject_exists(session, cohort, req.scope, subject_id):
+        raise not_found(req.scope.capitalize())
+    record = session.get(m.Exemption, (requirement_id, subject_id))
+    if not excused:
+        if record:
+            session.delete(record)
+        return
+    reason = (reason or "").strip()[:500] or None
+    if record:
+        record.reason = reason
+    else:
+        session.add(m.Exemption(requirement_id=requirement_id, subject_id=subject_id, reason=reason))
 
 
 def _validate_record_requirement(session: Session, cohort: m.Cohort, req: s.RequirementIn) -> None:
@@ -308,12 +327,12 @@ def _partner(session: Session, cohort: m.Cohort, partner_id: str) -> m.Partner:
     return p
 
 
-def _staff_id(session: Session, owner_id: str | None) -> str | None:
-    """Only people who can sign in to the CRM can look after something."""
+def _staff_id(session: Session, cohort: m.Cohort, owner_id: str | None) -> str | None:
+    """Only this organization's staff can look after something."""
     if owner_id is None:
         return None
     user = session.get(m.User, owner_id)
-    if user is None or user.role == "participant":
+    if user is None or user.role == "participant" or user.organization_id != organization_of(session, cohort):
         raise not_found("Staff member")
     return user.id
 
@@ -339,7 +358,7 @@ def add_partner(session: Session, cohort: m.Cohort, body: s.PartnerCreate) -> No
         m.Partner(
             id=given_id(session, m.Partner, body.id, "partner"), program_id=cohort.program_id, name=name,
             website=_website(body.website), description=(body.description or "").strip() or None,
-            owner_id=_staff_id(session, body.owner_id),
+            owner_id=_staff_id(session, cohort, body.owner_id),
         )
     )
 
@@ -357,7 +376,7 @@ def update_partner(session: Session, cohort: m.Cohort, partner_id: str, patch: s
     if "description" in fields:
         p.description = (patch.description or "").strip() or None
     if "owner_id" in fields:
-        p.owner_id = _staff_id(session, patch.owner_id)
+        p.owner_id = _staff_id(session, cohort, patch.owner_id)
 
 
 def add_contact(session: Session, cohort: m.Cohort, partner_id: str, body: s.PartnerContactCreate) -> None:
@@ -391,11 +410,109 @@ def set_project_partner(session: Session, cohort: m.Cohort, project_id: str, par
     project.partner_id = _partner(session, cohort, partner_id).id if partner_id else None
 
 
-def set_team_owner(session: Session, cohort: m.Cohort, team_id: str, owner_id: str | None) -> None:
+def add_team(session: Session, cohort: m.Cohort, body: s.TeamCreate) -> None:
+    """A team made by hand. Names are unique within the cohort, ignoring capitals."""
+    name = _team_name(session, cohort, body.name)
+    session.add(m.Team(id=given_id(session, m.Team, body.id, "team"), cohort_id=cohort.id, name=name))
+
+
+def _team(session: Session, cohort: m.Cohort, team_id: str) -> m.Team:
     team = session.get(m.Team, team_id)
     if team is None or team.cohort_id != cohort.id:
         raise not_found("Team")
-    team.owner_id = _staff_id(session, owner_id)
+    return team
+
+
+def _team_name(session: Session, cohort: m.Cohort, name: str, team_id: str | None = None) -> str:
+    """A cleaned-up name no other team in the cohort has, ignoring capitals."""
+    name = name.strip()
+    if not name:
+        raise bad_request("Enter a team name.")
+    if len(name) > 200:
+        raise bad_request("Keep the team name under 200 characters.")
+    taken = session.scalars(
+        select(m.Team).where(
+            m.Team.cohort_id == cohort.id, func.lower(m.Team.name) == name.lower(), m.Team.id != (team_id or "")
+        )
+    ).first()
+    if taken:
+        raise bad_request("There's already a team with this name.")
+    return name
+
+
+def set_team_owner(session: Session, cohort: m.Cohort, team_id: str, owner_id: str | None) -> None:
+    team = _team(session, cohort, team_id)
+    team.owner_id = _staff_id(session, cohort, owner_id)
+
+
+def rename_team(session: Session, cohort: m.Cohort, team_id: str, name: str) -> None:
+    team = _team(session, cohort, team_id)
+    team.name = _team_name(session, cohort, name, team.id)
+
+
+def set_team_members(session: Session, cohort: m.Cohort, team_id: str, enrollment_ids: list[str], today: dt.date) -> None:
+    """Makes these people the team's members. People taken off it leave today; people
+    added leave their old team today and join this one, so the history stays."""
+    team = _team(session, cohort, team_id)
+    wanted = set(enrollment_ids)
+    for enrollment_id in wanted:
+        if _enrollment(session, cohort, enrollment_id).status != "active":
+            raise bad_request("Only active participants can join a team.")
+    current = session.scalars(
+        select(m.TeamMembership).where(
+            m.TeamMembership.end_date.is_(None),
+            (m.TeamMembership.team_id == team.id) | m.TeamMembership.enrollment_id.in_(wanted),
+        )
+    ).all()
+    staying = set()
+    for membership in current:
+        if membership.team_id == team.id and membership.enrollment_id in wanted:
+            staying.add(membership.enrollment_id)
+        else:
+            _close(session, membership, today)
+    for enrollment_id in sorted(wanted - staying):
+        session.add(m.TeamMembership(enrollment_id=enrollment_id, team_id=team.id, start_date=today))
+
+
+def _close(session: Session, membership: m.TeamMembership, today: dt.date) -> None:
+    """Ends a membership today. One that started today never really happened, so it goes."""
+    if membership.start_date >= today:
+        session.delete(membership)
+    else:
+        membership.end_date = today
+
+
+def delete_team(session: Session, cohort: m.Cohort, team_id: str) -> None:
+    """Removes the team and everything about it: memberships, ticked and excused
+    requirements, notes, reminders and links from records. Its members stay in
+    the cohort without a team, and its project stays too."""
+    team = _team(session, cohort, team_id)
+    session.execute(delete(m.TeamMembership).where(m.TeamMembership.team_id == team.id))
+    session.execute(delete(m.Completion).where(m.Completion.subject_id == team.id))
+    session.execute(delete(m.Exemption).where(m.Exemption.subject_id == team.id))
+    session.execute(delete(m.Note).where(m.Note.subject_type == "team", m.Note.subject_id == team.id))
+    session.execute(delete(m.Nudge).where(m.Nudge.cohort_id == cohort.id, m.Nudge.subject_id == team.id))
+    _unlink(session, cohort, "team", team.id)
+    session.delete(team)
+
+
+def _unlink(session: Session, cohort: m.Cohort, link_to: str, target_id: str) -> None:
+    """Takes an event or team out of every record field that links to it."""
+    links = set(
+        session.scalars(select(m.RecordField.id).where(m.RecordField.type == "link", m.RecordField.link_to == link_to))
+    )
+    if not links:
+        return
+    for other in session.scalars(select(m.CustomRecord).where(m.CustomRecord.cohort_id == cohort.id)):
+        values = dict(other.values)
+        for key in links & values.keys():
+            value = values[key]
+            if isinstance(value, list) and target_id in value:
+                values[key] = [x for x in value if x != target_id]
+            elif value == target_id:
+                del values[key]
+        if values != other.values:
+            other.values = values
 
 
 # ---- Participants ----
@@ -431,7 +548,11 @@ def update_participant(
     if not EMAIL.match(email):
         raise bad_request("Enter a valid email.")
     taken = session.scalars(
-        select(m.Person).where(func.lower(m.Person.email) == email.lower(), m.Person.id != person.id)
+        select(m.Person).where(
+            m.Person.organization_id == person.organization_id,
+            func.lower(m.Person.email) == email.lower(),
+            m.Person.id != person.id,
+        )
     ).first()
     if taken:
         raise bad_request("Another person already uses this email.")
@@ -481,17 +602,60 @@ def update_participant(
         session.add(m.Exemption(requirement_id=requirement_id, subject_id=enrollment.id, reason=reason.strip() or None))
 
 
+def _valid_value(field: m.FieldDefinition, value: object) -> bool:
+    """Whether a value suits the field's type, like a number for a number field."""
+    if field.type == "checkbox":
+        return isinstance(value, bool)
+    if field.type == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if field.type == "multi_select":
+        return isinstance(value, list) and all(v in (field.options or []) for v in value)
+    if not isinstance(value, str):
+        return False
+    if field.type == "select":
+        return value in (field.options or [])
+    if field.type == "date":
+        try:
+            dt.date.fromisoformat(value)
+        except ValueError:
+            return False
+    return True
+
+
+def _imported_fields(fields: list[m.FieldDefinition], values: dict, who: str) -> dict:
+    """An imported person's field values: only this program's fields, each of the
+    right type, and every required one filled in."""
+    by_id = {f.id: f for f in fields}
+    kept = {k: v for k, v in values.items() if k in by_id and not _is_empty(v)}
+    for key, value in kept.items():
+        if not _valid_value(by_id[key], value):
+            raise bad_request(f"{who}: {by_id[key].label} isn't filled in the right way.")
+    missing = [f.label for f in fields if f.required and f.type != "checkbox" and f.id not in kept]
+    if missing:
+        raise bad_request(f"{who}: fill in {', '.join(missing)}.")
+    return kept
+
+
 def add_participants(session: Session, cohort: m.Cohort, rows: list[s.NewParticipant], today: dt.date) -> int:
-    """Adds people to the cohort, reusing a person record when the email exists
-    (a returning participant). Returns how many enrollments were created."""
+    """Adds people to the cohort, reusing the organization's person record when
+    the email exists (a returning participant). Returns how many enrollments were created."""
+    organization_id = organization_of(session, cohort)
+    fields = session.scalars(
+        select(m.FieldDefinition).where(
+            m.FieldDefinition.program_id == cohort.program_id, m.FieldDefinition.archived.is_(False)
+        )
+    ).all()
     added = 0
     for row in rows:
         name, email = row.name.strip(), row.email.strip()
         if not name or not EMAIL.match(email):
             raise bad_request(f"Each person needs a name and a valid email ({email or 'missing email'}).")
-        person = session.scalars(select(m.Person).where(func.lower(m.Person.email) == email.lower())).first()
+        field_values = _imported_fields(fields, row.fields or {}, name)
+        person = session.scalars(
+            select(m.Person).where(m.Person.organization_id == organization_id, func.lower(m.Person.email) == email.lower())
+        ).first()
         if person is None:
-            person = m.Person(id=new_id("person"), name=name, email=email)
+            person = m.Person(id=new_id("person"), organization_id=organization_id, name=name, email=email)
             session.add(person)
             session.flush()
         already = session.scalars(
@@ -501,7 +665,7 @@ def add_participants(session: Session, cohort: m.Cohort, rows: list[s.NewPartici
             continue
         enrollment = m.Enrollment(
             id=new_id("enr"), person_id=person.id, cohort_id=cohort.id, status="active",
-            joined_at=today, fields={k: v for k, v in (row.fields or {}).items() if not _is_empty(v)},
+            joined_at=today, fields=field_values,
         )
         session.add(enrollment)
         session.flush()
@@ -570,20 +734,7 @@ def delete_event(session: Session, cohort: m.Cohort, event_id: str) -> None:
     """Also removes its attendance, and unlinks records that point at it."""
     record = _event(session, cohort, event_id)
     session.execute(delete(m.Attendance).where(m.Attendance.event_id == record.id))
-    links = set(
-        session.scalars(select(m.RecordField.id).where(m.RecordField.type == "link", m.RecordField.link_to == "event"))
-    )
-    if links:
-        for other in session.scalars(select(m.CustomRecord).where(m.CustomRecord.cohort_id == cohort.id)):
-            values = dict(other.values)
-            for key in links & values.keys():
-                value = values[key]
-                if isinstance(value, list) and record.id in value:
-                    values[key] = [x for x in value if x != record.id]
-                elif value == record.id:
-                    del values[key]
-            if values != other.values:
-                other.values = values
+    _unlink(session, cohort, "event", record.id)
     session.delete(record)
 
 

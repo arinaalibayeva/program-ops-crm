@@ -7,7 +7,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "sqlite:///./dev.db"
-    # Fixed "today" so the sample cohort always looks the same. None uses the real date.
+    # Fixed "today" for the demo organization only, so the sample cohort always
+    # looks the same. None gives the demo the real date too. Every other
+    # organization always uses the real date in its own time zone (see clock.py).
     demo_today: date | None = date(2026, 10, 19)
     allow_reset: bool = True
     # Send the sign-in cookie over HTTPS only. Turn on wherever the site is hosted.
@@ -15,9 +17,25 @@ class Settings(BaseSettings):
     # Off: nobody signs in and every request acts as the program manager, so
     # the hosted demo opens straight on the dashboard. Turn on to require it.
     require_sign_in: bool = False
+    # Lets anyone open the demo organization from the sign-up page, signed in
+    # as a "Demo visitor" admin. Visitors can see and change the sample data
+    # and the demo's staff list, so only turn it on where that's fine.
+    public_demo: bool = False
 
-    def today(self) -> date:
-        return self.demo_today or date.today()
+    # Sign-ups and reset emails allowed from one computer every 15 minutes.
+    attempt_limit: int = 5
+
+    # Where the site is, for links in emails.
+    site_url: str = "http://localhost:3000"
+    # Email. With no SMTP host, emails are written to the server's log instead
+    # of being sent, which is enough to try things on your own computer.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str = "Program Ops <no-reply@localhost>"
+    # Without SMTP, also add each email to this file. The browser tests read links from it.
+    mail_file: str | None = None
 
 
 settings = Settings()

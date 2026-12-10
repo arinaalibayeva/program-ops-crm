@@ -37,6 +37,7 @@ import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
 import { useCalendarEvents } from "@/lib/calendar";
 import { useCohort } from "@/lib/store";
+import { timesAreIn } from "@/lib/time";
 import {
   EVENT_CATEGORY_LABELS,
   MAX_REPEATS,
@@ -77,6 +78,7 @@ export default function EventsPage() {
     <>
       <PageHeader
         title="Calendar"
+        description={timesAreIn(data.organization?.timezone)}
         actions={
           <>
             <div
@@ -243,7 +245,7 @@ function NewEventDialog() {
         if (!next) reset();
       }}
     >
-      <DialogTrigger render={<Button />}>
+      <DialogTrigger render={<Button />} data-tour="new-event">
         <Plus />
         New event
       </DialogTrigger>

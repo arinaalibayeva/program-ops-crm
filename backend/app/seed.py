@@ -1,7 +1,9 @@
-"""Loads the sample cohort into the database.
+"""Loads the sample cohort into the database, as the demo organization's data.
 
-    python -m app.seed          # only if the database is empty
-    python -m app.seed --reset  # wipe everything and reload
+    python -m app.seed          # only if the demo organization has no data yet
+    python -m app.seed --reset  # wipe the demo organization's data and reload it
+
+Other organizations' data is never touched.
 """
 
 import datetime as dt
@@ -18,23 +20,61 @@ from .schemas import CohortData
 
 SAMPLE = Path(__file__).parent / "sample" / "cohort.json"
 
-# Children before parents, so foreign keys allow the deletes. Accounts and
-# sessions aren't sample data, so resetting leaves them alone.
-TABLES = [
-    m.Rule, m.Calculation, m.RecordForm, m.CustomRecord, m.RecordField, m.RecordType,
-    m.Nudge, m.Note, m.Attendance, m.Completion, m.Exemption, m.TeamMembership, m.Event, m.Requirement,
-    m.Enrollment, m.Team, m.Project, m.PartnerContact, m.Partner, m.Person, m.FieldDefinition,
-    m.Cohort, m.Program,
-]
 
 
 def load_sample() -> CohortData:
     return CohortData.model_validate(json.loads(SAMPLE.read_text()))
 
 
-def clear(session: Session) -> None:
-    for table in TABLES:
-        session.execute(delete(table))
+def ensure_demo_org(session: Session) -> None:
+    if session.get(m.Organization, m.DEMO_ORG_ID) is None:
+        session.add(m.Organization(id=m.DEMO_ORG_ID, name=m.DEMO_ORG_NAME))
+        session.flush()
+
+
+def clear(session: Session, organization_id: str = m.DEMO_ORG_ID) -> None:
+    """Deletes one organization's programs and everything in them, children
+    before parents so foreign keys allow it. Accounts and sessions aren't
+    sample data, so they stay."""
+    programs = select(m.Program.id).where(m.Program.organization_id == organization_id)
+    cohorts = select(m.Cohort.id).where(m.Cohort.program_id.in_(programs))
+    types = select(m.RecordType.id).where(m.RecordType.program_id.in_(programs))
+    calcs = select(m.Calculation.id).where(m.Calculation.program_id.in_(programs))
+    events = select(m.Event.id).where(m.Event.cohort_id.in_(cohorts))
+    requirements = select(m.Requirement.id).where(m.Requirement.cohort_id.in_(cohorts))
+    enrollments = select(m.Enrollment.id).where(m.Enrollment.cohort_id.in_(cohorts))
+    teams = select(m.Team.id).where(m.Team.cohort_id.in_(cohorts))
+    partners = select(m.Partner.id).where(m.Partner.program_id.in_(programs))
+    for statement in [
+        delete(m.Rule).where(m.Rule.calculation_id.in_(calcs)),
+        delete(m.Calculation).where(m.Calculation.id.in_(calcs)),
+        delete(m.RecordForm).where(m.RecordForm.type_id.in_(types)),
+        delete(m.CustomRecord).where(m.CustomRecord.type_id.in_(types) | m.CustomRecord.cohort_id.in_(cohorts)),
+        delete(m.RecordField).where(m.RecordField.type_id.in_(types)),
+        delete(m.RecordType).where(m.RecordType.id.in_(types)),
+        delete(m.Nudge).where(m.Nudge.cohort_id.in_(cohorts)),
+        delete(m.Note).where(
+            ((m.Note.subject_type == "participant") & m.Note.subject_id.in_(enrollments))
+            | ((m.Note.subject_type == "team") & m.Note.subject_id.in_(teams))
+            | ((m.Note.subject_type == "partner") & m.Note.subject_id.in_(partners))
+        ),
+        delete(m.Attendance).where(m.Attendance.event_id.in_(events)),
+        delete(m.Completion).where(m.Completion.requirement_id.in_(requirements)),
+        delete(m.Exemption).where(m.Exemption.requirement_id.in_(requirements)),
+        delete(m.TeamMembership).where(m.TeamMembership.team_id.in_(teams)),
+        delete(m.Event).where(m.Event.id.in_(events)),
+        delete(m.Requirement).where(m.Requirement.id.in_(requirements)),
+        delete(m.Enrollment).where(m.Enrollment.id.in_(enrollments)),
+        delete(m.Team).where(m.Team.id.in_(teams)),
+        delete(m.Project).where(m.Project.cohort_id.in_(cohorts)),
+        delete(m.PartnerContact).where(m.PartnerContact.partner_id.in_(partners)),
+        delete(m.Partner).where(m.Partner.id.in_(partners)),
+        delete(m.Person).where(m.Person.organization_id == organization_id),
+        delete(m.FieldDefinition).where(m.FieldDefinition.program_id.in_(programs)),
+        delete(m.Cohort).where(m.Cohort.id.in_(cohorts)),
+        delete(m.Program).where(m.Program.id.in_(programs)),
+    ]:
+        session.execute(statement)
 
 
 def add_sample_staff(session: Session, data: CohortData) -> None:
@@ -42,11 +82,19 @@ def add_sample_staff(session: Session, data: CohortData) -> None:
     they're only added once. With no password, nobody can sign in as them until
     a manager sends them a link from Team access. The sample manager is added
     only when there's no manager yet, so the site works with sign-in off."""
-    has_manager = session.scalars(select(m.User).where(m.User.role == "manager")).first() is not None
+    has_manager = (
+        session.scalars(
+            select(m.User).where(m.User.organization_id == m.DEMO_ORG_ID, m.User.role == "manager")
+        ).first()
+        is not None
+    )
     for person in data.staff:
         if (person.role != "manager" or not has_manager) and session.get(m.User, person.id) is None:
             session.add(
-                m.User(id=person.id, name=person.name, email=person.email, role=person.role, job_title=person.job_title)
+                m.User(
+                    id=person.id, organization_id=m.DEMO_ORG_ID, name=person.name, email=person.email,
+                    role=person.role, job_title=person.job_title,
+                )
             )
     session.flush()
 
@@ -58,10 +106,14 @@ def seed(session: Session, data: CohortData) -> None:
     def at(i: int) -> dt.datetime:
         return base + dt.timedelta(seconds=i)
 
-    session.add(m.Program(id=data.program.id, name=data.program.name))
+    ensure_demo_org(session)
+    session.add(m.Program(id=data.program.id, organization_id=m.DEMO_ORG_ID, name=data.program.name))
     c = data.cohort
     session.add(m.Cohort(id=c.id, program_id=c.program_id, name=c.name, start_date=c.start_date, end_date=c.end_date))
-    session.add_all(m.Person(id=p.id, name=p.name, email=p.email, created_at=at(i)) for i, p in enumerate(data.people))
+    session.add_all(
+        m.Person(id=p.id, organization_id=m.DEMO_ORG_ID, name=p.name, email=p.email, created_at=at(i))
+        for i, p in enumerate(data.people)
+    )
     session.add_all(
         m.Enrollment(
             id=e.id, person_id=e.person_id, cohort_id=e.cohort_id, status=e.status,
@@ -213,7 +265,7 @@ def main() -> None:
     with SessionLocal() as session:
         if "--reset" in sys.argv:
             reset(session)
-        elif session.scalars(select(m.Program)).first() is None:
+        elif session.scalars(select(m.Program).where(m.Program.organization_id == m.DEMO_ORG_ID)).first() is None:
             seed(session, load_sample())
         else:
             print("Database already has data; use --reset to reload the sample.")

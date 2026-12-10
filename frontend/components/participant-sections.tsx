@@ -18,17 +18,12 @@ import { activeFields, formatFieldValue } from "@/lib/fields";
 import { formatDate } from "@/lib/format";
 import type { ParticipantDraft } from "@/lib/participant-draft";
 import { partnerOfTeam } from "@/lib/partners";
-import { evaluateRules, incomingLinks, withRules } from "@/lib/records";
-import { attendanceSummary, currentTeamId, participantStatus } from "@/lib/requirements";
+import { incomingLinks } from "@/lib/records";
+import { attendanceSummary, currentTeamId } from "@/lib/requirements";
 import { staffName } from "@/lib/staff";
 import { useCohort } from "@/lib/store";
-import type { CohortData, Enrollment } from "@/lib/types";
+import type { CohortData, Enrollment, SubjectStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-/** Requirements and flags together, so this page agrees with Today. */
-export function fullStatus(view: CohortData, enrollmentId: string) {
-  return withRules(participantStatus(view, enrollmentId), evaluateRules(view, "participant", enrollmentId));
-}
 
 /** What each section needs. `draft` is only set in edit mode. */
 export interface SectionProps {
@@ -36,9 +31,13 @@ export interface SectionProps {
   enrollment: Enrollment;
   draft?: ParticipantDraft;
   update: (patch: Partial<ParticipantDraft>) => void;
+  /** From the backend: saved, or its preview of the draft in edit mode. */
+  status?: SubjectStatus;
+  /** True while the backend works out the status for the latest edit. */
+  updating?: boolean;
 }
 
-export function RequirementsSection({ view, enrollment, draft, update }: SectionProps) {
+export function RequirementsSection({ view, enrollment, draft, update, status, updating }: SectionProps) {
   if (enrollment.status !== "active") {
     return (
       <Card>
@@ -51,7 +50,7 @@ export function RequirementsSection({ view, enrollment, draft, update }: Section
       </Card>
     );
   }
-  const status = fullStatus(view, enrollment.id);
+  if (!status) return null;
   if (!draft) return <StatusCard subjectId={enrollment.id} status={status} />;
 
   function setCompleted(requirementId: string, date: string | undefined) {
@@ -74,7 +73,7 @@ export function RequirementsSection({ view, enrollment, draft, update }: Section
         <CardTitle>Requirements</CardTitle>
       </CardHeader>
       <CardContent className="px-0">
-        <ul className="divide-y">
+        <ul className={cn("divide-y transition-opacity", updating && "opacity-60")} aria-busy={updating}>
           {view.requirements
             .filter((r) => r.scope === "participant")
             .map((req) => {
@@ -241,7 +240,7 @@ export function AttendanceSection({ view, enrollment, draft, update }: SectionPr
                       didAttend ? "text-muted-foreground" : "font-medium",
                     )}
                   >
-                    {!didAttend && <span className="size-1.5 rounded-full bg-ocean-900" />}
+                    {!didAttend && <span className="size-1.5 rounded-full bg-bad" />}
                     {didAttend ? "Present" : "Absent"}
                   </span>
                 )}

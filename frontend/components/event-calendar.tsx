@@ -14,6 +14,7 @@ import {
 } from "@/lib/events";
 import { formatDate, initials } from "@/lib/format";
 import { useCohort } from "@/lib/store";
+import { minutesNowIn } from "@/lib/time";
 import type { ProgramEvent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -449,16 +450,15 @@ function TimeGrid({
   onOpen: OpenEvent;
 }) {
   const [now, setNow] = useState<number>();
+  // The time where the program runs, so the line matches the program's "today".
+  const timezone = useCohort().data.organization?.timezone;
 
   useEffect(() => {
-    const tick = () => {
-      const date = new Date();
-      setNow(date.getHours() * 60 + date.getMinutes());
-    };
+    const tick = () => setNow(minutesNowIn(timezone));
     tick();
     const timer = setInterval(tick, 60_000);
     return () => clearInterval(timer);
-  }, []);
+  }, [timezone]);
 
   const shown = events.filter((e) => days.some((d) => onDay(e, d)));
   const timed = shown.filter(isTimed);

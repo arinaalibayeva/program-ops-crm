@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Link2, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Crown, Link2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -17,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
-import { USE_BACKEND, api } from "@/lib/api";
+import { api } from "@/lib/api";
 import { initials } from "@/lib/format";
 import { useProfile } from "@/lib/profile";
 import {
@@ -42,6 +43,7 @@ export default function AccessPage() {
   const [link, setLink] = useState<InviteLink>();
   const [linkOpen, setLinkOpen] = useState(false);
   const [confirming, setConfirming] = useState<string>();
+  const [handingOver, setHandingOver] = useState<TeamMember>();
 
   const load = useCallback(() => {
     api<TeamMember[]>("/team")
@@ -50,7 +52,7 @@ export default function AccessPage() {
   }, []);
 
   useEffect(() => {
-    if (USE_BACKEND) load();
+    load();
   }, [load]);
 
   /** Runs a change, shows any refusal, and keeps the list current. */
@@ -62,6 +64,18 @@ export default function AccessPage() {
       setError((e as Error).message);
     }
     setConfirming(undefined);
+  }
+
+  /** You become a team member, so the page reloads to show what you can do now. */
+  async function handOver(member: TeamMember) {
+    setError(undefined);
+    try {
+      await api("/team/handover", { body: { userId: member.id } });
+      window.location.reload();
+    } catch (e) {
+      setError((e as Error).message);
+      setHandingOver(undefined);
+    }
   }
 
   async function newLink(member: TeamMember) {
@@ -96,122 +110,138 @@ export default function AccessPage() {
         }
       />
 
-      {!USE_BACKEND ? (
-        <p className="text-sm text-muted-foreground">
-          Invitations need the backend to be running.
-        </p>
-      ) : (
-        <>
-          {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
-          <Card className="max-w-4xl py-0">
-            <ul className="divide-y">
-              {members?.map((member) => (
-                <li
-                  key={member.id}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
-                >
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
-                    {initials(member.name)}
+      <>
+        {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
+        <Card className="max-w-4xl py-0">
+          <ul className="divide-y">
+            {members?.map((member) => (
+              <li
+                key={member.id}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
+              >
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
+                  {initials(member.name)}
+                </div>
+                <div className="min-w-0 flex-1 basis-48">
+                  <div className="truncate text-sm font-medium">
+                    {member.name}
+                    {member.email === profile?.email && (
+                      <span className="font-normal text-muted-foreground">
+                        {" "}
+                        (you)
+                      </span>
+                    )}
                   </div>
-                  <div className="min-w-0 flex-1 basis-48">
-                    <div className="truncate text-sm font-medium">
-                      {member.name}
-                      {member.email === profile?.email && (
-                        <span className="font-normal text-muted-foreground">
-                          {" "}
-                          (you)
-                        </span>
-                      )}
-                    </div>
-                    <div className="truncate text-xs text-muted-foreground">
-                      {member.email} · {STATUS_LABELS[member.status]}
-                    </div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {member.email} · {STATUS_LABELS[member.status]}
                   </div>
-                  {isManager ? (
-                    <NativeSelect
-                      aria-label={`Role for ${member.name}`}
-                      value={member.role}
-                      onChange={(e) =>
-                        change(() =>
-                          api(`/team/${member.id}`, {
-                            method: "PATCH",
-                            body: { role: e.target.value as TeamRole },
-                          }),
-                        )
-                      }
-                    >
-                      {Object.entries(ROLE_LABELS).map(([role, label]) => (
-                        <option key={role} value={role}>
-                          {label}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">
-                      {ROLE_LABELS[member.role]}
-                    </span>
-                  )}
-                  {isManager && (
-                    <div className="flex items-center gap-1">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => newLink(member)}
-                      >
-                        <Link2 />{" "}
-                        {member.status === "active" ? "Reset link" : "New link"}
+                </div>
+                {isManager ? (
+                  <NativeSelect
+                    aria-label={`Role for ${member.name}`}
+                    value={member.role}
+                    onChange={(e) =>
+                      change(() =>
+                        api(`/team/${member.id}`, {
+                          method: "PATCH",
+                          body: { role: e.target.value as TeamRole },
+                        }),
+                      )
+                    }
+                  >
+                    {Object.entries(ROLE_LABELS).map(([role, label]) => (
+                      <option key={role} value={role}>
+                        {label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                ) : (
+                  <span className="text-sm text-muted-foreground">
+                    {ROLE_LABELS[member.role]}
+                  </span>
+                )}
+                {isManager && (
+                  <div className="flex items-center gap-1">
+                    {member.email !== profile?.email && member.status === "active" && (
+                      <Button size="sm" variant="ghost" onClick={() => setHandingOver(member)}>
+                        <Crown /> Hand over
                       </Button>
-                      {member.email !== profile?.email &&
-                        (confirming === member.id ? (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() =>
-                                change(() =>
-                                  api(`/team/${member.id}`, {
-                                    method: "DELETE",
-                                  }),
-                                )
-                              }
-                            >
-                              Remove
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setConfirming(undefined)}
-                            >
-                              Keep
-                            </Button>
-                          </>
-                        ) : (
+                    )}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => newLink(member)}
+                    >
+                      <Link2 />{" "}
+                      {member.status === "active" ? "Reset link" : "New link"}
+                    </Button>
+                    {member.email !== profile?.email &&
+                      (confirming === member.id ? (
+                        <>
                           <Button
-                            size="icon-sm"
-                            variant="ghost"
-                            aria-label={`Remove ${member.name}`}
-                            onClick={() => setConfirming(member.id)}
+                            size="sm"
+                            variant="destructive"
+                            onClick={() =>
+                              change(() =>
+                                api(`/team/${member.id}`, {
+                                  method: "DELETE",
+                                }),
+                              )
+                            }
                           >
-                            <Trash2 />
+                            Remove
                           </Button>
-                        ))}
-                    </div>
-                  )}
-                </li>
-              ))}
-              {!members && (
-                <li className="px-4 py-6 text-sm text-muted-foreground">
-                  Loading…
-                </li>
-              )}
-            </ul>
-          </Card>
-          <p className="mt-3 max-w-4xl text-xs text-muted-foreground">
-            Managers can invite and remove people. Team members can use the
-            whole CRM.
-          </p>
-        </>
-      )}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setConfirming(undefined)}
+                          >
+                            Keep
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label={`Remove ${member.name}`}
+                          onClick={() => setConfirming(member.id)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      ))}
+                  </div>
+                )}
+              </li>
+            ))}
+            {!members && (
+              <li className="px-4 py-6 text-sm text-muted-foreground">
+                Loading…
+              </li>
+            )}
+          </ul>
+        </Card>
+        <p className="mt-3 max-w-4xl text-xs text-muted-foreground">
+          Managers can invite and remove people. Team members can use the
+          whole CRM. To leave the program, hand over to someone first.
+        </p>
+        <Dialog open={Boolean(handingOver)} onOpenChange={(open) => !open && setHandingOver(undefined)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Hand over to {handingOver?.name}?</DialogTitle>
+              <DialogDescription>
+                {handingOver?.name} becomes a manager and you become a team member. You&apos;ll keep using the
+                whole CRM, but only managers can invite people, change roles and change program settings.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setHandingOver(undefined)}>
+                Cancel
+              </Button>
+              <Button onClick={() => handingOver && handOver(handingOver)}>Hand over</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </>
 
       <Dialog open={inviting} onOpenChange={setInviting}>
         <DialogContent>

@@ -69,18 +69,18 @@ function ByOwner({ data, rows }: { data: CohortData; rows: SubjectRow[] }) {
                 aria-label={`${name}: ${c.ok} on track${problems ? `, ${problems}` : ""}`}
               >
                 <i
-                  className="block h-full bg-ocean-200"
+                  className="block h-full bg-good/45"
                   style={{ width: pct(c.ok) }}
                 />
                 {c.atRisk > 0 && (
                   <i
-                    className="block h-full bg-ocean-500"
+                    className="block h-full bg-warn"
                     style={{ width: pct(c.atRisk) }}
                   />
                 )}
                 {c.missing > 0 && (
                   <i
-                    className="block h-full bg-ocean-900"
+                    className="block h-full bg-bad"
                     style={{ width: pct(c.missing) }}
                   />
                 )}
@@ -88,7 +88,7 @@ function ByOwner({ data, rows }: { data: CohortData; rows: SubjectRow[] }) {
               <span />
               <span className="text-[11px] text-muted-foreground">
                 {problems || (
-                  <span className="text-ocean-700">✓ all {c.total} fine</span>
+                  <span className="text-good-ink">✓ all {c.total} fine</span>
                 )}
               </span>
             </li>
@@ -103,7 +103,7 @@ function Trend({ req, history }: { req: Requirement; history: WeekPoint[] }) {
   const points = history.map((p) => ({
     week: p.week,
     date: p.date,
-    v: p.rules.get(req.id) ?? 1,
+    v: p.rules[req.id] ?? 1,
   }));
   if (points.length < 2) return null;
 

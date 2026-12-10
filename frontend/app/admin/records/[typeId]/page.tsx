@@ -22,11 +22,11 @@ import { RecordDialog } from "@/components/records/record-dialog";
 import { sortRecords } from "@/components/records/related";
 import { worstStatus } from "@/lib/requirements";
 import {
-  evaluateRules,
   formatRecordValue,
   recordTitle,
   typeById,
 } from "@/lib/records";
+import { ruleFlags } from "@/lib/statuses";
 import { useCohort } from "@/lib/store";
 
 const MAX_COLUMNS = 5;
@@ -145,7 +145,7 @@ export default function RecordListPage({
           </TableHeader>
           <TableBody>
             {rows.map((r) => {
-              const flags = hasRules ? evaluateRules(data, type.id, r.id) : [];
+              const flags = hasRules ? ruleFlags(data, type.id, r.id) : [];
               return (
                 <TableRow
                   key={r.id}

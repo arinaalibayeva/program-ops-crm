@@ -110,7 +110,7 @@ function RuleRow({
       <div className="flex items-start justify-between gap-2">
         <span className="text-sm font-semibold">{req.name}</span>
         {clean ? (
-          <span className="shrink-0 text-xs font-semibold text-ocean-700 tabular-nums">
+          <span className="shrink-0 text-xs font-semibold text-good-ink tabular-nums">
             ✓ {c.total}
           </span>
         ) : (

@@ -7,10 +7,11 @@ import { Card } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { bucketOf, ruleRows, type Bucket } from "@/lib/requirement-insights";
+import { emailOf, reminderHref } from "@/lib/reminders";
 import { activeMembers } from "@/lib/requirements";
 import { staffName } from "@/lib/staff";
 import { useCohort } from "@/lib/store";
-import type { CohortData, Requirement } from "@/lib/types";
+import type { Requirement } from "@/lib/types";
 import { Pill, LABEL } from "@/components/requirements/status-styles";
 
 const SHOWN = 8;
@@ -26,13 +27,6 @@ interface Problem {
   req?: Requirement;
   subjectId: string;
   emails: string[];
-}
-
-function emailOf(data: CohortData, enrollmentId: string): string | undefined {
-  const personId = data.enrollments.find(
-    (e) => e.id === enrollmentId,
-  )?.personId;
-  return data.people.find((p) => p.id === personId)?.email;
 }
 
 /** Every problem the rules found, grouped by team, worst teams first, each with a next step. */
@@ -118,8 +112,12 @@ export function Attention({ className }: { className?: string }) {
           {teams.length} teams
         </span>
       </div>
-      {teams.length === 0 && (
-        <p className="text-sm text-ocean-700">✓ Every team is on track.</p>
+      {data.teams.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Nothing yet. Teams that are falling behind will show here once you&apos;ve added participants.
+        </p>
+      ) : (
+        teams.length === 0 && <p className="text-sm text-good-ink">✓ Every team is on track.</p>
       )}
       <ul className="space-y-2">
         {shown.map(({ team, problems }) => (
@@ -163,9 +161,7 @@ export function Attention({ className }: { className?: string }) {
                   ) : p.emails.length > 0 ? (
                     <span className="col-start-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 sm:col-start-auto sm:flex-col sm:items-end">
                       <a
-                        href={`mailto:${p.emails.length === 1 ? p.emails[0] : `?bcc=${p.emails.join(",")}`}${
-                          p.emails.length === 1 ? "?" : "&"
-                        }subject=${encodeURIComponent(`Reminder: ${p.req?.name ?? "CCP"}`)}&body=${encodeURIComponent(p.reason)}`}
+                        href={reminderHref(p.emails, `Reminder: ${p.req?.name ?? "CCP"}`, p.reason)}
                         onClick={() => addNudge(p.subjectId, p.req?.id)}
                         className={buttonVariants({
                           size: "xs",
