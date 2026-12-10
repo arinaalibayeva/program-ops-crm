@@ -244,6 +244,19 @@ def test_a_partner_event_after_the_nudge_counts_as_contact(client, session_facto
     assert next(n for n in cohort(client)["nudges"] if n["id"] == nudge_id)["outcome"] == "resolved"
 
 
+# ---- Timelines ----
+
+
+def test_old_history_still_reaches_timelines(client, session_factory):
+    data = cohort(client)
+    with session_factory() as session:
+        cohort_id = session.scalars(select(m.Cohort.id)).first()
+        session.add(m.Activity(id="act-old", cohort_id=cohort_id, subject_type="team", subject_id=data["teams"][0]["id"],
+                               kind="status", text="Long ago", on=dt.date(2026, 6, 1)))
+        session.commit()
+    assert any(a["id"] == "act-old" for a in cohort(client)["activities"])
+
+
 # ---- Opening the cohort ----
 
 
