@@ -360,6 +360,13 @@ def test_a_save_returns_the_same_statuses_as_a_fresh_look(client):
     assert next(r for r in fresh["statuses"]["teams"][team_id]["results"] if r["requirementId"] == req_id)["status"] == "met"
 
 
+def test_opening_also_brings_google_up_to_date(client, monkeypatch):
+    seen = []
+    monkeypatch.setattr(google_calendar, "sync_quietly", lambda session, program_id: seen.append(program_id))
+    cohort(client)
+    assert seen
+
+
 def test_lock_is_a_no_op_on_sqlite(session_factory):
     with session_factory() as session:
         deps.lock(session, session.scalars(select(m.Cohort)).first())

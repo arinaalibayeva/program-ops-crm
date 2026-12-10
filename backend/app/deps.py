@@ -140,6 +140,8 @@ def opened(session: Session, cohort: m.Cohort) -> s.CohortData:
             session.rollback()
             log.warning("Carrying cohort %s forward clashed with another request; showing it as it is", cohort.id)
             data = with_statuses(session, cohort)
+    # Events changed outside the app's own saves, like a reloaded sample, reach Google too.
+    google_calendar.sync_quietly(session, cohort.program_id)
     return data
 
 
