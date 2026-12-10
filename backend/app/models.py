@@ -240,7 +240,7 @@ class Nudge(Base):
     # once the problem is gone, or marks it escalated when the date passes.
     follow_up_on: Mapped[dt.date | None] = mapped_column(Date)
     resolved_on: Mapped[dt.date | None] = mapped_column(Date)
-    outcome: Mapped[str | None]  # resolved | escalated
+    outcome: Mapped[str | None]  # resolved | escalated | replaced
 
 
 class Note(Base):

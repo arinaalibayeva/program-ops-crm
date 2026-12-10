@@ -6,7 +6,9 @@
   timelines and "since yesterday" read.
 * A nudge waits for its follow-up date. When the problem it was about is
   gone, it's closed as resolved; when the date passes first, it's marked
-  escalated, which moves it up the Today list.
+  escalated, which moves it up the Today list. A partner has no status, so a
+  nudge to a partner counts as sorted once there's contact after it: a note
+  about the partner or one of its events.
 
 sweep() does all of this. It runs when the cohort is opened and after every
 saved change, and only writes when something actually changed. Callers hold
@@ -123,6 +125,25 @@ def _note_status_changes(session: Session, cohort: m.Cohort, data: s.CohortData)
     return changed
 
 
+def _partner_heard_from(session: Session, cohort: m.Cohort, partner_id: str, after: dt.date, today: dt.date) -> bool:
+    """Contact with a partner after a nudge: a note about it, or one of its events held since."""
+    note = session.scalars(
+        select(m.Note.id).where(
+            m.Note.subject_type == "partner", m.Note.subject_id == partner_id,
+            m.Note.created_at >= dt.datetime.combine(after + dt.timedelta(days=1), dt.time(), dt.timezone.utc),
+        )
+    ).first()
+    if note is not None:
+        return True
+    event = session.scalars(
+        select(m.Event.id).where(
+            m.Event.cohort_id == cohort.id, m.Event.partner_id == partner_id,
+            m.Event.date > after, m.Event.date <= today,
+        )
+    ).first()
+    return event is not None
+
+
 def _follow_up_nudges(session: Session, cohort: m.Cohort, data: s.CohortData) -> bool:
     statuses = data.statuses
     if statuses is None:
@@ -137,7 +158,9 @@ def _follow_up_nudges(session: Session, cohort: m.Cohort, data: s.CohortData) ->
         )
         status = statuses.participants.get(nudge.subject_id) or statuses.teams.get(nudge.subject_id)
         ok: bool | None = None
-        if status is not None:
+        if kind == "partner":
+            ok = _partner_heard_from(session, cohort, nudge.subject_id, nudge.sent_on, data.today)
+        elif status is not None:
             ok = (
                 _requirement_ok(status, nudge.requirement_id)
                 if nudge.requirement_id

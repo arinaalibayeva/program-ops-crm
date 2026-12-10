@@ -192,6 +192,58 @@ def test_replacing_links_needs_staff(anonymous):
     assert anonymous.post("/api/teams/team-1/new-link").status_code == 401
 
 
+# ---- Nudges ----
+
+
+def test_a_new_nudge_replaces_the_open_one(client):
+    data = cohort(client)
+    team_id, req_id = a_team_deadline(data, flagged=True)
+    client.post("/api/nudges", json={"subjectId": team_id, "requirementId": req_id})
+    first = next(n for n in cohort(client)["nudges"] if n["subjectId"] == team_id and not n.get("resolvedOn"))
+    client.post("/api/nudges", json={"subjectId": team_id, "requirementId": req_id})
+    nudges = [n for n in cohort(client)["nudges"] if n["subjectId"] == team_id and n["requirementId"] == req_id]
+    assert next(n for n in nudges if n["id"] == first["id"])["outcome"] == "replaced"
+    assert len([n for n in nudges if not n.get("resolvedOn")]) == 1
+
+
+def test_a_partner_nudge_closes_once_there_is_contact(client, session_factory):
+    data = cohort(client)
+    partner = data["partners"][0]["id"]
+    client.post("/api/nudges", json={"subjectId": partner})
+    nudge = next(n for n in cohort(client)["nudges"] if n["subjectId"] == partner and not n.get("resolvedOn"))
+    # The day it's sent doesn't count as hearing back.
+    assert not next(n for n in cohort(client)["nudges"] if n["id"] == nudge["id"]).get("resolvedOn")
+
+    # A note about the partner, after the nudge.
+    with session_factory() as session:
+        session.get(m.Nudge, nudge["id"]).sent_on = dt.date.fromisoformat(data["today"]) - dt.timedelta(days=2)
+        session.commit()
+    client.post("/api/notes", json={"subjectType": "partner", "subjectId": partner, "body": "They called back."})
+    closed = next(n for n in cohort(client)["nudges"] if n["id"] == nudge["id"])
+    assert closed["outcome"] == "resolved"
+
+
+def test_a_partner_event_after_the_nudge_counts_as_contact(client, session_factory):
+    data = cohort(client)
+    today = dt.date.fromisoformat(data["today"])
+    partner = data["partners"][1]["id"]
+    client.post("/api/nudges", json={"subjectId": partner})
+    nudge_id = next(n["id"] for n in cohort(client)["nudges"] if n["subjectId"] == partner and not n.get("resolvedOn"))
+    with session_factory() as session:
+        session.get(m.Nudge, nudge_id).sent_on = today - dt.timedelta(days=3)
+        cohort_id = session.get(m.Nudge, nudge_id).cohort_id
+        # Only a meeting that has happened counts, not one still to come.
+        session.add(m.Event(id="ev-later", cohort_id=cohort_id, title="Site visit", category="partner",
+                            date=today + dt.timedelta(days=2), partner_id=partner, checkin_token="chk-later",
+                            checkin_code="LATERA"))
+        session.commit()
+    assert not next(n for n in cohort(client)["nudges"] if n["id"] == nudge_id).get("resolvedOn")
+    with session_factory() as session:
+        session.get(m.Event, "ev-later").date = today - dt.timedelta(days=1)
+        session.commit()
+    assert next(n for n in cohort(client)["nudges"] if n["id"] == nudge_id)["outcome"] == "resolved"
+
+
 # ---- Opening the cohort ----
 
 

@@ -329,7 +329,8 @@ def add_nudge(session: Session, cohort: m.Cohort, body: s.NudgeIn, sent_by: str,
     follow_up = body.follow_up_on or default_follow_up(today)
     if follow_up < today:
         raise bad_request("Choose a follow-up date from today on.")
-    # A new nudge about the same thing replaces the open one, so it's followed up once.
+    # A new nudge about the same thing replaces the open one, so only the new
+    # one is followed up. The old one stays on the timeline as sent.
     for old in session.scalars(
         select(m.Nudge).where(
             m.Nudge.cohort_id == cohort.id, m.Nudge.subject_id == body.subject_id,
@@ -337,8 +338,7 @@ def add_nudge(session: Session, cohort: m.Cohort, body: s.NudgeIn, sent_by: str,
             m.Nudge.resolved_on.is_(None),
         )
     ):
-        old.follow_up_on = follow_up
-        old.outcome = None
+        old.resolved_on, old.outcome = today, "replaced"
     session.add(
         m.Nudge(
             id=given_id(session, m.Nudge, body.id, "nudge"), cohort_id=cohort.id,

@@ -335,7 +335,9 @@ class Nudge(CamelModel):
     sent_on: dt.date
     follow_up_on: dt.date | None = None
     resolved_on: dt.date | None = None
-    outcome: Literal["resolved", "escalated"] | None = None
+    # resolved: sorted. escalated: still open past its follow-up date.
+    # replaced: a newer nudge about the same thing took over.
+    outcome: Literal["resolved", "escalated", "replaced"] | None = None
 
 
 class NudgeIn(CamelModel):

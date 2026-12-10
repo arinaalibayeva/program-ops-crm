@@ -14,10 +14,10 @@ export function useNoteActions({ change, sync }: Saving) {
     const id = newId("nudge");
     change((d) => {
       const follow = followUpOn ?? addDays(d.today, FOLLOW_UP_DAYS);
-      // A new nudge about the same thing moves the open one's follow-up (as the backend does).
+      // A new nudge about the same thing replaces the open one (as the backend does).
       const open = (d.nudges ?? []).map((n) =>
         n.subjectId === subjectId && n.requirementId === requirementId && !n.resolvedOn
-          ? { ...n, followUpOn: follow, outcome: undefined }
+          ? { ...n, resolvedOn: d.today, outcome: "replaced" as const }
           : n,
       );
       return { ...d, nudges: [...open, { id, subjectId, requirementId, sentOn: d.today, followUpOn: follow }] };
