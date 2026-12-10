@@ -147,6 +147,51 @@ def test_without_a_secret_set_the_header_means_nothing(monkeypatch):
     assert client_key(request_from("198.51.100.7", headers)) == "198.51.100.7"
 
 
+# ---- New links and codes ----
+
+
+def test_a_new_personal_link_replaces_the_old_one(client, anonymous):
+    data = cohort(client)
+    enrollment = next(e for e in data["enrollments"] if e["status"] == "active")
+    old = enrollment["accessToken"]
+    assert anonymous.get(f"/api/p/{old}").status_code == 200
+    after = client.post(f"/api/participants/{enrollment['id']}/new-link").json()
+    new = next(e for e in after["enrollments"] if e["id"] == enrollment["id"])["accessToken"]
+    assert new and new != old
+    assert anonymous.get(f"/api/p/{old}").status_code == 404
+    assert anonymous.get(f"/api/p/{new}").status_code == 200
+
+
+def test_a_new_team_link_replaces_the_old_one(client, anonymous):
+    team = cohort(client)["teams"][0]
+    client.post(f"/api/teams/{team['id']}/new-link")
+    new = next(t for t in cohort(client)["teams"] if t["id"] == team["id"])["accessToken"]
+    assert new != team["accessToken"]
+    assert anonymous.get(f"/api/p/{team['accessToken']}").status_code == 404
+    assert anonymous.get(f"/api/p/{new}").json()["kind"] == "team"
+
+
+def test_a_new_check_in_code_replaces_the_old_one(client, anonymous):
+    event = next(e for e in cohort(client)["events"] if e["checkinToken"] == TODAY_EVENT)
+    client.post(f"/api/events/{event['id']}/new-code")
+    fresh = next(e for e in cohort(client)["events"] if e["id"] == event["id"])
+    assert fresh["checkinCode"] != event["checkinCode"] and len(fresh["checkinCode"]) == 6
+    assert fresh["checkinToken"] != event["checkinToken"]
+    assert anonymous.get(f"/api/checkin/{event['checkinToken']}").status_code == 404
+    assert anonymous.get(f"/api/checkin/code/{event['checkinCode']}").status_code == 404
+    assert anonymous.get(f"/api/checkin/code/{fresh['checkinCode']}").json()["token"] == fresh["checkinToken"]
+
+
+def test_links_are_replaced_only_in_your_own_cohort(client):
+    assert client.post("/api/participants/enr-nope/new-link").status_code == 404
+    assert client.post("/api/teams/team-nope/new-link").status_code == 404
+    assert client.post("/api/events/ev-nope/new-code").status_code == 404
+
+
+def test_replacing_links_needs_staff(anonymous):
+    assert anonymous.post("/api/teams/team-1/new-link").status_code == 401
+
+
 # ---- Opening the cohort ----
 
 

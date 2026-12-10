@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { CopyLinkButton } from "@/components/copy-link-button";
+import { NewLinkButton } from "@/components/new-link-button";
 import {
   EventFields,
   eventFormValues,
@@ -44,7 +45,7 @@ export default function EventPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const { data } = useCohort();
+  const { data, newCheckinCode } = useCohort();
   const [editing, setEditing] = useState(false);
 
   const event = data.events.find((e) => e.id === id);
@@ -89,6 +90,12 @@ export default function EventPage({
                     {event.checkinCode}
                   </span>
                 )}
+                <NewLinkButton
+                  label="New code"
+                  title="Replace the check-in code and link?"
+                  description="The current code and link stop working right away. Share the new ones instead."
+                  onConfirm={() => newCheckinCode(event.id)}
+                />
               </>
             )}
           </>

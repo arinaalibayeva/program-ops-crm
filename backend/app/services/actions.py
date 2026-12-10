@@ -93,6 +93,23 @@ def set_attendance_taken(session: Session, cohort: m.Cohort, event_id: str, take
     _event(session, cohort, event_id).attendance_taken = taken
 
 
+def new_link(session: Session, cohort: m.Cohort, kind: str, subject_id: str) -> None:
+    """A new private link for a participant's or team's own page; the old one stops working."""
+    from . import flow
+
+    subject = _enrollment(session, cohort, subject_id) if kind == "participant" else _team(session, cohort, subject_id)
+    subject.access_token = flow.token()
+
+
+def new_checkin_code(session: Session, cohort: m.Cohort, event_id: str) -> None:
+    """A new check-in code and link for an event; the old ones stop working."""
+    from . import flow
+
+    event = _event(session, cohort, event_id)
+    event.checkin_code = flow.checkin_code(session)
+    event.checkin_token = f"chk-{secrets.token_urlsafe(9)}"
+
+
 def checkin_event(session: Session, token: str) -> m.Event:
     event = session.scalars(select(m.Event).where(m.Event.checkin_token == token)).first()
     if event is None:

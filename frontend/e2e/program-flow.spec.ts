@@ -53,3 +53,26 @@ test("a partner opens beside the list, like a participant", async ({ page }) => 
   await panel.getByRole("button", { name: "Close" }).click();
   await expect(panel).toHaveCount(0);
 });
+
+test("a shared link can be replaced, and the old one stops working", async ({ page, browser }) => {
+  await open(page, "/signup");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  const before = await (await page.request.get("/api/cohort")).json();
+  const team = before.teams.find((t: { name: string }) => t.name === "Willow");
+
+  await open(page, `/admin/teams/${team.id}`);
+  await page.getByRole("button", { name: "New link" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Replace it" }).click();
+  await expect.poll(async () => {
+    const after = await (await page.request.get("/api/cohort")).json();
+    return after.teams.find((t: { id: string }) => t.id === team.id).accessToken;
+  }).not.toBe(team.accessToken);
+
+  const guest = await browser.newContext();
+  const old = await guest.newPage();
+  await old.goto(`/p/${team.accessToken}`);
+  await expect(old.getByRole("heading", { name: "Team Willow" })).toHaveCount(0);
+  await guest.close();
+  expect((await page.request.post("/api/reset")).ok()).toBe(true);
+});
