@@ -376,6 +376,21 @@ def test_lock_is_a_no_op_on_sqlite(session_factory):
         deps.lock(session, session.scalars(select(m.Cohort)).first())
 
 
+def test_an_account_without_a_program_gets_a_plain_message(anonymous, session_factory):
+    from app.auth import hash_password
+    from tests.conftest import PASSWORD
+
+    with session_factory() as session:
+        session.add(m.Organization(id="org-empty", name="Empty"))
+        session.add(m.User(id="user-empty", organization_id="org-empty", name="New Manager",
+                           email="new@example.org", role="manager", password_hash=hash_password(PASSWORD)))
+        session.commit()
+    anonymous.post("/api/auth/login", json={"email": "new@example.org", "password": PASSWORD})
+    response = anonymous.get("/api/cohort")
+    assert response.status_code == 503
+    assert response.json()["detail"] == "This account has no program yet. Ask a manager to add one."
+
+
 @pytest.mark.parametrize("path", ["/api/checkin/code/ZZZZZZ", "/api/p/not-a-real-link-at-all"])
 def test_a_wrong_guess_is_counted_once(anonymous, session_factory, path):
     anonymous.get(path)

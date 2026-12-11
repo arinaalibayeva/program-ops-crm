@@ -8,21 +8,22 @@ The platform is configurable. Each program defines its own participant fields, r
 
 ## Features
 
-- **Today.** A daily overview for the program manager. It lists the participants and teams that need attention and why, upcoming events and deadlines, each staff member's workload, open follow-ups, and a personal to-do list.
-- **Participants and teams.** A searchable list of everyone in the program, with custom fields, notes, follow-up dates, and status against each requirement. Each team page shows its project, members, partner, and progress.
-- **Import.** Upload a CSV of participants and teams and match its columns to the program's fields.
-- **Calendar.** Workshops, meetings, and deadlines in a month or week view. Participants check in to an event through a shared link, and attendance counts toward requirements automatically.
-- **Requirements.** Rules that participants or teams must meet, such as attending a minimum number of workshops, handing something in by a date, or logging a set number of records. The platform calculates whether each person and team is on track, at risk, or can no longer meet a rule. Staff can mark items done, excuse someone with a reason, and send reminders.
-- **Partners.** The organizations that teams work with, the project each team is doing for them, and the staff member who looks after them.
+- **Today.** A daily overview for each staff member. It ranks the participants and teams that need attention, says why and what to do next, and shows the day's events and deadlines, open follow-ups, a personal to-do list, and how far into the term the program is.
+- **Participants and teams.** A searchable list of everyone in the program, with custom fields, notes, follow-up dates, and status against each requirement. Each profile has a timeline of what happened: attendance, hand-ins, status changes, reminders, and notes. Each team page shows its project, members, partner, and progress.
+- **Personal pages.** Every participant and team gets a private link to their own page, with their deadlines and events. They can hand in work and check in to events there without an account. If a link is shared by mistake, staff can replace it.
+- **Import.** Bring in participants, teams, and events from a CSV, a pasted table, or a Google Sheet, in almost any layout. Check and fix the list before importing, and keep a sheet in sync.
+- **Calendar.** Workshops, meetings, and deadlines in a month or week view. Participants check in through a shared link, a short code, or their own page, and attendance counts toward requirements automatically. Events can also go to a Google Calendar, or to any calendar app through a private feed link.
+- **Requirements.** Rules that participants or teams must meet, such as attending a minimum number of workshops, handing something in by a date, logging a set number of records, or filling in a field like a paid deposit. The platform calculates whether each person and team is on track, at risk, or can no longer meet a rule. Staff can mark items done, excuse someone until a date, and send a reminder that's followed up after a few days. Problems that affect the whole program, like attendance nobody took, show at the top of the page.
+- **Partners.** The organizations that teams work with, the project each team is doing for them, and the staff member who looks after them. Each partner moves through stages, from prospect to wrapping up, and shows when someone was last in touch.
 - **Records.** Custom record types, such as partner meeting reports or issues, each with its own fields. Teams can submit records through a shared form link.
 - **Customize.** Set up record types, tracked numbers (for example, days since a team's last partner meeting), and warning rules that flag a team when a number crosses a threshold.
-- **Access.** Managers invite staff with a link and choose their role.
+- **Access.** Each organization has its own programs, staff, and words for things, like "Fellows" instead of "Participants." Managers invite staff with a link and choose their role.
 
 ## How to use it
 
 1. **Set up the program.** Add participant fields, requirements, and any record types the program needs in Customize and Requirements.
 2. **Add people.** Import participants and teams from a CSV, then assign each team a staff member and a partner.
-3. **Run the program.** Add events to the calendar and share check-in and form links with participants.
+3. **Run the program.** Add events to the calendar and send participants and teams their personal page links.
 4. **Check in daily.** Open Today to see who is falling behind, follow up with notes and reminders, and mark work as done.
 
 The repository includes a sample cohort of 20 teams working with community partners over one semester, so every page has data to explore.
@@ -33,19 +34,17 @@ The repository includes a sample cohort of 20 teams working with community partn
 - **Backend:** FastAPI, SQLAlchemy, and Alembic
 - **Database:** SQLite locally, Postgres when hosted
 
-The requirement rules exist in both TypeScript and Python. Tests check that both give the same result on the sample data.
-
 ## How it works
 
 ![How the web app, server, and database connect](docs/diagrams/architecture.png)
 
 The platform has three parts. The web app is what managers and staff use day to day, and it also has a few public pages for participants. The server handles accounts, saves changes, and checks requirements. The database stores everything.
 
-Participants don't need an account. They only open links they are sent, such as an event check-in or a shared form, and their answers go straight to the server.
+Participants don't need an account. They only open links they are sent, such as their personal page, an event check-in, or a shared form, and their answers go straight to the server. These pages stop answering for a while after too many wrong guesses, so nobody can try links or emails until one works.
 
-When staff make a change, like recording attendance or marking something done, it shows on the page right away and then saves to the server. If the save fails, the page reloads what the server has, so nobody works from data that wasn't saved.
+When staff make a change, like recording attendance or marking something done, it shows on the page right away and then saves to the server. The server replies with only what changed. If the save fails, the page reloads what the server has, so nobody works from data that wasn't saved.
 
-Statuses like "On track," "At risk," and "Can't meet" are calculated in the browser, so the page updates as soon as something changes. The server has the same rules in Python, and tests check that both versions give the same results.
+Statuses like "On track," "At risk," and "Can't meet" are calculated on the server, in one place, every time something changes. They come back with the data, so every page and every staff member sees the same answer. The server also carries the program forward each day: it writes status changes to each timeline, follows up reminders that haven't been answered, and gives new participants and events their links and codes.
 
 ## Data model
 
@@ -65,9 +64,9 @@ Participants join teams, and each team works on a project proposed by a partner 
 
 A cohort schedules events, such as workshops and meetings, and sets requirements, such as "attend 3 of 4 workshops" or "hand in a report by December 18." Attendance is recorded through the check-in link or added by staff.
 
-A requirement can apply to a participant or a team. Staff can mark it done, excuse someone with a reason, or send a reminder, and each of these is saved against that participant or team. Notes with follow-up dates work the same way and can also be about a partner.
+A requirement can apply to a participant or a team. Staff can mark it done, excuse someone with a reason, or send a reminder, and each of these is saved against that participant or team. Participants and teams can also hand work in from their personal page. Notes with follow-up dates work the same way and can also be about a partner.
 
-Statuses are never stored. The platform works them out from attendance, completed items, excusals, and records every time the data changes, so they are always up to date.
+Statuses themselves aren't stored. The platform works them out from attendance, completed items, excusals, hand-ins, and records every time the data changes, so they are always up to date. It keeps only each one's last status, so a change is written to the timeline once.
 
 ### Custom records and warnings
 
@@ -81,7 +80,7 @@ A tracked number is calculated from records, for example days since a team's las
 
 ![Staff accounts, sign-in sessions, invites, and to-dos](docs/diagrams/schema-staff.png)
 
-Only staff have accounts. A manager invites staff with a link that expires, and they set their own password when they open it. Passwords are stored as hashes, and an account locks for a while after too many failed sign-ins. Each staff member also has their own to-do list and notes on the Today page.
+Only staff have accounts. Each account belongs to an organization, which can run several programs. A manager invites staff with a link that expires, and they set their own password when they open it. Passwords are stored as hashes, and an account locks for a while after too many failed sign-ins. Each staff member also has their own to-do list and notes on the Today page.
 
 ## Running it locally
 
@@ -110,8 +109,6 @@ npm run dev
 Open http://localhost:3000. The app opens on the dashboard as the program manager, with no sign-in.
 
 Sign-in is built but turned off for this version. To turn it on, create a manager account with `.venv/bin/python -m app.create_user you@example.com --name "Your Name" --role manager` (it asks for a password), then set `REQUIRE_SIGN_IN=true` in `backend/.env` and `NEXT_PUBLIC_REQUIRE_SIGN_IN=true` in `frontend/.env.local`.
-
-To try the frontend without the backend, set `NEXT_PUBLIC_USE_BACKEND=false` in `frontend/.env.local`. The app then runs on the sample data, and changes are saved only in your browser.
 
 ## Project structure
 

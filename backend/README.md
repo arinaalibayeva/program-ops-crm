@@ -34,4 +34,4 @@ Edit `app/models.py`, then:
 
 ## Sample data
 
-`app/sample/` is exported from the frontend's sample cohort, so both sides start from the same data and the Python requirement rules can be checked against the TypeScript ones. To refresh it, run `npx tsx scripts/export-sample-data.ts` in `frontend/`.
+`app/sample/` is exported from the frontend's sample cohort, so both sides start from the same data. To refresh it, run `npx tsx scripts/export-sample-data.ts` in `frontend/`.

@@ -36,7 +36,7 @@ def cohort_dep(
     changed, so saved() can reply with only what changed and spot conflicts."""
     cohort = user_cohort(session, user)
     if cohort is None:
-        raise HTTPException(status_code=503, detail="No cohort yet. Run: python -m app.seed")
+        raise HTTPException(status_code=503, detail="This account has no program yet. Ask a manager to add one.")
     if request.method not in READS and not request.url.path.endswith(LOOK_ONLY):
         header = request.headers.get(changes.VERSION_HEADER)
         session.info["before"] = changes.Before(

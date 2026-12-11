@@ -571,7 +571,7 @@ class Submission(Base):
 class Activity(Base):
     """Things that happened that the rest of the data can't tell later: a
     status that changed, a nudge that worked or didn't, a check-in from a
-    personal page, a partner moving stage. Timelines and "since yesterday" read it."""
+    personal page, a partner moving stage. Timelines read it."""
 
     __tablename__ = "activities"
 

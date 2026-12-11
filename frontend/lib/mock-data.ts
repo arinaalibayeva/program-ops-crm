@@ -1266,7 +1266,7 @@ function sampleNotes(
       teams[PLANTED.teamMissingBrief].id,
       "2026-10-18",
       "Arina Alibayeva",
-      "Talked to the intern about this team. If the brief isn't in by Wednesday, set up a call with the partner.",
+      "Talked to whoever looks after this team. If the brief isn't in by Wednesday, set up a call with the partner.",
       "2026-10-21",
     ),
     note(

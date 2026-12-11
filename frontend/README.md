@@ -10,7 +10,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. With `NEXT_PUBLIC_USE_BACKEND=true`, it loads and saves through the backend at http://localhost:8000. With `false`, it runs on sample data stored in the browser.
+Open http://localhost:3000. It loads and saves through the backend at http://localhost:8000 (set `BACKEND_URL` in `.env.local` to use another).
 
 ## Checks
 
@@ -21,7 +21,7 @@ npx eslint
 
 ## Where things are
 
-- `app/admin/` holds the pages: Today, Participants, Teams, Calendar, Requirements, Partners, Customize, and Profile.
-- `lib/requirements.ts` is the rules engine that calculates each participant's and team's status. The backend has the same logic in `app/services/requirements.py`.
+- `app/admin/` holds the staff pages: Today, Participants, Teams, Calendar, Requirements, Partners, Customize, and Profile. `app/p/`, `app/checkin/`, and `app/f/` are the public pages for personal links, check-in, and forms.
+- `lib/statuses.ts` reads the statuses the backend sends. Whether anyone is on track is worked out only in the backend, in `app/services/requirements.py`.
 - `lib/mock-data.ts` is the sample CCP cohort. Run `npx tsx scripts/export-sample-data.ts` after changing it, so the backend uses the same data.
-- `lib/store.tsx` holds the app's data in the browser and saves changes to the backend.
+- `lib/store/` holds the app's data in the browser and saves changes to the backend.

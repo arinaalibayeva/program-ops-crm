@@ -3,7 +3,7 @@
 * Every participant and team gets a personal page link, and every event a
   short check-in code, as soon as they exist.
 * A status that changes is written to the activity log once, which is what
-  timelines and "since yesterday" read.
+  timelines read.
 * A nudge waits for its follow-up date. When the problem it was about is
   gone, it's closed as resolved; when the date passes first, it's marked
   escalated, which moves it up the Today list. A partner has no status, so a
