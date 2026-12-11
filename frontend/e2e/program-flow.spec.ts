@@ -69,6 +69,26 @@ test("problems across the program show on Requirements", async ({ page }) => {
   expect((await page.request.post("/api/reset")).ok()).toBe(true);
 });
 
+test("a field rule can be changed after it's made", async ({ page }) => {
+  await open(page, "/signup");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/requirements?rule=req-deposit");
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Field").selectOption({ label: "Location" });
+  await dialog.getByLabel("If not, flag as").selectOption("late");
+  await dialog.getByLabel("Reason shown").fill("No location yet");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toHaveCount(0);
+  // Saved in the background: wait for the backend to have it.
+  await expect.poll(async () => {
+    const data = await (await page.request.get("/api/cohort")).json();
+    return data.requirements.find((r: { id: string }) => r.id === "req-deposit").params;
+  }).toEqual({ fieldId: "field-location", check: "filled", status: "late", message: "No location yet" });
+  expect((await page.request.post("/api/reset")).ok()).toBe(true);
+});
+
 test("a shared link can be replaced, and the old one stops working", async ({ page, browser }) => {
   await open(page, "/signup");
   await page.getByRole("button", { name: "Explore the demo" }).click();
