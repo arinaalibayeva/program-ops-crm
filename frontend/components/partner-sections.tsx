@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { activeMembers } from "@/lib/requirements";
 import { useCohort, usePeopleIndex } from "@/lib/store";
 import type { Team } from "@/lib/types";
+import { useWorkspace } from "@/lib/workspace";
 
 /** What they do and their website, when either is set. */
 export function AboutCard({ partner }: { partner: PartnerSummary }) {
@@ -58,12 +59,13 @@ export function AboutCard({ partner }: { partner: PartnerSummary }) {
 /** This partner's events, and partner sessions for everyone. */
 export function PartnerEventsCard({ partnerId }: { partnerId: string }) {
   const { data } = useCohort();
+  const { terms } = useWorkspace();
   const events = partnerEvents(data, partnerId);
   if (events.length === 0) return null;
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Partner events</CardTitle>
+        <CardTitle>{terms.partner.one} events</CardTitle>
       </CardHeader>
       <CardContent>
         <ul className="space-y-3">
@@ -261,6 +263,7 @@ export function ProjectsCard({ partner }: { partner: PartnerSummary }) {
 
 export function TeamCard({ team }: { team: Team }) {
   const { data, teamStatuses } = useCohort();
+  const { terms } = useWorkspace();
   const { personFor } = usePeopleIndex();
   const status = teamStatuses.get(team.id);
 
@@ -269,7 +272,7 @@ export function TeamCard({ team }: { team: Team }) {
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         <CardTitle>
           <Link href={`/admin/teams/${team.id}`} className="hover:underline">
-            Team {team.name}
+            {terms.team.one} {team.name}
           </Link>
         </CardTitle>
         {status && <StatusBadge status={status.status} overall />}
@@ -299,6 +302,7 @@ export function TeamCard({ team }: { team: Team }) {
  */
 export function RelationshipCard({ partner }: { partner: PartnerSummary }) {
   const { data, teamStatuses, updatePartner } = useCohort();
+  const { terms } = useWorkspace();
   const stage = stageOf(partner);
   const items = STAGE_CHECKLIST[stage];
   const last = lastContact(data, partner);
@@ -371,7 +375,7 @@ export function RelationshipCard({ partner }: { partner: PartnerSummary }) {
         </div>
         {issues.length > 0 && (
           <div>
-            <div className="mb-1 text-xs text-muted-foreground">Open with the partner</div>
+            <div className="mb-1 text-xs text-muted-foreground">Open with the {terms.partner.one.toLowerCase()}</div>
             <ul className="list-disc space-y-0.5 pl-5">
               {issues.map((i) => (
                 <li key={i}>{i}</li>
@@ -381,12 +385,12 @@ export function RelationshipCard({ partner }: { partner: PartnerSummary }) {
         )}
         {partner.teams.length > 0 && (
           <div>
-            <div className="mb-1 text-xs text-muted-foreground">Teams (their flags are on their pages)</div>
+            <div className="mb-1 text-xs text-muted-foreground">{terms.team.many} (their flags are on their pages)</div>
             <ul className="flex flex-wrap gap-x-4 gap-y-1">
               {partner.teams.map((t) => (
                 <li key={t.id} className="inline-flex items-center gap-1.5">
                   <Link href={`/admin/teams/${t.id}`} className="hover:underline">
-                    Team {t.name}
+                    {terms.team.one} {t.name}
                   </Link>
                   <StatusBadge status={teamStatuses.get(t.id)?.status ?? "on_track"} overall />
                 </li>

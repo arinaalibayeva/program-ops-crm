@@ -31,6 +31,7 @@ import { useUrlParam } from "@/lib/url-param";
 export default function PartnersPage() {
   const { data, teamStatuses } = useCohort();
   const { terms } = useWorkspace();
+  const one = terms.partner.one.toLowerCase();
   const [query, setQuery] = useState("");
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [owner, setOwner] = useState("all");
@@ -73,7 +74,7 @@ export default function PartnersPage() {
         title={terms.partner.many}
         actions={
           <Button onClick={() => setCreating(true)}>
-            <Plus /> New partner
+            <Plus /> New {one}
           </Button>
         }
       />
@@ -81,15 +82,15 @@ export default function PartnersPage() {
       {data.partners.length === 0 ? (
         <EmptyState
           icon={Handshake}
-          title="Add your first partner"
+          title={`Add your first ${one}`}
           actions={
             <Button onClick={() => setCreating(true)}>
-              <Plus /> New partner
+              <Plus /> New {one}
             </Button>
           }
         >
-          Partners are the organizations your teams work with. Add one, then link it to a
-          team&apos;s project and choose who on your staff looks after it.
+          {terms.partner.many} are the organizations your {terms.team.many.toLowerCase()} work with. Add
+          one, then link it to a project and choose who on your staff looks after it.
         </EmptyState>
       ) : (
       <>
@@ -137,7 +138,7 @@ export default function PartnersPage() {
             <table className="w-full min-w-[44rem] text-sm">
               <thead className="border-b">
                 <tr className="text-left text-xs font-semibold">
-                  <th className="px-4 py-2.5">Partner</th>
+                  <th className="px-4 py-2.5">{terms.partner.one}</th>
                   <th className="px-4 py-2.5">Stage</th>
                   <th className={cn("px-4 py-2.5", narrow)}>Project</th>
                   <th className="px-4 py-2.5">Team</th>
@@ -217,6 +218,8 @@ function NewPartnerDialog({
 }) {
   const router = useRouter();
   const { data, addPartner } = useCohort();
+  const { terms } = useWorkspace();
+  const one = terms.partner.one.toLowerCase();
   const [name, setName] = useState("");
   const [error, setError] = useState<string>();
 
@@ -227,7 +230,7 @@ function NewPartnerDialog({
     if (
       data.partners.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())
     ) {
-      return setError("There's already a partner with this name.");
+      return setError(`There's already a ${one} with this name.`);
     }
     router.push(`/admin/partners/${addPartner({ name: trimmed })}`);
   }
@@ -237,7 +240,7 @@ function NewPartnerDialog({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>New partner</DialogTitle>
+            <DialogTitle>New {one}</DialogTitle>
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="new-partner-name">Organization name</Label>
@@ -249,7 +252,7 @@ function NewPartnerDialog({
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <Button type="submit">Create partner</Button>
+            <Button type="submit">Create {one}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -18,6 +18,7 @@ import { PageHeader } from "@/components/page-header";
 import { SectionBoard, type BoardLayout } from "@/components/section-board";
 import { StatusBadge } from "@/components/status-badge";
 import { Timeline } from "@/components/timeline";
+import { useWorkspace } from "@/lib/workspace";
 import { useCohort } from "@/lib/store";
 import { activeFields } from "@/lib/fields";
 import {
@@ -76,6 +77,7 @@ export default function ParticipantPage({
 }) {
   const { id } = use(params);
   const { data, updateParticipant, newPageLink } = useCohort();
+  const { terms } = useWorkspace();
   const [draft, setDraft] = useState<ParticipantDraft>();
   const [error, setError] = useState("");
   const [layout, setLayout] = useState(DEFAULT_LAYOUT);
@@ -235,7 +237,7 @@ export default function ParticipantPage({
               );
             case "timeline":
               return (
-                <Timeline entries={participantTimeline(view, enrollment.id)} />
+                <Timeline entries={participantTimeline(view, enrollment.id, terms.team.one)} />
               );
             case "records":
               return <RecordsSection enrollmentId={enrollment.id} />;
