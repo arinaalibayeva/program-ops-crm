@@ -555,6 +555,8 @@ class CohortData(CamelModel):
     program: Program
     cohort: Cohort
     today: dt.date
+    # Days a nudge waits before it's checked, unless given its own date (services/flow.py).
+    nudge_follow_up_days: int | None = None
     # Set only for the demo organization, whose sample data can be reloaded.
     demo: bool | None = None
     # Every status, worked out on the server. Left out of the sample file and exports.

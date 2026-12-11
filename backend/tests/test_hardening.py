@@ -244,6 +244,10 @@ def test_a_partner_event_after_the_nudge_counts_as_contact(client, session_facto
     assert next(n for n in cohort(client)["nudges"] if n["id"] == nudge_id)["outcome"] == "resolved"
 
 
+def test_the_follow_up_wait_comes_from_the_backend(client):
+    assert cohort(client)["nudgeFollowUpDays"] == flow.FOLLOW_UP_DAYS
+
+
 # ---- Timelines ----
 
 

@@ -39,6 +39,13 @@ def program_cohort(session: Session, program_id: str) -> m.Cohort | None:
     ).first()
 
 
+def follow_up_days() -> int:
+    # Imported here: services.flow needs this module's helpers in turn.
+    from .services.flow import FOLLOW_UP_DAYS
+
+    return FOLLOW_UP_DAYS
+
+
 def organization_of(session: Session, cohort: m.Cohort) -> str:
     return session.get(m.Program, cohort.program_id).organization_id
 
@@ -104,6 +111,7 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
             end_date=cohort.end_date,
         ),
         today=today,
+        nudge_follow_up_days=follow_up_days(),
         people=[s.Person(id=p.id, name=p.name, email=p.email) for p in people],
         enrollments=[
             s.Enrollment(

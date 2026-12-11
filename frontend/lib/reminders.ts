@@ -31,8 +31,11 @@ export function lastReminder(data: CohortData, subjectId: string, requirementId?
     .at(-1);
 }
 
-/** A nudge is checked this many days after it was sent, unless set otherwise (backend flow.py). */
-export const FOLLOW_UP_DAYS = 3;
+/** Days a nudge waits before it's checked, unless given its own date. The
+ *  backend decides (services/flow.py) and sends it; 3 only until it loads. */
+export function followUpDays(data: CohortData): number {
+  return data.nudgeFollowUpDays ?? 3;
+}
 
 /** The open nudge about this subject (and requirement), if any. */
 export function openNudge(data: CohortData, subjectId: string, requirementId?: string): Nudge | undefined {
