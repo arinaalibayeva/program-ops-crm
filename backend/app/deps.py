@@ -1,0 +1,101 @@
+"""What the routes share: the cohort a request works on, and saving a change
+with a reply of only what changed. See app/changes.py."""
+
+import logging
+
+from fastapi import Depends, HTTPException, Request
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from . import changes
+from . import models as m
+from . import schemas as s
+from .auth import require_admin
+from .db import get_session
+from .services import programs
+from .services.requirements import all_statuses
+from .snapshot import build_snapshot, user_cohort
+
+log = logging.getLogger("program_ops")
+
+# Writes that only look, like the edit-mode preview, need no "before" picture.
+READS = {"GET", "HEAD", "OPTIONS"}
+LOOK_ONLY = ("/preview", "/import/read", "/import/sheet")
+
+
+def cohort_dep(
+    request: Request, session: Session = Depends(get_session), user: m.User = Depends(require_admin)
+) -> m.Cohort:
+    """The cohort of the program the signed-in person is working in. Every admin
+    route works on this cohort only, and the services answer 404 for ids outside
+    it, so one organization can never see or change another's data.
+
+    For a change, it also keeps the cohort as it is now, before anything is
+    changed, so saved() can reply with only what changed and spot conflicts."""
+    cohort = user_cohort(session, user)
+    if cohort is None:
+        raise HTTPException(status_code=503, detail="No cohort yet. Run: python -m app.seed")
+    if request.method not in READS and not request.url.path.endswith(LOOK_ONLY):
+        header = request.headers.get(changes.VERSION_HEADER)
+        session.info["before"] = changes.Before(
+            cohort_id=cohort.id,
+            version=cohort.version or 0,
+            data=changes.dumped(with_statuses(session, cohort)),
+            client_version=int(header) if header and header.isdigit() else None,
+            user_id=user.id,
+        )
+    return cohort
+
+
+def with_statuses(session: Session, cohort: m.Cohort) -> s.CohortData:
+    """The cohort with every status worked out, which is how the frontend gets them."""
+    data = build_snapshot(session, cohort)
+    data.statuses = all_statuses(data)
+    data.version = cohort.version or 0
+    return data
+
+
+def saved(session: Session, cohort: m.Cohort, whole: bool = False):
+    """Saves a change and replies with it: only what changed when the browser
+    can use that, otherwise the whole cohort (always, with `whole`). Refuses the
+    change (409) if it would overwrite someone else's change to the same thing
+    that this browser hadn't seen. See app/changes.py."""
+    before = session.info.pop("before", None)
+    if before is not None and before.cohort_id != cohort.id:
+        before = None  # A different cohort, like a newly started one.
+    session.flush()
+    after_data = with_statuses(session, cohort)
+    after = changes.dumped(after_data)
+    patch, touched = changes.diff(before.data, after) if before else ({}, set())
+    if before is not None:
+        clash = changes.conflict(session, before, touched)
+        if clash:
+            session.rollback()
+            log.info("conflict on %s in %s", clash, cohort.id)
+            raise changes.refuse(changes.conflict_message(clash))
+    if touched or before is None:
+        changes.record(session, cohort, touched, before.user_id if before else None)
+    session.commit()
+    after_data.version = cohort.version
+    if not whole and before is not None:
+        small = changes.reply(before, before.version, after, patch, cohort.version)
+        if small is not None:
+            return small
+    return after_data
+
+
+def bump(session: Session, cohort: m.Cohort | None) -> None:
+    """For changes saved outside saved(), like a check-in: moves the cohort's
+    version on, so open browsers catch up with the whole cohort next time."""
+    if cohort is not None:
+        changes.record(session, cohort, set(), None)
+
+
+def bump_organization(session: Session, organization_id: str) -> None:
+    """The staff list shows in every program, so a staff change moves each one on."""
+    for program_id in session.scalars(select(m.Program.id).where(m.Program.organization_id == organization_id)):
+        bump(session, programs.latest_cohort(session, program_id))
+
+
+# Responses leave out empty optional fields, like the frontend's optional types.
+api = {"response_model_exclude_none": True}

@@ -1,5 +1,5 @@
-"""Program settings a manager can change after sign-up: names, the cohort's dates
-and the time zone the program runs in. Always the manager's own organization."""
+"""Program settings a manager can change after sign-up: names, the cohort's dates,
+the time zone the program runs in, and the sign-up answers (words and features). Always the manager's own organization."""
 
 from sqlalchemy.orm import Session
 
@@ -37,6 +37,8 @@ def update(session: Session, cohort: m.Cohort, patch: s.SettingsPatch) -> None:
         if not valid_timezone(patch.timezone):
             raise bad_request("Choose a time zone from the list.")
         changes[organization]["timezone"] = patch.timezone
+    if "setup" in sent and patch.setup is not None:
+        changes[organization]["setup"] = patch.setup.model_dump(by_alias=True)
 
     start = patch.start_date if "start_date" in sent else cohort.start_date
     end = patch.end_date if "end_date" in sent else cohort.end_date

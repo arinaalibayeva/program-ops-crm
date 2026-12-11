@@ -31,7 +31,13 @@ test("sign up with a template, then confirm the email", async ({ page }) => {
 
 test("sign-up mistakes are explained", async ({ page }) => {
   await open(page, "/signup");
-  await page.getByRole("button", { name: "Create organization" }).click();
+  // Nothing chosen yet.
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Choose what you're running." })).toBeVisible();
+  await page.getByText("Something else", { exact: true }).click();
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Continue" }).click();
+  // The names step needs both names.
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Enter your organization's name." })).toBeVisible();
 });
 

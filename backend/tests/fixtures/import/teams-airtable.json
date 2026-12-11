@@ -1,0 +1,37 @@
+{
+ "records": [
+  {
+   "id": "rec0",
+   "fields": {
+    "Team": "Otters",
+    "Project": "River Cleanup Map",
+    "Members": [
+     "maya@example.edu",
+     "Lucía Ferrante"
+    ]
+   }
+  },
+  {
+   "id": "rec1",
+   "fields": {
+    "Team": "Herons",
+    "Project": "Food Bank App",
+    "Members": [
+     "Théo Okonkwo",
+     "sam@example.edu"
+    ]
+   }
+  },
+  {
+   "id": "rec2",
+   "fields": {
+    "Team": "Foxes",
+    "Project": "Tenant Rights Hub",
+    "Members": [
+     "Jonah Reyes",
+     "Priya Natarajan"
+    ]
+   }
+  }
+ ]
+}

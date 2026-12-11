@@ -123,3 +123,10 @@ def test_finished_deadlines_say_when_they_were_handed_in(client):
     ]
     assert done, "The sample has teams that handed something in."
     assert all(r["doneOn"] <= data["today"] for r in done)
+
+
+def test_the_cohort_is_sent_compressed(client):
+    response = client.get("/api/cohort", headers={"Accept-Encoding": "gzip"})
+    assert response.headers["content-encoding"] == "gzip"
+    # The client unpacks it as usual.
+    assert response.json()["statuses"]["participants"]

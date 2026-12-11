@@ -32,7 +32,7 @@ export function draftFrom(data: CohortData, enrollmentId: string): ParticipantDr
   }
   return {
     name: person.name,
-    email: person.email,
+    email: person.email ?? "",
     fields: { ...enrollment.fields },
     teamId: currentTeamId(data, enrollmentId),
     attendedEventIds: data.attendance
@@ -84,7 +84,7 @@ export function applyDraft(
     ...data,
     people: data.people.map((p) =>
       p.id === enrollment.personId
-        ? { ...p, name: draft.name.trim(), email: draft.email.trim() }
+        ? { ...p, name: draft.name.trim(), email: draft.email.trim() || undefined }
         : p,
     ),
     enrollments: data.enrollments.map((e) => (e.id === enrollmentId ? { ...e, fields } : e)),
@@ -117,10 +117,11 @@ export function validateDraft(
   fields: FieldDefinition[],
 ): string | undefined {
   if (!draft.name.trim()) return "Enter a name.";
+  // Can be left empty, for people imported from a list without emails.
   const email = draft.email.trim().toLowerCase();
-  if (!/^\S+@\S+\.\S+$/.test(email)) return "Enter a valid email.";
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) return "Enter a valid email.";
   const personId = data.enrollments.find((e) => e.id === enrollmentId)?.personId;
-  if (data.people.some((p) => p.id !== personId && p.email.toLowerCase() === email)) {
+  if (email && data.people.some((p) => p.id !== personId && p.email?.toLowerCase() === email)) {
     return "Another person already uses this email.";
   }
   return validateFields(fields, draft.fields);

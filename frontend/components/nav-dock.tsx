@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 import { dockItems, type DockItem } from "@/lib/nav";
+import { useWorkspace } from "@/lib/workspace";
 import { IOS, type IosColor } from "@/lib/ios-colors";
 import { cn } from "@/lib/utils";
 import { CommandMenu } from "./command-menu";
@@ -29,8 +30,8 @@ function sectionLook(active: boolean): string {
 }
 
 /** What the guided tour calls a dock item, like dock-people. */
-function tourName(label: string): string {
-  return `dock-${label.toLowerCase()}`;
+function tourName(key: string): string {
+  return `dock-${key}`;
 }
 
 /** A plain click navigates here; ⌘, ctrl, shift or middle clicks open elsewhere. */
@@ -45,7 +46,7 @@ const REACH = 90; // px from an item's centre where growth fades to nothing
 /** Floating navigation bar, the same on every page and screen size. */
 export function NavDock() {
   const pathname = usePathname();
-  const items = dockItems();
+  const items = dockItems(useWorkspace());
   const [searchOpen, setSearchOpen] = useState(false);
   const [magnify, setMagnify] = useState(false);
   const [tracking, setTracking] = useState(false);
@@ -165,7 +166,7 @@ export function NavDock() {
                 ref={ref}
                 onClick={(e) => opensHere(e) && setPending({ href, from: pathname })}
                 aria-current={active ? "page" : undefined}
-                data-tour={tourName(label)}
+                data-tour={tourName(dockItem.key)}
                 className={look}
                 style={tint}
               >
@@ -283,7 +284,7 @@ function DockStack({
                 href={link.href}
                 tabIndex={open ? undefined : -1}
                 aria-current={active ? "page" : undefined}
-                data-tour={tourName(link.label)}
+                data-tour={tourName(link.key)}
                 onClick={(e) => {
                   setOpen(false);
                   if (opensHere(e)) onNavigate(link.href);
@@ -316,7 +317,7 @@ function DockStack({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={`${item.href}-stack`}
-        data-tour={tourName(item.label)}
+        data-tour={tourName(item.key)}
         className={cn(className, open && "ring-2 ring-(--section)/40")}
         style={style}
       >

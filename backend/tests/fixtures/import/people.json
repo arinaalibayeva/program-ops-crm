@@ -1,0 +1,65 @@
+[
+ {
+  "name": "Maya Lindgren",
+  "email": "maya@example.edu",
+  "team": "Otters",
+  "startDate": "2026-09-07",
+  "paid": true,
+  "interests": [
+   "Design",
+   "Research"
+  ]
+ },
+ {
+  "name": "Théo Okonkwo",
+  "email": "theo@example.edu",
+  "team": "Herons",
+  "startDate": "2026-09-08",
+  "paid": false,
+  "interests": [
+   "Data"
+  ]
+ },
+ {
+  "name": "Lucía Ferrante",
+  "email": "lucia@example.edu",
+  "team": "Otters",
+  "startDate": "2026-09-09",
+  "paid": true,
+  "interests": [
+   "Research",
+   "Writing"
+  ]
+ },
+ {
+  "name": "Jonah Reyes",
+  "email": "jonah@example.edu",
+  "team": "Foxes",
+  "startDate": "2026-09-10",
+  "paid": true,
+  "interests": [
+   "Data",
+   "Design"
+  ]
+ },
+ {
+  "name": "Priya Natarajan",
+  "email": null,
+  "team": "Foxes",
+  "startDate": "2026-09-10",
+  "paid": false,
+  "interests": [
+   "Writing"
+  ]
+ },
+ {
+  "name": "Sam Adeyemi",
+  "email": "sam@example.edu",
+  "team": "Herons",
+  "startDate": "2026-09-14",
+  "paid": true,
+  "interests": [
+   "Mentoring"
+  ]
+ }
+]

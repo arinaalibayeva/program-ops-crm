@@ -542,12 +542,12 @@ def update_participant(
     person = session.get(m.Person, enrollment.person_id)
 
     name = draft.name.strip()
-    email = draft.email.strip()
+    email = (draft.email or "").strip()
     if not name:
         raise bad_request("Enter a name.")
-    if not EMAIL.match(email):
+    if email and not EMAIL.match(email):
         raise bad_request("Enter a valid email.")
-    taken = session.scalars(
+    taken = email and session.scalars(
         select(m.Person).where(
             m.Person.organization_id == person.organization_id,
             func.lower(m.Person.email) == email.lower(),
@@ -559,7 +559,7 @@ def update_participant(
     _validate_fields(session, cohort, draft.fields)
 
     person.name = name
-    person.email = email
+    person.email = email or None
     enrollment.fields = {k: v for k, v in draft.fields.items() if not _is_empty(v)}
 
     # Team: close the current membership and open a new one, keeping history.

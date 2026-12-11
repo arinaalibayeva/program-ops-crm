@@ -26,10 +26,20 @@ def load_sample() -> CohortData:
     return CohortData.model_validate(json.loads(SAMPLE.read_text()))
 
 
+# The demo is a fellowship whose teams are looked after by interns.
+DEMO_SETUP = {
+    "kind": "fellowship",
+    "terms": {"staff": {"one": "Intern", "many": "Interns"}},
+}
+
+
 def ensure_demo_org(session: Session) -> None:
-    if session.get(m.Organization, m.DEMO_ORG_ID) is None:
-        session.add(m.Organization(id=m.DEMO_ORG_ID, name=m.DEMO_ORG_NAME))
+    organization = session.get(m.Organization, m.DEMO_ORG_ID)
+    if organization is None:
+        session.add(m.Organization(id=m.DEMO_ORG_ID, name=m.DEMO_ORG_NAME, setup=DEMO_SETUP))
         session.flush()
+    elif organization.setup is None:
+        organization.setup = DEMO_SETUP
 
 
 def clear(session: Session, organization_id: str = m.DEMO_ORG_ID) -> None:
@@ -46,6 +56,8 @@ def clear(session: Session, organization_id: str = m.DEMO_ORG_ID) -> None:
     teams = select(m.Team.id).where(m.Team.cohort_id.in_(cohorts))
     partners = select(m.Partner.id).where(m.Partner.program_id.in_(programs))
     for statement in [
+        delete(m.CohortChange).where(m.CohortChange.cohort_id.in_(cohorts)),
+        delete(m.ImportSource).where(m.ImportSource.program_id.in_(programs)),
         delete(m.Rule).where(m.Rule.calculation_id.in_(calcs)),
         delete(m.Calculation).where(m.Calculation.id.in_(calcs)),
         delete(m.RecordForm).where(m.RecordForm.type_id.in_(types)),

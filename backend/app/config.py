@@ -12,7 +12,8 @@ class Settings(BaseSettings):
     # organization always uses the real date in its own time zone (see clock.py).
     demo_today: date | None = date(2026, 10, 19)
     allow_reset: bool = True
-    # Send the sign-in cookie over HTTPS only. Turn on wherever the site is hosted.
+    # Send the sign-in cookie over HTTPS only. On by itself when site_url is
+    # https (see secure_cookies), so a hosted site can't forget it.
     cookie_secure: bool = False
     # Off: nobody signs in and every request acts as the program manager, so
     # the hosted demo opens straight on the dashboard. Turn on to require it.
@@ -36,6 +37,15 @@ class Settings(BaseSettings):
     smtp_from: str = "Program Ops <no-reply@localhost>"
     # Without SMTP, also add each email to this file. The browser tests read links from it.
     mail_file: str | None = None
+
+    # Logging: "info" logs every API request; slower ones are logged as warnings.
+    log_level: str = "info"
+    slow_request_ms: int = 1000
+
+    @property
+    def secure_cookies(self) -> bool:
+        """HTTPS-only cookies wherever the site itself is on HTTPS."""
+        return self.cookie_secure or self.site_url.startswith("https://")
 
 
 settings = Settings()

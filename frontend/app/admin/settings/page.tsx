@@ -13,6 +13,8 @@ import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
 import { CohortListCard } from "@/components/settings/cohort-list";
 import { NextCohortCard } from "@/components/settings/next-cohort";
+import { ProgramsCard } from "@/components/settings/programs-card";
+import { WorkspaceCard } from "@/components/settings/workspace-card";
 import { DeleteOrganizationCard, ExportCard } from "@/components/settings/organization-data";
 import { formatDate } from "@/lib/format";
 import { useProfile } from "@/lib/profile";
@@ -43,13 +45,15 @@ export default function SettingsPage() {
           viewing
             ? "You're looking at a past cohort, so these can't be changed."
             : canEdit
-              ? "Names, dates and time zone for your program."
+              ? "Names, dates, time zone and how your workspace looks."
               : "Only a manager can change these. Ask one if something needs updating."
         }
       />
       {/* Keyed by cohort, so starting the next one resets the form to its values. */}
       <SettingsForm key={data.cohort.id} saved={saved} canEdit={canEdit} />
       <div className="mt-5 space-y-5">
+        {!viewing && <ProgramsCard canAdd={canEdit} />}
+        {!viewing && <WorkspaceCard canEdit={canEdit} />}
         <CohortListCard />
         {!viewing && <NextCohortCard canEdit={canEdit} />}
         {canEdit && (

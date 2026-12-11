@@ -81,8 +81,17 @@ TEMPLATES: dict[str, Template] = {
 }
 
 
-def apply(session: Session, cohort: m.Cohort, name: str) -> None:
+def apply(session: Session, cohort: m.Cohort, name: str, teams: bool = True) -> None:
+    """Adds the template's fields and requirements. A program without teams gets
+    its team deadlines as individual ones, and no team size rules."""
     template = TEMPLATES.get(name, TEMPLATES["blank"])
+    rules = template.requirements
+    if not teams:
+        rules = [
+            Rule(r.name, "participant", r.type, r.params, r.due_week)
+            for r in rules
+            if r.type != "team_min_size"
+        ]
     for i, f in enumerate(template.fields):
         session.add(
             m.FieldDefinition(
@@ -90,7 +99,7 @@ def apply(session: Session, cohort: m.Cohort, name: str) -> None:
                 show_in_list=f.show_in_list, position=i,
             )
         )
-    for i, r in enumerate(template.requirements):
+    for i, r in enumerate(rules):
         params = dict(r.params)
         if r.due_week is not None:
             due = (

@@ -7,7 +7,7 @@ from sqlalchemy.pool import StaticPool
 from app import models as m
 from app.auth import hash_password
 from app.config import settings
-from app.db import Base, get_session
+from app.db import Base, enforce_foreign_keys, get_session
 from app.main import app
 from app.seed import load_sample, seed
 
@@ -29,7 +29,9 @@ def sign_in_required(monkeypatch):
 @pytest.fixture
 def session_factory():
     # A fresh in-memory database per test, loaded with the sample cohort.
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = enforce_foreign_keys(
+        create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    )
     Base.metadata.create_all(engine)
     factory = sessionmaker(engine, expire_on_commit=False)
     with factory() as session:

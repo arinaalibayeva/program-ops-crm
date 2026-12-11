@@ -66,7 +66,7 @@ export function ParticipantPanel({ enrollmentId, onClose }: { enrollmentId: stri
             {status && <StatusBadge status={status.status} overall />}
           </h2>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Mail className="size-3.5 shrink-0" /> <span className="truncate">{person.email}</span>
+            <Mail className="size-3.5 shrink-0" /> <span className="truncate">{person.email ?? "No email yet"}</span>
           </p>
         </div>
         <div className="flex shrink-0 gap-1">

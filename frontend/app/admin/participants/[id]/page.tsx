@@ -188,7 +188,7 @@ export default function ParticipantPage({
         }
         description={
           <span className="inline-flex items-center gap-1.5">
-            <Mail className="size-3.5" /> {person.email}
+            <Mail className="size-3.5" /> {person.email ?? "No email yet"}
           </span>
         }
         actions={

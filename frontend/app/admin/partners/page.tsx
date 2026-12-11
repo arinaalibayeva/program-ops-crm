@@ -22,11 +22,13 @@ import { StatusBadge } from "@/components/status-badge";
 import { partnerMembers, partnerStatus, partnersOf } from "@/lib/partners";
 import { needsAttention } from "@/lib/requirements";
 import { staffName, UNASSIGNED } from "@/lib/staff";
+import { useWorkspace } from "@/lib/workspace";
 import { useCohort } from "@/lib/store";
 import { useUrlParam } from "@/lib/url-param";
 
 export default function PartnersPage() {
   const { data, teamStatuses } = useCohort();
+  const { terms } = useWorkspace();
   const [query, setQuery] = useState("");
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [owner, setOwner] = useState("all");
@@ -55,7 +57,7 @@ export default function PartnersPage() {
   return (
     <>
       <PageHeader
-        title="Partners"
+        title={terms.partner.many}
         actions={
           <Button onClick={() => setCreating(true)}>
             <Plus /> New partner

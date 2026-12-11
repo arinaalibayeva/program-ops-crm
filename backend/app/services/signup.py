@@ -51,7 +51,10 @@ def create_organization(session: Session, body: s.SignupRequest) -> m.User:
 
     timezone = body.timezone if valid_timezone(body.timezone) else DEFAULT_TIMEZONE
     today = today_in(timezone)
-    organization = m.Organization(id=new_id("org"), name=organization_name, timezone=timezone)
+    setup = body.setup or s.Setup()
+    organization = m.Organization(
+        id=new_id("org"), name=organization_name, timezone=timezone, setup=setup.model_dump(by_alias=True),
+    )
     program = m.Program(id=new_id("prog"), organization_id=organization.id, name=program_name)
     cohort = m.Cohort(
         id=new_id("cohort"), program_id=program.id, name=term_name(today),
@@ -68,6 +71,6 @@ def create_organization(session: Session, body: s.SignupRequest) -> m.User:
     session.flush()
     session.add(cohort)
     session.flush()
-    templates.apply(session, cohort, body.template)
+    templates.apply(session, cohort, body.template, teams=setup.features.teams)
     session.flush()
     return user

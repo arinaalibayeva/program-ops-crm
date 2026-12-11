@@ -3,8 +3,9 @@
 import { inProgramOn } from "@/lib/requirements";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, List, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { CalendarDays, List, Plus, Upload } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { CalendarSubscribe } from "@/components/calendar-subscribe";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { EventCalendar } from "@/components/event-calendar";
 import {
@@ -107,6 +109,10 @@ export default function EventsPage() {
                 </button>
               ))}
             </div>
+            <Link href="/admin/import?kind=events" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <Upload /> Import
+            </Link>
+            <CalendarSubscribe />
             <NewEventDialog />
           </>
         }

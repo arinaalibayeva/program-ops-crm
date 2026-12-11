@@ -1,5 +1,6 @@
 // Display helpers for events: category names, times and repeating dates.
 
+import { timeFormat } from "./clock";
 import type { EventCategory, ProgramEvent } from "./types";
 
 export const EVENT_CATEGORY_LABELS: Record<EventCategory, string> = {
@@ -48,9 +49,10 @@ export function categoryPlural(category: EventCategory): string {
   return words.endsWith("s") ? words : `${words}s`;
 }
 
-/** "14:30" -> "2:30 PM". */
+/** "14:30" -> "2:30 PM", or kept as "14:30" for organizations on a 24-hour clock. */
 export function formatTime(time: string): string {
   const [h, m] = time.split(":").map(Number);
+  if (timeFormat() === "24h") return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
   const suffix = h < 12 ? "AM" : "PM";
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${suffix}`;
 }

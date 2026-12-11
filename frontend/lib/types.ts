@@ -9,6 +9,8 @@ export interface Organization {
   name: string;
   /** Like "America/Los_Angeles". */
   timezone: string;
+  /** Answers from sign-up; read it through useWorkspace(), which fills in defaults. */
+  setup?: Partial<import("./workspace").Setup>;
 }
 
 export interface Program {
@@ -28,7 +30,8 @@ export interface Cohort {
 export interface Person {
   id: string;
   name: string;
-  email: string;
+  /** Missing for people imported from a list without emails. */
+  email?: string;
 }
 
 /** A person's participation in one cohort. */
@@ -410,6 +413,8 @@ export interface Nudge {
 export interface CohortData {
   /** Always sent by the backend; left out of the sample file. */
   organization?: Organization;
+  /** Goes up with every saved change; sent back with changes (lib/api.ts). */
+  version?: number;
   program: Program;
   cohort: Cohort;
   today: ISODate;
@@ -491,4 +496,23 @@ export interface SubjectStatus {
   ruleResults?: RuleResult[];
   /** Short reasons for anything not met/on track, for the dashboard. */
   flags: string[];
+}
+
+/** One of the organization's programs, for switching between them. */
+export interface ProgramSummary {
+  id: string;
+  name: string;
+  cohortName: string;
+  startDate: ISODate;
+  endDate: ISODate;
+  participants: number;
+  /** The program this person is working in. */
+  current: boolean;
+}
+
+export interface NewProgram {
+  name: string;
+  template?: "blank" | "fellowship" | "hackathon" | "course";
+  startDate?: ISODate;
+  endDate?: ISODate;
 }

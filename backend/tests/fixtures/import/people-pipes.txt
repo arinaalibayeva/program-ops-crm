@@ -1,0 +1,7 @@
+Name|Email|Team
+Maya Lindgren|maya@example.edu|Otters
+Théo Okonkwo|theo@example.edu|Herons
+Lucía Ferrante|lucia@example.edu|Otters
+Jonah Reyes|jonah@example.edu|Foxes
+Priya Natarajan||Foxes
+Sam Adeyemi|sam@example.edu|Herons

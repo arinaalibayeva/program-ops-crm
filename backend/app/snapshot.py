@@ -20,6 +20,18 @@ def current_cohort(session: Session, organization_id: str) -> m.Cohort | None:
     ).first()
 
 
+def user_cohort(session: Session, user: m.User) -> m.Cohort | None:
+    """The cohort someone works in: their chosen program's most recent, or the
+    organization's most recently started if they haven't chosen (or it's gone)."""
+    if user.current_program_id:
+        program = session.get(m.Program, user.current_program_id)
+        if program is not None and program.organization_id == user.organization_id:
+            cohort = program_cohort(session, program.id)
+            if cohort is not None:
+                return cohort
+    return current_cohort(session, user.organization_id)
+
+
 def program_cohort(session: Session, program_id: str) -> m.Cohort | None:
     """A program's most recently started cohort, for public links that only know their program."""
     return session.scalars(
@@ -71,7 +83,10 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
 
     organization = session.get(m.Organization, program.organization_id)
     return s.CohortData(
-        organization=s.Organization(id=organization.id, name=organization.name, timezone=organization.timezone),
+        organization=s.Organization(
+            id=organization.id, name=organization.name, timezone=organization.timezone,
+            setup=s.Setup.model_validate(organization.setup or {}),
+        ),
         program=s.Program(id=program.id, name=program.name),
         demo=True if program.organization_id == m.DEMO_ORG_ID else None,
         cohort=s.Cohort(
