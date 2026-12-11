@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from .. import schemas as s
-from ..deps import bump, with_statuses
+from ..deps import bump, carry_forward, with_statuses
 from . import flow
 from .actions import bad_request, new_id
 from .requirements import active_members, current_team_id
@@ -153,6 +153,7 @@ def submit(session: Session, token: str, body: s.PersonalSubmit) -> None:
     flow.log(session, cohort, req.scope, subject_id, "submission", f"Handed in {req.name}", today, tone="good", actor=by)
     bump(session, cohort)
     session.commit()
+    carry_forward(session, cohort)
 
 
 def check_in(session: Session, token: str, event_id: str) -> s.CheckinResult:
@@ -176,6 +177,7 @@ def check_in(session: Session, token: str, event_id: str) -> s.CheckinResult:
     session.add(m.Attendance(event_id=event.id, enrollment_id=subject.id, source="link"))
     bump(session, cohort)
     session.commit()
+    carry_forward(session, cohort)
     return s.CheckinResult(status="checked_in", first_name=first_name)
 
 

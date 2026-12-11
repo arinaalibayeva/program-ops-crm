@@ -145,6 +145,14 @@ def opened(session: Session, cohort: m.Cohort) -> s.CohortData:
     return data
 
 
+def carry_forward(session: Session, cohort: m.Cohort) -> None:
+    """After a change saved without staff, like a hand-in from a personal page:
+    the same daily update an open does (see opened), so the status change lands
+    on the timeline that day, a nudge it sorted closes, and Google hears of it,
+    without waiting for someone on the staff to open the program."""
+    opened(session, cohort)
+
+
 def bump(session: Session, cohort: m.Cohort | None) -> None:
     """For changes saved outside saved(), like a check-in: moves the cohort's
     version on, so open browsers catch up with the whole cohort next time."""

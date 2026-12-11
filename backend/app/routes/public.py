@@ -11,7 +11,7 @@ from ..auth import LOCK_MINUTES, check_limit, client_key, count_failure, refuse_
 from ..config import settings
 from ..clock import cohort_today
 from ..db import get_session
-from ..deps import api, bump, log
+from ..deps import api, bump, carry_forward, log
 from ..services import actions, calendar_feed, personal_page
 from ..services import records
 from ..snapshot import event_schema, program_cohort
@@ -82,8 +82,10 @@ def checkin(token: str, body: s.CheckinRequest, request: Request, session: Sessi
         # address after address to learn who's enrolled.
         count_failure(session, _guess_key(request))
         return result
-    bump(session, session.get(m.Cohort, event.cohort_id))
+    cohort = session.get(m.Cohort, event.cohort_id)
+    bump(session, cohort)
     session.commit()
+    carry_forward(session, cohort)
     return result
 
 
@@ -178,4 +180,5 @@ def submit_form(token: str, body: s.FormSubmission, request: Request, session: S
     result = records.submit_form(session, cohort, form, body)
     bump(session, cohort)
     session.commit()
+    carry_forward(session, cohort)
     return result
