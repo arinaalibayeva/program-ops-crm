@@ -98,7 +98,11 @@ function nudgeEntries(data: CohortData, subjectId: string): TimelineEntry[] {
         id: n.id,
         date: n.sentOn,
         title: `Nudged${what ? ` about ${what}` : ""}`,
-        detail: [n.sentBy, n.followUpOn && !n.resolvedOn ? `follow up ${n.followUpOn}` : undefined]
+        detail: [
+          n.sentBy,
+          n.followUpOn && !n.resolvedOn ? `follow up ${n.followUpOn}` : undefined,
+          n.outcome === "replaced" ? "replaced by a newer nudge" : undefined,
+        ]
           .filter(Boolean)
           .join(" · ") || undefined,
       };

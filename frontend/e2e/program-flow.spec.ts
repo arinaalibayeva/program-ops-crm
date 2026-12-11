@@ -29,7 +29,8 @@ test("a team hands in from its own page, with no account", async ({ page, browse
   const plan = own.getByRole("listitem").filter({ hasText: "User research plan" });
   await plan.getByRole("button", { name: "Hand it in" }).click();
   await plan.getByLabel("Link").fill("https://docs.example.org/tide-plan");
-  await plan.getByLabel("Your name").fill("Sam");
+  // Only someone on the team can hand in: the first member on the list.
+  await plan.getByLabel("Your name").selectOption({ index: 1 });
   await plan.getByRole("button", { name: "Hand in" }).click();
   await expect(own.getByRole("link", { name: "What you handed in" })).toBeVisible();
   await guest.close();

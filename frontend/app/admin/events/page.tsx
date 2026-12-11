@@ -185,10 +185,13 @@ function EventTable() {
                     className="pr-4 text-right"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <CopyLinkButton
-                      path={`/checkin/${event.checkinToken}`}
-                      label="Copy link"
-                    />
+                    {/* Deadlines take no check-ins, so they have no link to copy. */}
+                    {takesAttendance(event) && (
+                      <CopyLinkButton
+                        path={`/checkin/${event.checkinToken}`}
+                        label="Copy link"
+                      />
+                    )}
                   </TableCell>
                 </TableRow>
               );

@@ -843,6 +843,8 @@ class PersonalPage(CamelModel):
     issues: list[Flag]
     deadlines: list[PersonalDeadline]
     events: list[PersonalEvent]
+    # A newer cohort has replaced this one: the page is only for looking back.
+    ended: bool = False
 
 
 class PersonalSubmit(CamelModel):

@@ -106,13 +106,16 @@ def new_checkin_code(session: Session, cohort: m.Cohort, event_id: str) -> None:
     from . import flow
 
     event = _event(session, cohort, event_id)
+    if event.category == "deadline":
+        raise bad_request("Deadlines don't take check-ins, so they have no code.")
     event.checkin_code = flow.checkin_code(session)
     event.checkin_token = f"chk-{secrets.token_urlsafe(9)}"
 
 
 def checkin_event(session: Session, token: str) -> m.Event:
     event = session.scalars(select(m.Event).where(m.Event.checkin_token == token)).first()
-    if event is None:
+    # A deadline is a date, not a gathering, so there's nothing to check in to.
+    if event is None or event.category == "deadline":
         raise not_found("Check-in link")
     return event
 

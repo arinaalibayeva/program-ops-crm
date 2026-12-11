@@ -82,10 +82,12 @@ def test_hand_ins_from_one_link_are_limited(client, anonymous, monkeypatch):
     data = cohort(client)
     team_id, req_id = a_team_deadline(data)
     token = next(t["accessToken"] for t in data["teams"] if t["id"] == team_id)
+    member = anonymous.get(f"/api/p/{token}").json()["members"][0]
     for i in range(2):
-        response = anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": f"Version {i}"})
+        response = anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": f"Version {i}", "name": member})
         assert response.status_code == 200
-    assert anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": "Again"}).status_code == 429
+    again = {"requirementId": req_id, "text": "Again", "name": member}
+    assert anonymous.post(f"/api/p/{token}/submit", json=again).status_code == 429
 
 
 def test_a_long_link_is_refused(client, anonymous):
@@ -110,7 +112,9 @@ def test_an_excused_team_has_nothing_to_hand_in(client, anonymous):
     client.put("/api/exemptions", json={
         "requirementId": req_id, "subjectId": team_id, "excused": True, "reason": "Paused", "until": "2026-10-01",
     })
-    assert anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": "Here"}).status_code == 200
+    member = anonymous.get(f"/api/p/{token}").json()["members"][0]
+    handed = {"requirementId": req_id, "text": "Here", "name": member}
+    assert anonymous.post(f"/api/p/{token}/submit", json=handed).status_code == 200
 
 
 # ---- Telling visitors apart behind the website ----
