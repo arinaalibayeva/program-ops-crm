@@ -13,7 +13,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.gzip import GZipMiddleware
 
 from .config import settings
-from .routes import auth, cohort, importing, programs, public, records, teams
+from .routes import auth, cohort, google, importing, programs, public, records, teams
 
 app = FastAPI(title="Program Ops API")
 # Every change sends the whole cohort back, and its JSON shrinks about 9x when
@@ -42,7 +42,7 @@ async def log_requests(request: Request, call_next):
 
 # Matched in this order, as they were when this was one file: the public ones
 # first, then the signed-in ones.
-for router in (public.public, auth.public):
+for router in (public.public, auth.public, google.public):
     app.include_router(router)
-for module in (cohort, teams, programs, importing, auth, records):
+for module in (cohort, teams, programs, importing, auth, records, google):
     app.include_router(module.admin)

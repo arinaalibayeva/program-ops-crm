@@ -42,6 +42,9 @@ export default defineConfig({
         ATTEMPT_LIMIT: "100",
         MAIL_FILE: "e2e-mail.log",
         SITE_URL: `http://localhost:${SITE_PORT}`,
+        // Pretend keys: the Google Calendar section shows, and Connect goes to Google, which the tests stop at.
+        GOOGLE_CLIENT_ID: "e2e-client-id",
+        GOOGLE_CLIENT_SECRET: "e2e-client-secret",
       },
       url: `http://localhost:${BACKEND_PORT}/api/health`,
       reuseExistingServer: false,

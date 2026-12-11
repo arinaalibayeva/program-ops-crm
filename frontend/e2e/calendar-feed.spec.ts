@@ -4,7 +4,7 @@ import { open, signUp, uniqueEmail } from "./helpers";
 test("the program's calendar link serves its events, and can be replaced", async ({ page }) => {
   await signUp(page, { organization: "Calendar Feed Org", email: uniqueEmail("feed"), template: "Fellowship" });
   await open(page, "/admin/events");
-  await page.getByRole("button", { name: "Subscribe" }).click();
+  await page.getByRole("button", { name: "Add to calendar" }).click();
 
   const link = page.getByLabel("Calendar link");
   await expect(link).toHaveValue(/\/api\/calendar\/.+\.ics$/);

@@ -12,7 +12,7 @@ from . import models as m
 from . import schemas as s
 from .auth import require_admin
 from .db import get_session
-from .services import programs
+from .services import google_calendar, programs
 from .services.requirements import all_statuses
 from .snapshot import build_snapshot, user_cohort
 
@@ -76,6 +76,8 @@ def saved(session: Session, cohort: m.Cohort, whole: bool = False):
     if touched or before is None:
         changes.record(session, cohort, touched, before.user_id if before else None)
     session.commit()
+    # Events changed here go to the program's Google calendar, if it has one.
+    google_calendar.sync_quietly(session, cohort.program_id)
     after_data.version = cohort.version
     if not whole and before is not None:
         small = changes.reply(before, before.version, after, patch, cohort.version)

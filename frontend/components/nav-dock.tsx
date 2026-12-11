@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search } from "lucide-react";
+import { LogOut, Search } from "lucide-react";
+import { REQUIRE_SIGN_IN, signOut } from "@/lib/api";
 import { dockItems, type DockItem } from "@/lib/nav";
 import { useWorkspace } from "@/lib/workspace";
 import { IOS, type IosColor } from "@/lib/ios-colors";
@@ -198,6 +199,20 @@ export function NavDock() {
               Search <span className="hidden sm:inline">⌘K</span>
             </span>
           </button>
+          {/* On every page, so switching accounts is one click. With sign-in off there's no account to leave. */}
+          {REQUIRE_SIGN_IN && (
+            <button
+              type="button"
+              ref={(el) => {
+                itemRefs.current[items.length + 1] = el;
+              }}
+              onClick={signOut}
+              className={cn(item, "text-muted-foreground hover:bg-accent hover:text-accent-foreground")}
+            >
+              <LogOut className="size-5" />
+              <span>Sign out</span>
+            </button>
+          )}
         </div>
       </nav>
       <CommandMenu open={searchOpen} onOpenChange={setSearchOpen} />

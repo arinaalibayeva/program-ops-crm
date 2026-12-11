@@ -1,11 +1,12 @@
 "use client";
 
-// The program's private calendar link. Pasted into Google Calendar, Outlook or
-// Apple Calendar, it shows the program's events next to someone's own and keeps
-// them up to date. It only goes one way, and Google checks it every few hours.
+// Showing the program's events in people's own calendars. Connected to Google,
+// the app keeps a Google calendar up to date as soon as anything changes. For
+// everyone else there's a private link to subscribe to from Google Calendar,
+// Outlook or Apple Calendar, which those apps check every few hours.
 
-import { useState } from "react";
-import { Check, Copy, Rss } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CalendarCheck, Check, Copy, RefreshCw } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,6 +38,18 @@ export function CalendarSubscribe() {
       setError((e as Error).message);
     }
   }
+
+  // Back from Google: open on how connecting went.
+  const [returned, setReturned] = useState<{ ok: boolean; reason?: string }>();
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const google = params.get("google");
+    if (!google) return;
+    setReturned({ ok: google === "connected", reason: params.get("reason") ?? undefined });
+    setOpen(true);
+    load();
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   async function replace() {
     setReplacing(true);
@@ -76,17 +89,23 @@ export function CalendarSubscribe() {
       }}
     >
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <Rss />
-        Subscribe
+        <CalendarCheck />
+        Add to calendar
       </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Add to your calendar</DialogTitle>
-          <DialogDescription>
-            Paste this link into Google Calendar, Outlook or Apple Calendar to see the program&apos;s events next to
-            your own. They stay up to date there by themselves.
-          </DialogDescription>
+          <DialogDescription>See the program&apos;s events next to your own, kept up to date.</DialogDescription>
         </DialogHeader>
+
+        <GoogleSection open={open} canManage={canReplace} returned={returned} />
+
+        <div className="border-t pt-4">
+          <div className="text-sm font-medium">Or subscribe with a link</div>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            For Outlook, Apple Calendar or anyone else. Paste it into their calendar app; it updates every few hours.
+          </p>
+        </div>
 
         {error && (
           <p role="alert" className="rounded-xl bg-bad/10 px-4 py-3 text-sm text-bad-ink">
@@ -180,5 +199,178 @@ export function CalendarSubscribe() {
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+interface GoogleStatus {
+  configured: boolean;
+  connected: boolean;
+  email?: string;
+  calendarName?: string;
+  connectedBy?: string;
+  syncedAt?: string;
+  problem?: string;
+  needsReconnect: boolean;
+}
+
+function ago(iso: string): string {
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  return hours < 24 ? `${hours} h ago` : new Date(iso).toLocaleDateString();
+}
+
+/** Connecting a Google account, after which the app keeps a Google calendar up to date itself. */
+function GoogleSection({
+  open,
+  canManage,
+  returned,
+}: {
+  open: boolean;
+  canManage: boolean;
+  returned?: { ok: boolean; reason?: string };
+}) {
+  const [status, setStatus] = useState<GoogleStatus>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    let current = true;
+    api<GoogleStatus>("/google")
+      .then((s) => current && setStatus(s))
+      .catch(() => current && setStatus(undefined));
+    return () => {
+      current = false;
+    };
+  }, [open]);
+
+  async function run(action: () => Promise<GoogleStatus | void>) {
+    setBusy(true);
+    setError(undefined);
+    try {
+      const next = await action();
+      if (next) setStatus(next);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const connect = () =>
+    run(async () => {
+      window.location.href = (await api<{ url: string }>("/google/connect", { method: "POST" })).url;
+    });
+
+  // The site has no Google keys yet, so only the link below is offered.
+  if (!status?.configured) return null;
+
+  return (
+    <div className="space-y-3 rounded-2xl border p-4">
+      <div>
+        <div className="text-sm font-medium">Google Calendar</div>
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          Changes here show up in Google within seconds. Changes made in Google don&apos;t come back here.
+        </p>
+      </div>
+
+      {returned && !returned.ok && (
+        <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2 text-sm text-bad-ink">
+          Couldn&apos;t connect: {returned.reason ?? "something went wrong."}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2 text-sm text-bad-ink">
+          {error}
+        </p>
+      )}
+
+      {!status.connected ? (
+        canManage ? (
+          <Button onClick={connect} disabled={busy}>
+            Connect Google Calendar
+          </Button>
+        ) : (
+          <p className="text-sm text-muted-foreground">A manager can connect it.</p>
+        )
+      ) : (
+        <div className="space-y-3 text-sm">
+          {returned?.ok && !status.problem && (
+            <p className="rounded-xl bg-good/10 px-3 py-2 text-good-ink">
+              Connected. Look for “{status.calendarName}” in Google Calendar.
+            </p>
+          )}
+          <p>
+            Calendar <span className="font-medium">“{status.calendarName}”</span> in{" "}
+            <span className="font-medium">{status.email}</span>
+            {status.connectedBy && <span className="text-muted-foreground">, connected by {status.connectedBy}</span>}.
+            {status.syncedAt && !status.problem && (
+              <span className="text-muted-foreground"> Updated {ago(status.syncedAt)}.</span>
+            )}
+          </p>
+          {status.problem && (
+            <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2 text-bad-ink">
+              {status.problem}
+            </p>
+          )}
+          <p className="text-muted-foreground">
+            To give others the calendar, share it from Google Calendar: open its settings (⋮ next to its name) →
+            Share with specific people.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {status.needsReconnect ? (
+              canManage && (
+                <Button size="sm" onClick={connect} disabled={busy}>
+                  Connect again
+                </Button>
+              )
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => run(() => api<GoogleStatus>("/google/sync", { method: "POST" }))}
+              >
+                <RefreshCw className={busy ? "animate-spin" : undefined} />
+                Sync now
+              </Button>
+            )}
+            {canManage &&
+              (confirmDisconnect ? (
+                <>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        setConfirmDisconnect(false);
+                        return api<GoogleStatus>("/google/disconnect", { method: "POST" });
+                      })
+                    }
+                  >
+                    Stop updating it
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setConfirmDisconnect(false)}>
+                    Cancel
+                  </Button>
+                </>
+              ) : (
+                <Button size="sm" variant="ghost" onClick={() => setConfirmDisconnect(true)}>
+                  Disconnect
+                </Button>
+              ))}
+          </div>
+          {confirmDisconnect && (
+            <p className="text-muted-foreground">
+              The calendar stays in Google with the events it has, but stops being updated. You can delete it there.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

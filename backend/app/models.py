@@ -57,6 +57,42 @@ class Cohort(Base):
     version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
+class GoogleCalendar(Base):
+    """A program's events kept in a Google calendar that the app made in someone's
+    Google account, and updated whenever an event changes (services/google_calendar.py).
+    The tokens are encrypted; without them the app can't reach the calendar."""
+
+    __tablename__ = "google_calendars"
+
+    program_id: Mapped[str] = mapped_column(ForeignKey("programs.id"), primary_key=True)
+    google_email: Mapped[str]
+    calendar_id: Mapped[str]
+    refresh_token: Mapped[str] = mapped_column(Text)
+    access_token: Mapped[str | None] = mapped_column(Text)
+    access_expires_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    # A name, not a link to the account, so removing a staff member leaves this be.
+    connected_by: Mapped[str]
+    connected_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+    synced_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    # The last thing that went wrong, shown to staff; cleared by the next sync that works.
+    problem: Mapped[str | None]
+    # Google stopped accepting the connection (it lapses after 7 days for an
+    # unverified app, or was taken back), so someone has to connect again.
+    needs_reconnect: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class GoogleEvent(Base):
+    """One event as last sent to Google, so only events that changed are sent again."""
+
+    __tablename__ = "google_events"
+
+    program_id: Mapped[str] = mapped_column(ForeignKey("programs.id"), primary_key=True)
+    # No foreign key: an event deleted here is still remembered until it's deleted in Google.
+    event_id: Mapped[str] = mapped_column(String, primary_key=True)
+    google_id: Mapped[str]
+    fingerprint: Mapped[str]
+
+
 class CohortChange(Base):
     """What one saved change touched, like "teams:team-3", and who made it. Lets
     the server notice when someone saves over a change they hadn't seen yet.
