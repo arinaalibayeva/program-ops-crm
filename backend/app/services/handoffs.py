@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..clock import cohort_today
+from ..config import settings
 from .actions import new_id, organization_of
 
 
@@ -36,13 +37,18 @@ def after_hand_in(session: Session, cohort: m.Cohort, req: m.Requirement, subjec
         detail += f" {url}"
     if text:
         detail += f" “{text[:300]}{'…' if len(text) > 300 else ''}”"
+    # Where to look: the team's or person's page, which the to-do list opens.
+    page = f"/admin/teams/{subject_id}" if req.scope == "team" else f"/admin/participants/{subject_id}"
+    detail += f"\n{settings.site_url.rstrip('/')}{page}"
     for user in _who_reviews(session, cohort, team):
         open_item = session.scalars(select(m.PersonalItem).where(
             m.PersonalItem.user_id == user.id, m.PersonalItem.kind == "todo",
             m.PersonalItem.body == body, m.PersonalItem.done.is_(False),
         )).first()
         if open_item is not None:
-            open_item.description = f"{detail}\n\nEarlier: {open_item.description or ''}".strip()[:2000]
+            # The page link is already in the new detail, so it's taken off what came earlier.
+            earlier = (open_item.description or "").replace(f"\n{settings.site_url.rstrip('/')}{page}", "")
+            open_item.description = f"{detail}\n\nEarlier: {earlier}".strip()[:2000]
             continue
         session.add(m.PersonalItem(id=new_id("item"), user_id=user.id, kind="todo", body=body[:2000],
                                    description=detail[:2000]))

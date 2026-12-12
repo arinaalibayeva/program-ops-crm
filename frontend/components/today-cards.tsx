@@ -227,6 +227,41 @@ function TodoList({
   );
 }
 
+const URL_IN_TEXT = /(https?:\/\/[^\s]+)/g;
+
+/**
+ * Text with its web addresses as links. One to a page here, like the team a
+ * hand-in came from (see backend services/handoffs.py), reads "Open".
+ */
+function WithLinks({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(URL_IN_TEXT).map((part, i) => {
+        if (i % 2 === 0) return part;
+        let url: URL;
+        try {
+          url = new URL(part);
+        } catch {
+          return part;
+        }
+        if (typeof window !== "undefined" && url.origin === window.location.origin) {
+          return (
+            <Link key={i} href={url.pathname + url.search} className="font-medium text-ocean-600 hover:underline">
+              Open
+            </Link>
+          );
+        }
+        const shown = (url.host + url.pathname).replace(/\/$/, "");
+        return (
+          <a key={i} href={part} target="_blank" rel="noreferrer" className="text-ocean-600 hover:underline">
+            {shown.length > 40 ? `${shown.slice(0, 39)}…` : shown}
+          </a>
+        );
+      })}
+    </>
+  );
+}
+
 function TodoRow({ todo, personal }: { todo: Todo; personal: Personal }) {
   return (
     <li className="group flex items-start gap-2.5 py-2 text-sm">
@@ -247,7 +282,7 @@ function TodoRow({ todo, personal }: { todo: Todo; personal: Personal }) {
         <div className="font-medium">{todo.body}</div>
         {todo.description && (
           <div className="whitespace-pre-wrap text-muted-foreground">
-            {todo.description}
+            <WithLinks text={todo.description} />
           </div>
         )}
       </div>
