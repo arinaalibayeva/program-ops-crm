@@ -278,9 +278,21 @@ def test_deleting_a_record_type_removes_its_requirements(client):
 def test_statuses_include_rule_flags(client):
     statuses = client.get("/api/statuses").json()["teams"]
     flagged = statuses[SAMPLE["teams"][9]["id"]]  # Ember has an open issue
-    assert "Has an open issue" in flagged["flags"]
+    # It says which issue: "Has an open issue: “Two members not answering…”".
+    assert "Has an open issue: “Two members not answering in the group chat”" in flagged["flags"]
     assert any(r["ruleId"] == "rule-open-issue" for r in flagged["ruleResults"])
     assert flagged["status"] in ("at_risk", "late", "cant_meet")
+
+
+def test_a_rule_on_too_few_says_only_its_message(client):
+    """Naming what was counted only makes sense when there are too many of it."""
+    from app.services.requirements import _named
+    from app.schemas import Calculation, Rule
+
+    calc = Calculation(id="c", program_id="p", label="Meetings", on="team", kind="count", source_type_id="rt-reports",
+                       via_field_id="rf-r-team")
+    rule = Rule(id="r", calculation_id="c", op="lt", value=2, when_empty=True, status="at_risk", message="Few meetings")
+    assert _named(None, calc, rule, "team-1", "Few meetings") == "Few meetings"
 
 
 def test_rules_need_the_threshold_crossed():
