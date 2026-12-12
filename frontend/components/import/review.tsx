@@ -60,7 +60,13 @@ export function Review({
   const noun = (n: number) =>
     kind === "events"
       ? n === 1 ? "event" : "events"
-      : lower(kind === "teams" ? (n === 1 ? terms.team.one : terms.team.many) : n === 1 ? terms.participant.one : terms.participant.many);
+      : lower(
+          kind === "teams"
+            ? n === 1 ? terms.team.one : terms.team.many
+            : kind === "partners"
+              ? n === 1 ? terms.partner.one : terms.partner.many
+              : n === 1 ? terms.participant.one : terms.participant.many,
+        );
   const [preview, setPreview] = useState<ImportPreview>();
   const [problem, setProblem] = useState<string>();
   const [filter, setFilter] = useState<ImportAction | "all">("all");
@@ -93,11 +99,23 @@ export function Review({
       ? sheet.headers.filter((_, i) => columns[i].startsWith("field:") || columns[i].startsWith("new:"))
       : kind === "events"
         ? ["location", "host", "category"]
-        : [];
+        : kind === "partners"
+          ? ["stage", "owner"]
+          : [];
   const headerLabel = (h: string) =>
-    kind === "events" ? ({ location: "Location", host: "Host", category: "Type" } as Record<string, string>)[h] : h;
+    kind === "events"
+      ? ({ location: "Location", host: "Host", category: "Type" } as Record<string, string>)[h]
+      : kind === "partners"
+        ? ({ stage: "Stage", owner: terms.staff.one } as Record<string, string>)[h]
+        : h;
   const [titleLabel, detailLabel] =
-    kind === "events" ? ["Event", "When"] : kind === "teams" ? [terms.team.one, "Members"] : ["Name", "Email"];
+    kind === "events"
+      ? ["Event", "When"]
+      : kind === "teams"
+        ? [terms.team.one, "Members"]
+        : kind === "partners"
+          ? [terms.partner.one, "Contacts"]
+          : ["Name", "Email"];
   const rows = preview?.rows.filter((r) => filter === "all" || r.action === filter) ?? [];
   const doing = (preview?.added ?? 0) + (preview?.updated ?? 0);
   const dates = Object.entries(preview?.dateOrders ?? {});
@@ -133,6 +151,8 @@ export function Review({
                 ? "Matched by title and date."
                 : kind === "teams"
                   ? "Matched by name. Listed members join; nobody is taken off."
+                  : kind === "partners"
+                    ? "Matched by name. New contacts are added; none are taken off."
                   : "Matched by email, or by name without one."}{" "}
               Filled-in cells replace what&apos;s saved; empty ones never erase anything.
             </span>

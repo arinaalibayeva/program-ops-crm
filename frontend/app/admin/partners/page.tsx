@@ -2,8 +2,9 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Handshake, Plus, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Handshake, Plus, Search, Upload } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   Dialog,
@@ -73,9 +74,14 @@ export default function PartnersPage() {
       <PageHeader
         title={terms.partner.many}
         actions={
-          <Button onClick={() => setCreating(true)}>
-            <Plus /> New {one}
-          </Button>
+          <>
+            <Link href="/admin/import?kind=partners" className={buttonVariants({ variant: "outline" })}>
+              <Upload /> Import
+            </Link>
+            <Button onClick={() => setCreating(true)}>
+              <Plus /> New {one}
+            </Button>
+          </>
         }
       />
 
@@ -84,9 +90,14 @@ export default function PartnersPage() {
           icon={Handshake}
           title={`Add your first ${one}`}
           actions={
-            <Button onClick={() => setCreating(true)}>
-              <Plus /> New {one}
-            </Button>
+            <>
+              <Link href="/admin/import?kind=partners" className={buttonVariants({ variant: "outline" })}>
+                <Upload /> Import
+              </Link>
+              <Button onClick={() => setCreating(true)}>
+                <Plus /> New {one}
+              </Button>
+            </>
           }
         >
           {terms.partner.many} are the organizations your {terms.team.many.toLowerCase()} work with. Add

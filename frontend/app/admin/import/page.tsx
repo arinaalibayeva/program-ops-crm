@@ -48,7 +48,7 @@ export default function ImportPage() {
   const wanted = useRef<ImportKind | undefined>(undefined);
   useEffect(() => {
     const k = new URLSearchParams(window.location.search).get("kind");
-    if (k === "participants" || k === "teams" || k === "events") wanted.current = k;
+    if (k === "participants" || k === "teams" || k === "events" || k === "partners") wanted.current = k;
   }, []);
   const [sourceName, setSourceName] = useState("");
   const [sheetUrl, setSheetUrl] = useState<string>();

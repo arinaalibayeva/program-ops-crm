@@ -4,7 +4,7 @@
 
 import type { CohortData, FieldDefinition } from "./types";
 
-export type ImportKind = "participants" | "teams" | "events";
+export type ImportKind = "participants" | "teams" | "events" | "partners";
 
 export interface ImportSheet {
   name: string;
@@ -100,13 +100,27 @@ export const FIELD_TYPE_LABELS: Record<FieldDefinition["type"], string> = {
   url: "Link",
 };
 
-/** Where a column can go for teams and events (people also have fields). */
+/** Where a column can go for teams, events and partners (people also have fields). */
 export const TEAM_TARGETS = [
   { value: "team_name", label: "Team name" },
   { value: "member", label: "Members (names or emails)" },
   { value: "owner", label: "Staff member" },
   { value: "project", label: "Project" },
   { value: "partner", label: "Partner" },
+];
+
+/** A partner list: a row per contact or per organization (backend import_partners.py). */
+export const PARTNER_TARGETS = [
+  { value: "partner_name", label: "Organization name" },
+  { value: "website", label: "Website" },
+  { value: "description", label: "About" },
+  { value: "stage", label: "Stage" },
+  { value: "owner", label: "Staff member" },
+  { value: "contact_name", label: "Contact name" },
+  { value: "contact_title", label: "Contact's role" },
+  { value: "contact_email", label: "Contact email" },
+  { value: "contact_phone", label: "Contact phone" },
+  { value: "team", label: "Team (links its project)" },
 ];
 
 export const EVENT_TARGETS = [

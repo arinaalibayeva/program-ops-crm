@@ -1058,7 +1058,7 @@ class SignupRequest(CamelModel):
 # ---- Importing ----
 
 
-ImportKind = Literal["participants", "teams", "events"]
+ImportKind = Literal["participants", "teams", "events", "partners"]
 
 
 class ImportSheet(CamelModel):

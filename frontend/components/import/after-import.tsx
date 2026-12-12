@@ -22,6 +22,8 @@ export function ResultBanner({ result, kind, onClose }: { result: ImportResult; 
       ? { href: "/admin/events", label: "See the calendar" }
       : kind === "teams"
         ? { href: "/admin/teams", label: `See your ${lower(terms.team.many)}` }
+        : kind === "partners"
+          ? { href: "/admin/partners", label: `See your ${lower(terms.partner.many)}` }
         : { href: "/admin/participants", label: `See your ${lower(terms.participant.many)}` };
   return (
     <div className="mb-5 flex items-start gap-3 rounded-2xl bg-good/15 px-5 py-4 text-sm" role="status">
@@ -50,6 +52,7 @@ export function ResultBanner({ result, kind, onClose }: { result: ImportResult; 
 
 export function SyncedSheets({ version, onSynced }: { version: number; onSynced: (r: ImportResult) => void }) {
   const { syncSource, data } = useCohort();
+  const { terms } = useWorkspace();
   const [sources, setSources] = useState<ImportSource[]>([]);
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
@@ -96,7 +99,14 @@ export function SyncedSheets({ version, onSynced }: { version: number; onSynced:
                 {s.name}
               </a>
               <div className="text-xs text-muted-foreground">
-                {s.kind === "events" ? "Events" : s.kind === "teams" ? "Teams" : "People"} ·{" "}
+                {s.kind === "events"
+                  ? "Events"
+                  : s.kind === "teams"
+                    ? terms.team.many
+                    : s.kind === "partners"
+                      ? terms.partner.many
+                      : terms.participant.many}{" "}
+                ·{" "}
                 {s.lastSyncedAt ? `Synced ${formatDateTime(s.lastSyncedAt)}` : "Not synced yet"}
                 {s.lastResult ? ` · ${s.lastResult}` : ""}
               </div>
