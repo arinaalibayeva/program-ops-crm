@@ -16,8 +16,9 @@ from sqlalchemy.orm import Session
 from .. import models as m
 from .. import schemas as s
 from ..deps import bump, carry_forward, with_statuses
-from . import flow
+from . import flow, handoffs
 from .actions import bad_request, new_id
+from .import_values import setup_of
 from .requirements import active_members, current_team_id
 
 # Upcoming events shown, from today.
@@ -182,6 +183,15 @@ def submit(session: Session, token: str, body: s.PersonalSubmit) -> None:
     if session.get(m.Completion, (req.id, subject_id)) is None:
         session.add(m.Completion(requirement_id=req.id, subject_id=subject_id, completed_at=today, source="submission"))
     flow.log(session, cohort, req.scope, subject_id, "submission", f"Handed in {req.name}", today, tone="good", actor=by)
+    # The next step, handed off: whoever looks after them hears of it on Today.
+    team = session.get(m.Team, subject_id) if req.scope == "team" else (
+        session.get(m.Team, current_team_id(data, subject_id)) if current_team_id(data, subject_id) else None
+    )
+    if req.scope == "team":
+        who = f"{setup_of(session, cohort).terms.team.one} {team.name}" if team else "A team"
+    else:
+        who = next((p.name for p in data.people if p.id == subject.person_id), "Someone")
+    handoffs.after_hand_in(session, cohort, req, subject_id, who, team, by, url, text)
     bump(session, cohort)
     session.commit()
     carry_forward(session, cohort)

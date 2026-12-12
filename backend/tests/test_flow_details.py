@@ -224,3 +224,51 @@ def test_someone_who_left_the_team_cannot_hand_in_for_it(client, anonymous, sess
         })
         assert response.status_code == 400
 
+
+# ---- Handing off: the next person hears of it ----
+
+
+def todos_for(session_factory, user_id: str) -> list[m.PersonalItem]:
+    with session_factory() as session:
+        return list(session.scalars(select(m.PersonalItem).where(m.PersonalItem.user_id == user_id,
+                                                                  m.PersonalItem.kind == "todo")))
+
+
+def test_a_hand_in_gives_the_teams_staff_member_a_review_to_do(client, anonymous, session_factory):
+    data = cohort(client)
+    team_id, req_id = a_flagged_team_deadline(data)
+    team = next(t for t in data["teams"] if t["id"] == team_id)
+    req = next(r for r in data["requirements"] if r["id"] == req_id)
+    token = team_token(data, team_id)
+    member = anonymous.get(f"/api/p/{token}").json()["members"][0]
+    before = len(todos_for(session_factory, team["ownerId"]))
+
+    anonymous.post(f"/api/p/{token}/submit", json={
+        "requirementId": req_id, "url": "https://example.org/brief", "name": member,
+    })
+    added = [t for t in todos_for(session_factory, team["ownerId"]) if t.body == f"Review Team {team['name']}'s {req['name']}"]
+    assert len(todos_for(session_factory, team["ownerId"])) == before + 1 and len(added) == 1
+    assert "https://example.org/brief" in added[0].description and member in added[0].description
+
+    # Handed in again while it's still open: the same to-do, with what came in since.
+    anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": "Fixed a typo", "name": member})
+    again = [t for t in todos_for(session_factory, team["ownerId"]) if t.body == added[0].body]
+    assert len(again) == 1 and "Fixed a typo" in again[0].description and "Earlier" in again[0].description
+    # Nobody else is told.
+    others = {t["ownerId"] for t in data["teams"]} - {team["ownerId"]}
+    assert not any(t.body == added[0].body for o in others for t in todos_for(session_factory, o))
+
+
+def test_a_team_nobody_looks_after_hands_off_to_the_managers(client, anonymous, session_factory):
+    data = cohort(client)
+    team_id, req_id = a_flagged_team_deadline(data)
+    with session_factory() as session:
+        session.get(m.Team, team_id).owner_id = None
+        managers = [u.id for u in session.scalars(select(m.User).where(m.User.role == "manager"))]
+        session.commit()
+    token = team_token(data, team_id)
+    member = anonymous.get(f"/api/p/{token}").json()["members"][0]
+    anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": "Done", "name": member})
+    assert managers and all(
+        any(t.body.startswith("Review Team") for t in todos_for(session_factory, u)) for u in managers
+    )
