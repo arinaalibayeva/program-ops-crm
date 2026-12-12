@@ -55,6 +55,8 @@ class Cohort(Base):
     # Goes up by one with every saved change, so a browser can tell whether
     # what it shows is current (see app/changes.py).
     version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # The program day the daily check last ran (services/sweep.py), so it runs once a day.
+    swept_on: Mapped[dt.date | None] = mapped_column(Date)
 
 
 class GoogleCalendar(Base):
@@ -140,6 +142,8 @@ class Enrollment(Base):
     left_at: Mapped[dt.date | None] = mapped_column(Date)
     # Custom field values keyed by field definition id.
     fields: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Opens their own page (deadlines, flags, submitting, checking in) without an account.
+    access_token: Mapped[str | None] = mapped_column(String, unique=True, index=True)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -185,6 +189,10 @@ class Partner(Base):
     description: Mapped[str | None] = mapped_column(Text)
     # The staff member who looks after this relationship.
     owner_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), index=True)
+    # Where the relationship stands: prospect, confirmed, active or wrapping_up (empty: active).
+    stage: Mapped[str | None]
+    # The stage checklists' items that are done, by item key.
+    checklist: Mapped[dict | None] = mapped_column(JSON)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -209,6 +217,8 @@ class Team(Base):
     project_id: Mapped[str | None] = mapped_column(ForeignKey("projects.id"))
     # The staff member who looks after this team.
     owner_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), index=True)
+    # Opens the team's own page without an account, like Enrollment.access_token.
+    access_token: Mapped[str | None] = mapped_column(String, unique=True, index=True)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -226,6 +236,11 @@ class Nudge(Base):
     sent_by: Mapped[str | None]
     # The program's date, so the demo's fixed "today" shows on it too.
     sent_on: Mapped[dt.date] = mapped_column(Date)
+    # When to check whether it worked. The daily check closes it as resolved
+    # once the problem is gone, or marks it escalated when the date passes.
+    follow_up_on: Mapped[dt.date | None] = mapped_column(Date)
+    resolved_on: Mapped[dt.date | None] = mapped_column(Date)
+    outcome: Mapped[str | None]  # resolved | escalated
 
 
 class Note(Base):
@@ -279,6 +294,11 @@ class Event(Base):
     # Crossed off on the calendar. Mainly for deadlines.
     completed: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     checkin_token: Mapped[str] = mapped_column(String, unique=True, index=True)
+    # A short code people can type to check in, like "K4P9QX".
+    checkin_code: Mapped[str | None] = mapped_column(String, unique=True, index=True)
+    # Staff said attendance is complete. Without it, an event counts as recorded
+    # once anyone is marked; a past event with neither isn't held against anyone.
+    attendance_taken: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class Attendance(Base):
@@ -310,6 +330,8 @@ class Completion(Base):
     requirement_id: Mapped[str] = mapped_column(ForeignKey("requirements.id"), primary_key=True)
     subject_id: Mapped[str] = mapped_column(String, primary_key=True)  # enrollment or team id
     completed_at: Mapped[dt.date] = mapped_column(Date)
+    # staff (marked done) or submission (handed in from their own page).
+    source: Mapped[str | None]
 
 
 class Exemption(Base):
@@ -320,6 +342,8 @@ class Exemption(Base):
     requirement_id: Mapped[str] = mapped_column(ForeignKey("requirements.id"), primary_key=True)
     subject_id: Mapped[str] = mapped_column(String, primary_key=True)
     reason: Mapped[str | None]
+    # The last day it applies. After it the requirement counts again. Empty: for good.
+    until: Mapped[dt.date | None] = mapped_column(Date)
 
 
 class User(Base):
@@ -524,3 +548,52 @@ class ImportSource(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
     last_synced_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     last_result: Mapped[str | None]
+
+
+class Submission(Base):
+    """Work a participant or team handed in from their own page: a link or a
+    short text. Handing in completes a complete_by requirement."""
+
+    __tablename__ = "submissions"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    cohort_id: Mapped[str] = mapped_column(ForeignKey("cohorts.id"), index=True)
+    requirement_id: Mapped[str] = mapped_column(ForeignKey("requirements.id"), index=True)
+    subject_id: Mapped[str] = mapped_column(String, index=True)  # enrollment or team id
+    url: Mapped[str | None]
+    text: Mapped[str | None] = mapped_column(Text)
+    # Who handed it in, for a team: a member's name.
+    submitted_by: Mapped[str | None]
+    submitted_on: Mapped[dt.date] = mapped_column(Date)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Activity(Base):
+    """Things that happened that the rest of the data can't tell later: a
+    status that changed, a nudge that worked or didn't, a check-in from a
+    personal page, a partner moving stage. Timelines and "since yesterday" read it."""
+
+    __tablename__ = "activities"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    cohort_id: Mapped[str] = mapped_column(ForeignKey("cohorts.id"), index=True)
+    subject_type: Mapped[str]  # participant | team | partner | event | program
+    subject_id: Mapped[str] = mapped_column(String, index=True)
+    kind: Mapped[str]  # status | nudge_resolved | nudge_escalated | submission | checkin | attendance | stage | excused
+    text: Mapped[str] = mapped_column(Text)
+    # Better or worse, for status changes: good | bad.
+    tone: Mapped[str | None]
+    actor: Mapped[str | None]
+    on: Mapped[dt.date] = mapped_column(Date, index=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class StatusMark(Base):
+    """Each participant's and team's status as last seen, so a change can be noted once."""
+
+    __tablename__ = "status_marks"
+
+    cohort_id: Mapped[str] = mapped_column(ForeignKey("cohorts.id"), primary_key=True)
+    subject_id: Mapped[str] = mapped_column(String, primary_key=True)
+    status: Mapped[str]
+    since: Mapped[dt.date] = mapped_column(Date)

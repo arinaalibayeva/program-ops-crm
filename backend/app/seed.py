@@ -67,6 +67,9 @@ def clear(session: Session, organization_id: str = m.DEMO_ORG_ID) -> None:
         delete(m.RecordField).where(m.RecordField.type_id.in_(types)),
         delete(m.RecordType).where(m.RecordType.id.in_(types)),
         delete(m.Nudge).where(m.Nudge.cohort_id.in_(cohorts)),
+        delete(m.Submission).where(m.Submission.cohort_id.in_(cohorts)),
+        delete(m.Activity).where(m.Activity.cohort_id.in_(cohorts)),
+        delete(m.StatusMark).where(m.StatusMark.cohort_id.in_(cohorts)),
         delete(m.Note).where(
             ((m.Note.subject_type == "participant") & m.Note.subject_id.in_(enrollments))
             | ((m.Note.subject_type == "team") & m.Note.subject_id.in_(teams))
@@ -147,7 +150,7 @@ def seed(session: Session, data: CohortData) -> None:
     session.add_all(
         m.Partner(
             id=p.id, program_id=p.program_id, name=p.name, website=p.website, description=p.description,
-            owner_id=p.owner_id, created_at=at(i),
+            owner_id=p.owner_id, created_at=at(i), stage=p.stage, checklist=p.checklist or None,
         )
         for i, p in enumerate(data.partners)
     )
@@ -186,6 +189,7 @@ def seed(session: Session, data: CohortData) -> None:
             host=e.host, description=e.description,
             links=[link.model_dump() for link in e.links] if e.links else None,
             is_required=e.is_required, partner_id=e.partner_id, checkin_token=e.checkin_token,
+            attendance_taken=bool(e.attendance_taken),
         )
         for e in data.events
     )
@@ -199,11 +203,12 @@ def seed(session: Session, data: CohortData) -> None:
         for i, a in enumerate(data.attendance)
     )
     session.add_all(
-        m.Completion(requirement_id=x.requirement_id, subject_id=x.subject_id, completed_at=x.completed_at)
+        m.Completion(requirement_id=x.requirement_id, subject_id=x.subject_id, completed_at=x.completed_at,
+                     source=x.source or "staff")
         for x in data.completions
     )
     session.add_all(
-        m.Exemption(requirement_id=x.requirement_id, subject_id=x.subject_id, reason=x.reason)
+        m.Exemption(requirement_id=x.requirement_id, subject_id=x.subject_id, reason=x.reason, until=x.until)
         for x in data.exemptions
     )
     session.add_all(
@@ -216,9 +221,24 @@ def seed(session: Session, data: CohortData) -> None:
     session.add_all(
         m.Nudge(
             id=n.id, cohort_id=c.id, requirement_id=n.requirement_id, subject_id=n.subject_id,
-            sent_by=n.sent_by, sent_on=n.sent_on,
+            sent_by=n.sent_by, sent_on=n.sent_on, follow_up_on=n.follow_up_on, resolved_on=n.resolved_on,
+            outcome=n.outcome,
         )
         for n in data.nudges
+    )
+    session.add_all(
+        m.Submission(
+            id=x.id, cohort_id=c.id, requirement_id=x.requirement_id, subject_id=x.subject_id, url=x.url,
+            text=x.text, submitted_by=x.submitted_by, submitted_on=x.submitted_on,
+        )
+        for x in data.submissions
+    )
+    session.add_all(
+        m.Activity(
+            id=a.id, cohort_id=c.id, subject_type=a.subject_type, subject_id=a.subject_id, kind=a.kind,
+            text=a.text, tone=a.tone, actor=a.actor, on=a.on,
+        )
+        for a in data.activities
     )
     session.flush()
     seed_records(session, data)

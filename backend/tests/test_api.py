@@ -11,11 +11,23 @@ def by_key(rows, *keys):
     return sorted(rows, key=lambda r: tuple(r[k] for k in keys))
 
 
+# Made by the server when the cohort is first opened, so not in the sample file.
+GENERATED = {"accessToken", "checkinCode"}
+
+
+def without_generated(rows):
+    if not isinstance(rows, list):
+        return rows
+    return [{k: v for k, v in r.items() if k not in GENERATED} if isinstance(r, dict) else r for r in rows]
+
+
 def test_cohort_matches_the_frontend_sample(client):
     data = client.get("/api/cohort").json()
     for key in ("program", "cohort", "today", "people", "enrollments", "projects", "teams", "partners", "memberships",
                 "events", "attendance", "requirements", "fields"):
-        assert data[key] == SAMPLE[key], key
+        assert without_generated(data[key]) == SAMPLE.get(key, []), key
+    # Sent oldest first; the sample lists them by team.
+    assert by_key(data["submissions"], "id") == by_key(SAMPLE["submissions"], "id")
     assert by_key(data["completions"], "requirementId", "subjectId") == by_key(
         SAMPLE["completions"], "requirementId", "subjectId"
     )

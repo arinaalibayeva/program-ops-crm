@@ -8,6 +8,7 @@ import { Notes } from "@/components/notes";
 import { OwnerSelect } from "@/components/owner-select";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
+import { CopyLinkButton } from "@/components/copy-link-button";
 import { StatusCard } from "@/components/status-card";
 import { DeleteTeamButton, ManageMembersButton, RenameTeamButton } from "@/components/team-manage";
 import { Timeline } from "@/components/timeline";
@@ -60,6 +61,9 @@ export default function TeamPage({
                 onChange={(ownerId) => setTeamOwner(id, ownerId)}
               />
             </label>
+            {team.accessToken && (
+              <CopyLinkButton path={`/p/${team.accessToken}`} label="Copy team page link" />
+            )}
             <RenameTeamButton team={team} />
             <DeleteTeamButton team={team} />
           </div>

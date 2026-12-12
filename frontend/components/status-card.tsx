@@ -16,20 +16,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDate } from "@/lib/format";
-import { lastReminder, reminderEmails, reminderHref } from "@/lib/reminders";
+import { lastReminder, openNudge, reminderEmails, reminderHref } from "@/lib/reminders";
+import { needsAttention } from "@/lib/requirements";
 import { useCohort } from "@/lib/store";
+import { cn } from "@/lib/utils";
 import type { Requirement, RequirementResult, Status, SubjectStatus } from "@/lib/types";
 
 function Row({
   href,
   name,
   reason,
+  nextStep,
   status,
   children,
 }: {
   href: string;
   name: string;
   reason: string;
+  nextStep?: string;
   status: Status;
   children?: React.ReactNode;
 }) {
@@ -40,6 +44,7 @@ function Row({
           {name}
         </Link>
         <div className="text-xs text-muted-foreground">{reason}</div>
+        {nextStep && <div className="text-xs text-foreground">Next: {nextStep}</div>}
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
         {children}
@@ -62,9 +67,10 @@ function NextSteps({
   result: RequirementResult;
   subjectId: string;
 }) {
-  const { data, addNudge, setExemption } = useCohort();
+  const { data, addNudge, closeNudge, setExemption } = useCohort();
   const [excusing, setExcusing] = useState(false);
   const [reason, setReason] = useState("");
+  const [until, setUntil] = useState("");
 
   if (result.excused) {
     return (
@@ -77,13 +83,33 @@ function NextSteps({
       </button>
     );
   }
-  if (result.status !== "at_risk" && result.status !== "missing") return null;
+  if (!needsAttention(result.status)) return null;
 
   const emails = reminderEmails(data, req.scope, subjectId);
   const reminded = lastReminder(data, subjectId, req.id);
+  const waiting = openNudge(data, subjectId, req.id);
 
   return (
     <>
+      {waiting && (
+        <span
+          className={cn(
+            "text-xs",
+            waiting.outcome === "escalated" ? "font-medium text-bad-ink" : "text-muted-foreground",
+          )}
+        >
+          {waiting.outcome === "escalated"
+            ? `Not sorted after the nudge on ${formatDate(waiting.sentOn)}`
+            : waiting.followUpOn && `Follow up ${formatDate(waiting.followUpOn)}`}
+          <button
+            type="button"
+            onClick={() => closeNudge(waiting.id)}
+            className="ml-1.5 underline-offset-2 hover:underline"
+          >
+            Sorted
+          </button>
+        </span>
+      )}
       {emails.length > 0 && (
         <a
           href={reminderHref(emails, `Reminder: ${req.name}`, result.reason)}
@@ -101,16 +127,20 @@ function NextSteps({
         open={excusing}
         onOpenChange={(open) => {
           setExcusing(open);
-          if (!open) setReason("");
+          if (!open) {
+            setReason("");
+            setUntil("");
+          }
         }}
       >
         <DialogContent className="sm:max-w-md">
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              setExemption(req.id, subjectId, reason);
+              setExemption(req.id, subjectId, reason, until || undefined);
               setExcusing(false);
               setReason("");
+              setUntil("");
             }}
             className="space-y-4"
           >
@@ -131,6 +161,19 @@ function NextSteps({
                 autoFocus
               />
             </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`excuse-until-${req.id}`}>Until (optional)</Label>
+              <Input
+                id={`excuse-until-${req.id}`}
+                type="date"
+                value={until}
+                min={data.today}
+                onChange={(e) => setUntil(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Leave empty to excuse them for good. After this day it counts again.
+              </p>
+            </div>
             <DialogFooter>
               <Button type="submit">Excuse</Button>
             </DialogFooter>
@@ -138,6 +181,25 @@ function NextSteps({
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/** The latest work they handed in from their own page, as a link. */
+function Handed({ req, subjectId }: { req: string; subjectId: string }) {
+  const { data } = useCohort();
+  const last = (data.submissions ?? [])
+    .filter((x) => x.requirementId === req && x.subjectId === subjectId)
+    .at(-1);
+  if (!last) return null;
+  const label = `Handed in ${formatDate(last.submittedOn)}`;
+  return last.url ? (
+    <a href={last.url} target="_blank" rel="noreferrer" className="text-xs underline underline-offset-2">
+      {label}
+    </a>
+  ) : (
+    <span className="text-xs text-muted-foreground" title={last.text}>
+      {label}
+    </span>
   );
 }
 
@@ -189,8 +251,10 @@ export function StatusCard({
                   href={`/admin/requirements/${req.id}`}
                   name={req.name}
                   reason={result.reason}
+                  nextStep={result.nextStep}
                   status={result.status}
                 >
+                  <Handed req={req.id} subjectId={subjectId} />
                   <NextSteps req={req} result={result} subjectId={subjectId} />
                   {/* One control: mark it done, or take it back if it was ticked by mistake. */}
                   {req.type === "complete_by" &&
@@ -208,8 +272,9 @@ export function StatusCard({
                         size="xs"
                         variant="outline"
                         onClick={() => toggleCompletion(req.id, subjectId)}
+                        title={result.status === "late" ? "Count it as handed in, late" : undefined}
                       >
-                        Mark done
+                        {result.status === "late" ? "Accept late" : "Mark done"}
                       </Button>
                     ))}
                 </Row>
@@ -228,6 +293,7 @@ export function StatusCard({
                       ?.label ?? "Flag"
                   }
                   reason={rule.reason}
+                  nextStep={rule.nextStep}
                   status={rule.status}
                 />
               );

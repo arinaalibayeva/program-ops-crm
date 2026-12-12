@@ -31,7 +31,7 @@ import type { Status } from "@/lib/types";
 
 const FILTERS: { value: "all" | Status; label: string }[] = [
   { value: "all", label: "All" },
-  { value: "missing", label: "Can't meet" },
+  { value: "late", label: "Late" },
   { value: "at_risk", label: "At risk" },
   { value: "on_track", label: "On track" },
 ];
@@ -170,7 +170,7 @@ export default function TeamsPage() {
                     {members.map((m) => {
                       const s = participantStatuses.get(m.id)?.status;
                       const ring =
-                        s === "missing"
+                        s === "late" || s === "cant_meet"
                           ? "ring-bad"
                           : s === "at_risk"
                             ? "ring-warn"

@@ -12,7 +12,13 @@ EventCategory = Literal[
 ]
 FieldType = Literal["text", "long_text", "number", "date", "select", "multi_select", "checkbox", "url"]
 FieldValue = str | int | float | bool | list[str]
-Status = Literal["met", "on_track", "at_risk", "missing"]
+# met: done. on_track: fine so far. at_risk: could slip, act now. late: past
+# due but still fixable. cant_meet: can no longer be met, which is rare.
+# excused: let off, with a reason. not_judged: can't be judged yet, like a
+# rule counting sessions that aren't scheduled; that's a setup problem for
+# staff, never a mark against anyone.
+Status = Literal["met", "on_track", "at_risk", "late", "cant_meet", "excused", "not_judged"]
+FlagStatus = Literal["at_risk", "late", "cant_meet"]
 
 
 class CamelModel(BaseModel):
@@ -103,6 +109,8 @@ class Enrollment(CamelModel):
     joined_at: dt.date
     left_at: dt.date | None = None
     fields: dict[str, FieldValue] | None = None
+    # Their own page's link token (see /p/<token>). Staff only.
+    access_token: str | None = None
 
 
 class FieldDefinitionIn(CamelModel):
@@ -151,6 +159,9 @@ class PartnerCreate(CamelModel):
     owner_id: str | None = None
 
 
+PartnerStage = Literal["prospect", "confirmed", "active", "wrapping_up"]
+
+
 class PartnerPatch(CamelModel):
     """Only the fields sent are changed; send null to clear one."""
 
@@ -158,6 +169,9 @@ class PartnerPatch(CamelModel):
     website: str | None = None
     description: str | None = None
     owner_id: str | None = None
+    stage: PartnerStage | None = None
+    # Checklist items done, by key; only the keys sent change.
+    checklist: dict[str, bool] | None = None
 
 
 class Partner(CamelModel):
@@ -168,6 +182,8 @@ class Partner(CamelModel):
     description: str | None = None
     owner_id: str | None = None
     contacts: list[PartnerContact] = []
+    stage: PartnerStage = "active"
+    checklist: dict[str, bool] = {}
 
 
 class ProjectPartner(CamelModel):
@@ -184,6 +200,7 @@ class Team(CamelModel):
     name: str
     project_id: str | None = None
     owner_id: str | None = None
+    access_token: str | None = None
 
 
 class TeamMembership(CamelModel):
@@ -236,6 +253,8 @@ class ProgramEvent(EventIn):
     cohort_id: str
     checkin_token: str
     completed: bool | None = None
+    checkin_code: str | None = None
+    attendance_taken: bool | None = None
 
 
 class Attendance(CamelModel):
@@ -247,7 +266,10 @@ class Attendance(CamelModel):
 class RequirementIn(CamelModel):
     name: str
     scope: Literal["participant", "team"]
-    type: Literal["attendance_min", "complete_by", "team_min_size", "record_by"]
+    # field_check: a participant field must be filled in, ticked or a set value,
+    # e.g. "Paid deposit" ticked. Params: fieldId, check (filled | checked | is),
+    # value (for "is"), status (at_risk | late) and message.
+    type: Literal["attendance_min", "complete_by", "team_min_size", "record_by", "field_check"]
     params: dict[str, Any]
 
 
@@ -259,12 +281,35 @@ class Completion(CamelModel):
     requirement_id: str
     subject_id: str
     completed_at: dt.date
+    source: Literal["staff", "submission"] | None = None
 
 
 class Exemption(CamelModel):
     requirement_id: str
     subject_id: str
     reason: str | None = None
+    until: dt.date | None = None
+
+
+class Submission(CamelModel):
+    id: str
+    requirement_id: str
+    subject_id: str
+    url: str | None = None
+    text: str | None = None
+    submitted_by: str | None = None
+    submitted_on: dt.date
+
+
+class Activity(CamelModel):
+    id: str
+    subject_type: Literal["participant", "team", "partner", "event", "program"]
+    subject_id: str
+    kind: str
+    text: str
+    tone: Literal["good", "bad"] | None = None
+    actor: str | None = None
+    on: dt.date
 
 
 NoteSubject = Literal["participant", "team", "partner"]
@@ -288,12 +333,23 @@ class Nudge(CamelModel):
     subject_id: str
     sent_by: str | None = None
     sent_on: dt.date
+    follow_up_on: dt.date | None = None
+    resolved_on: dt.date | None = None
+    outcome: Literal["resolved", "escalated"] | None = None
 
 
 class NudgeIn(CamelModel):
     id: str | None = None
     requirement_id: str | None = None
     subject_id: str
+    # When to check it worked; three days on when left out.
+    follow_up_on: dt.date | None = None
+
+
+class NudgeClose(CamelModel):
+    """Closing a nudge by hand: it worked, or it's being let go."""
+
+    outcome: Literal["resolved"] = "resolved"
 
 
 class NoteCreate(CamelModel):
@@ -413,8 +469,14 @@ class RuleIn(CamelModel):
     op: RuleOp
     value: float
     when_empty: bool = False
-    status: Literal["at_risk", "missing"]
+    # "missing" is what "late" was called before; it's read as "late".
+    status: Literal["at_risk", "late", "cant_meet"]
     message: str
+
+    @field_validator("status", mode="before")
+    @classmethod
+    def _old_name(cls, value: object) -> object:
+        return "late" if value == "missing" else value
 
 
 class RuleCreate(RuleIn):
@@ -515,6 +577,9 @@ class CohortData(CamelModel):
     calculations: list[Calculation] = []
     rules: list[Rule] = []
     forms: list[RecordForm] = []
+    submissions: list[Submission] = []
+    # The last few weeks of activity; older entries stay in the database.
+    activities: list[Activity] = []
 
 
 # ---- Computed status ----
@@ -524,15 +589,32 @@ class RequirementResult(CamelModel):
     requirement_id: str
     status: Status
     reason: str
+    # What to do about it, in plain words, when it needs doing.
+    next_step: str | None = None
     excused: bool | None = None
     # For deadlines that are done: the day it was handed in.
     done_on: dt.date | None = None
+    # Most of the program has the same problem with this requirement, so it's
+    # shown once as a program-wide issue and doesn't count against anyone here.
+    program_wide: bool | None = None
 
 
 class RuleResult(CamelModel):
     rule_id: str
     status: Status
     reason: str
+    next_step: str | None = None
+    program_wide: bool | None = None
+
+
+class Flag(CamelModel):
+    """One reason a participant or team needs attention, wherever they're shown."""
+
+    status: FlagStatus
+    reason: str
+    next_step: str
+    requirement_id: str | None = None
+    rule_id: str | None = None
 
 
 class SubjectStatus(CamelModel):
@@ -540,6 +622,28 @@ class SubjectStatus(CamelModel):
     results: list[RequirementResult]
     rule_results: list[RuleResult] | None = None
     flags: list[str]
+    # The same as flags, with what to do next for each.
+    issues: list[Flag] = []
+    # Compared with a week ago: better or worse. Left out when it's the same.
+    trend: Literal["better", "worse"] | None = None
+
+
+class ProgramIssue(CamelModel):
+    """A problem with the program rather than one person or team: the same
+    requirement failing for most of them, a rule that can't be judged yet, or
+    an event whose attendance hasn't been taken."""
+
+    id: str
+    kind: Literal["program_wide", "setup", "attendance"]
+    status: FlagStatus
+    title: str
+    reason: str
+    next_step: str
+    requirement_id: str | None = None
+    event_id: str | None = None
+    # How many participants or teams it covers, of how many.
+    count: int | None = None
+    total: int | None = None
 
 
 class Statuses(CamelModel):
@@ -551,6 +655,8 @@ class Statuses(CamelModel):
     records: dict[str, list[RuleResult]] = {}
     # Calculation id -> subject id -> value; None when there's nothing to go on.
     calculations: dict[str, dict[str, int | str | None]] = {}
+    # Problems with the whole program, each shown once, by issue id.
+    program_issues: dict[str, ProgramIssue] = {}
 
 
 class WeekPoint(CamelModel):
@@ -586,6 +692,8 @@ class ExemptionSet(CamelModel):
     subject_id: str
     excused: bool
     reason: str | None = None
+    # The last day it applies; empty for good.
+    until: dt.date | None = None
 
 
 class ParticipantDraft(CamelModel):
@@ -675,6 +783,74 @@ class CheckinRequest(CamelModel):
 class CheckinResult(CamelModel):
     status: Literal["checked_in", "already_checked_in", "not_found", "not_open", "closed"]
     first_name: str | None = None
+
+
+class CheckinCode(CamelModel):
+    token: str
+
+
+class AttendanceTaken(CamelModel):
+    event_id: str
+    taken: bool = True
+
+
+# ---- A participant's or team's own page ----
+
+
+class PersonalDeadline(CamelModel):
+    requirement_id: str
+    name: str
+    description: str | None = None
+    due: dt.date | None = None
+    status: Status
+    reason: str
+    next_step: str | None = None
+    # Handed in from this page: a link or a short text.
+    can_submit: bool = False
+    submitted: Submission | None = None
+
+
+class PersonalEvent(CamelModel):
+    id: str
+    title: str
+    category: str
+    date: dt.date
+    end_date: dt.date | None = None
+    start_time: str | None = None
+    end_time: str | None = None
+    location: str | None = None
+    is_required: bool = True
+    # Open only on the event's day(s).
+    can_check_in: bool = False
+    checked_in: bool = False
+
+
+class PersonalPage(CamelModel):
+    kind: Literal["participant", "team"]
+    name: str
+    program: str
+    organization: str
+    terms: Terms
+    today: dt.date
+    team: str | None = None
+    # A team page lists its members by first name.
+    members: list[str] = []
+    status: Status
+    issues: list[Flag]
+    deadlines: list[PersonalDeadline]
+    events: list[PersonalEvent]
+
+
+class PersonalSubmit(CamelModel):
+    requirement_id: str
+    url: str | None = None
+    text: str | None = None
+    # On a team page, which member is handing it in.
+    name: str | None = None
+
+
+class PersonalCheckin(CamelModel):
+    event_id: str
 
 
 # ---- Signed-in user ----

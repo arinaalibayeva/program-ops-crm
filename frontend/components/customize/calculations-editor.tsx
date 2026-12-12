@@ -1,5 +1,6 @@
 "use client";
 
+import type { FlagStatus } from "@/lib/types";
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -330,7 +331,7 @@ function RulesEditor({ calc }: { calc: Calculation }) {
   const [op, setOp] = useState<RuleOp>(calc.kind === "percent" ? "lt" : "gt");
   const [value, setValue] = useState("");
   const [whenEmpty, setWhenEmpty] = useState(calc.kind === "days_since");
-  const [status, setStatus] = useState<"at_risk" | "missing">("at_risk");
+  const [status, setStatus] = useState<FlagStatus>("at_risk");
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string>();
   const unit = calc.kind === "percent" ? "%" : calc.kind === "days_since" ? "days" : "";
@@ -352,7 +353,7 @@ function RulesEditor({ calc }: { calc: Calculation }) {
         <div key={r.id} className="flex items-start justify-between gap-2 text-xs">
           <div>
             <span className="font-medium text-foreground">
-              Flag {r.status === "missing" ? "as missing" : "at risk"}
+              Flag {r.status === "at_risk" ? "at risk" : r.status === "late" ? "as late" : "as can't meet"}
             </span>{" "}
             <span className="text-muted-foreground">
               when {describeRule(r, calc).replace(calc.label, calc.label.toLowerCase())} · “{r.message}”
@@ -390,10 +391,10 @@ function RulesEditor({ calc }: { calc: Calculation }) {
             <NativeSelect
               aria-label="Status"
               value={status}
-              onChange={(e) => setStatus(e.target.value as "at_risk" | "missing")}
+              onChange={(e) => setStatus(e.target.value as FlagStatus)}
             >
               <option value="at_risk">as at risk</option>
-              <option value="missing">as missing</option>
+              <option value="late">as late</option>
             </NativeSelect>
           </div>
           <label className="flex items-center gap-2 text-xs">

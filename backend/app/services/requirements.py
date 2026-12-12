@@ -12,6 +12,8 @@ import math
 
 from ..schemas import (
     Calculation,
+    Flag,
+    ProgramIssue,
     CohortData,
     Condition,
     CustomRecord,
@@ -26,10 +28,17 @@ from ..schemas import (
     WeekPoint,
 )
 
-STATUS_RANK: dict[str, int] = {"met": 0, "on_track": 1, "at_risk": 2, "missing": 3}
+STATUS_RANK: dict[str, int] = {
+    "met": 0, "excused": 0, "not_judged": 0, "on_track": 1, "at_risk": 2, "late": 3, "cant_meet": 4,
+}
+FLAGGED = ("at_risk", "late", "cant_meet")
 
-# A complete_by item due within this many days counts as at risk.
+# A deadline due within this many days counts as at risk.
 DUE_SOON_DAYS = 7
+# The same problem for at least this share of participants or teams (and at
+# least PROGRAM_WIDE_MIN of them) is shown once, as a program-wide issue.
+PROGRAM_WIDE_SHARE = 0.6
+PROGRAM_WIDE_MIN = 3
 
 
 def worst_status(statuses: list[Status]) -> Status:
@@ -46,14 +55,38 @@ def plain_date(value: object) -> str:
     return f"{d:%b} {d.day}"
 
 
+def days(n: int) -> str:
+    return f"{n} day{'' if n == 1 else 's'}"
+
+
 def needs_attention(status: Status) -> bool:
-    return status in ("at_risk", "missing")
+    return status in FLAGGED
 
 
 def category_plural(category: str) -> str:
     """Lowercase plural for sentences, e.g. "workshops", "office hours"."""
     words = category.replace("-", " ", 1)
     return words if words.endswith("s") else f"{words}s"
+
+
+def category_singular(category: str) -> str:
+    return category.replace("-", " ", 1)
+
+
+def _ended(event) -> dt.date:
+    return event.end_date or event.date
+
+
+def recorded_event_ids(data: CohortData) -> set[str]:
+    """Events whose attendance counts: staff said it's taken, or someone was marked."""
+    return {a.event_id for a in data.attendance} | {e.id for e in data.events if e.attendance_taken}
+
+
+def _result(req: Requirement, status: Status, reason: str, next_step: str | None = None, **extra) -> RequirementResult:
+    return RequirementResult(
+        requirement_id=req.id, status=status, reason=reason,
+        next_step=next_step if status in FLAGGED or status == "not_judged" else None, **extra,
+    )
 
 
 # ---- Membership helpers ----
@@ -75,34 +108,67 @@ def active_members(data: CohortData, team_id: str) -> list[Enrollment]:
 
 
 def _attendance_min(data: CohortData, req: Requirement, enrollment_id: str) -> RequirementResult:
+    """Counts only events whose attendance was recorded. A past event nobody
+    took attendance for isn't held against anyone: it's still open, and
+    staff are asked to take it (see program_issues)."""
     category = req.params["category"]
     min_count = req.params["minCount"]
-    events = [e for e in data.events if e.category == category]
-    past = [e for e in events if e.date < data.today]
-    remaining = len(events) - len(past)
-    attended_ids = {a.event_id for a in data.attendance if a.enrollment_id == enrollment_id}
-    attended = sum(1 for e in past if e.id in attended_ids)
-    missed = len(past) - attended
-    still_needed = min_count - attended
     label = category_plural(category)
+    events = [e for e in data.events if e.category == category]
+    if not events:
+        return _result(req, "not_judged", f"No {label} scheduled yet",
+                       f"Add the {label} to the calendar, or change {req.name}.")
+    if len(events) < min_count:
+        return _result(req, "not_judged", f"Only {len(events)} {label} scheduled, {min_count} needed",
+                       f"Add more {label} to the calendar, or lower the minimum in {req.name}.")
+    recorded = recorded_event_ids(data)
+    attended_ids = {a.event_id for a in data.attendance if a.enrollment_id == enrollment_id}
+    attended = sum(1 for e in events if e.id in attended_ids)
+    counted = [e for e in events if _ended(e) < data.today and e.id in recorded]
+    missed = sum(1 for e in counted if e.id not in attended_ids)
+    unrecorded = sum(1 for e in events if _ended(e) < data.today and e.id not in recorded)
+    # Still to come, happening today, or not recorded yet.
+    open_ = len(events) - attended - missed
+    still_needed = min_count - attended
+    one = category_singular(category)
 
     if attended >= min_count:
-        status, reason = "met", f"Attended {attended} {label} (needs {min_count})"
-    elif attended + remaining < min_count:
-        # Can no longer reach the minimum even by attending everything left.
-        status = "missing"
-        reason = f"Missed {missed} of {len(past)} {label}, can no longer reach {min_count}"
-    elif missed > 0 and still_needed >= remaining:
-        # Still possible, but there is no slack left.
-        status = "at_risk"
-        reason = (
-            f"Missed {missed} of {len(past)} {label}, must attend the last one"
-            if remaining == 1
-            else f"Missed {missed} of {len(past)} {label}, must attend all {remaining} remaining"
+        return _result(req, "met", f"Attended {attended} {label} (needs {min_count})")
+    if attended + open_ < min_count:
+        return _result(
+            req, "cant_meet", f"Missed {missed} of {len(counted)} {label}, can no longer reach {min_count}",
+            "Agree a make-up or excuse them; otherwise they can't complete this.",
         )
-    else:
-        status, reason = "on_track", f"Attended {attended} of {len(past)} {label} so far"
-    return RequirementResult(requirement_id=req.id, status=status, reason=reason)
+    if missed > 0 and still_needed >= open_:
+        reason = (
+            f"Missed {missed} of {len(counted)} {label}, must attend the last one"
+            if open_ == 1
+            else f"Missed {missed} of {len(counted)} {label}, must attend all {open_} remaining"
+        )
+        return _result(req, "at_risk", reason, f"Remind them about the next {one}.")
+    reason = f"Attended {attended} of {len(counted)} {label} so far"
+    if unrecorded:
+        reason += f", {unrecorded} not recorded yet"
+    return _result(req, "on_track", reason)
+
+
+def _deadline(data: CohortData, req: Requirement, due: dt.date, what: str | None = None) -> RequirementResult:
+    """Not handed in yet: on track, at risk when it's close, late once it's
+    past (still fixable), and can't be met only once the program is over.
+    `what` says how far along it is, like "1 of 2 logged"."""
+    days_left = (due - data.today).days
+    extra = f", {what}" if what else ""
+    if days_left < 0:
+        if data.today > data.cohort.end_date:
+            return _result(req, "cant_meet", f"{req.name} never handed in{extra}",
+                           "Decide with them whether to excuse it.")
+        return _result(req, "late", f"{req.name} overdue by {days(-days_left)}{extra}",
+                       "Nudge them, or accept it late if it came in another way.")
+    if days_left <= DUE_SOON_DAYS:
+        when = "today" if days_left == 0 else "tomorrow" if days_left == 1 else f"in {days(days_left)}"
+        return _result(req, "at_risk", f"{req.name} due {when}{extra or ', not in yet'}",
+                       f"Remind them before {plain_date(due)}.")
+    return _result(req, "on_track", f"{req.name} due {plain_date(due)}{extra}")
 
 
 def _complete_by(data: CohortData, req: Requirement, subject_id: str) -> RequirementResult:
@@ -110,24 +176,17 @@ def _complete_by(data: CohortData, req: Requirement, subject_id: str) -> Require
         (c for c in data.completions if c.requirement_id == req.id and c.subject_id == subject_id),
         None,
     )
+    due = req.params.get("dueDate")
     if done:
-        return RequirementResult(
-            requirement_id=req.id,
-            status="met",
-            reason=f"{req.name} done on {plain_date(done.completed_at)}",
-            done_on=done.completed_at,
-        )
-    due = req.params["dueDate"]
-    days_left = (_as_date(due) - data.today).days
-    if days_left < 0:
-        return RequirementResult(
-            requirement_id=req.id, status="missing", reason=f"{req.name} overdue by {-days_left} days"
-        )
-    if days_left <= DUE_SOON_DAYS:
-        return RequirementResult(
-            requirement_id=req.id, status="at_risk", reason=f"{req.name} due in {days_left} days, not done yet"
-        )
-    return RequirementResult(requirement_id=req.id, status="on_track", reason=f"{req.name} due {plain_date(due)}")
+        late = (done.completed_at - _as_date(due)).days if due else 0
+        how = "handed in" if done.source == "submission" else "done"
+        reason = f"{req.name} {how} on {plain_date(done.completed_at)}"
+        if late > 0:
+            reason += f", {days(late)} late"
+        return _result(req, "met", reason, done_on=done.completed_at)
+    if not due:
+        return _result(req, "not_judged", f"{req.name} has no due date", f"Set a due date for {req.name}.")
+    return _deadline(data, req, _as_date(due))
 
 
 def linked_ids(value: object) -> list[str]:
@@ -176,7 +235,6 @@ def _record_by(data: CohortData, req: Requirement, subject_id: str) -> Requireme
     count = len(_linked_records(data, req, subject_id))
     logged = f"{count} of {p['minCount']} logged"
     progress = _record_progress(data, req, subject_id)
-    days_left = (_as_date(p["dueDate"]) - data.today).days
     if progress in ("on_time", "late"):
         # Handed in on the earliest record's own date, or the day it was entered.
         done_on = min(_handed_in(data, r, p.get("dateFieldId")) for r in _linked_records(data, req, subject_id))
@@ -185,51 +243,78 @@ def _record_by(data: CohortData, req: Requirement, subject_id: str) -> Requireme
             if progress == "on_time"
             else f"{req.name} logged late, after {plain_date(p['dueDate'])}"
         )
-        return RequirementResult(requirement_id=req.id, status="met", reason=reason, done_on=done_on)
-    if progress == "missing":
-        status, reason = "missing", f"{req.name} overdue by {-days_left} days, {logged}"
-    elif days_left <= DUE_SOON_DAYS:
-        status, reason = "at_risk", f"{req.name} due in {days_left} days, {logged}"
-    else:
-        status, reason = "on_track", f"{req.name} due {plain_date(p['dueDate'])}, {logged}"
-    return RequirementResult(requirement_id=req.id, status=status, reason=reason)
+        return _result(req, "met", reason, done_on=done_on)
+    return _deadline(data, req, _as_date(p["dueDate"]), logged)
 
 
 def _team_min_size(data: CohortData, req: Requirement, team_id: str) -> RequirementResult:
-    """Met at the minimum. Below it, a team that has lost members can't meet it,
-    but one still being put together is only at risk, or on track while empty."""
+    """Met at the minimum. Below it, a team that has lost members is behind
+    (still fixable by adding someone), and one still being put together is
+    at risk, or on track while empty."""
     active = active_members(data, team_id)
     count = len(active)
     min_active = req.params["minActive"]
     if count >= min_active:
-        return RequirementResult(requirement_id=req.id, status="met", reason=f"{count} active members")
+        return _result(req, "met", f"{count} active members")
     active_ids = {e.id for e in active}
     lost_members = any(m.team_id == team_id and m.enrollment_id not in active_ids for m in data.memberships)
     if lost_members:
-        return RequirementResult(
-            requirement_id=req.id, status="missing", reason=f"Down to {count} active members (min {min_active})"
-        )
+        return _result(req, "late", f"Down to {count} active members (min {min_active})",
+                       "Add a member, or merge with another team.")
     if count == 0:
-        return RequirementResult(requirement_id=req.id, status="on_track", reason=f"No members yet (needs {min_active})")
-    return RequirementResult(
-        requirement_id=req.id, status="at_risk", reason=f"{count} of {min_active} members so far"
-    )
+        return _result(req, "on_track", f"No members yet (needs {min_active})")
+    return _result(req, "at_risk", f"{count} of {min_active} members so far", "Add the missing members.")
+
+
+def _shown(value: object) -> str:
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    if isinstance(value, list):
+        return ", ".join(str(v) for v in value)
+    return str(value)
+
+
+def _field_check(data: CohortData, req: Requirement, enrollment_id: str) -> RequirementResult:
+    """A participant field that must be filled in, ticked or set to one value."""
+    p = req.params
+    field = next((f for f in data.fields if f.id == p.get("fieldId") and not f.archived), None)
+    if field is None:
+        return _result(req, "not_judged", f"{req.name} checks a field that was removed",
+                       f"Edit {req.name} to check another field, or remove it.")
+    enrollment = next((e for e in data.enrollments if e.id == enrollment_id), None)
+    value = (enrollment.fields or {}).get(field.id) if enrollment else None
+    check = p.get("check", "filled")
+    if check == "checked":
+        ok = value is True
+    elif check == "is":
+        wanted = str(p.get("value") or "").lower()
+        ok = any(_as_text(v) == wanted for v in (value if isinstance(value, list) else [value]))
+    else:
+        ok = not (_is_empty(value) or value is False)
+    if ok:
+        return _result(req, "met", f"{field.label}: {_shown(value)}")
+    default = {
+        "checked": f"{field.label} not ticked",
+        "is": f"{field.label} isn't {p.get('value')}",
+    }.get(check, f"{field.label} not filled in")
+    status = p.get("status") if p.get("status") in FLAGGED else "at_risk"
+    return _result(req, status, p.get("message") or default, f"Ask them about it, then update {field.label}.")
 
 
 def _exemption(data: CohortData, req: Requirement, subject_id: str) -> RequirementResult | None:
-    """An excused requirement counts as met, so it never flags the subject."""
+    """An excused requirement never flags the subject, until the excuse's last day has passed."""
     ex = next(
         (x for x in data.exemptions if x.requirement_id == req.id and x.subject_id == subject_id),
         None,
     )
-    if ex is None:
+    if ex is None or (ex.until and ex.until < data.today):
         return None
-    return RequirementResult(
-        requirement_id=req.id,
-        status="met",
-        reason=f"Excused: {ex.reason}" if ex.reason else "Excused",
-        excused=True,
-    )
+    reason = "Excused"
+    if ex.until:
+        reason += f" until {plain_date(ex.until)}"
+    if ex.reason:
+        reason += f": {ex.reason}"
+    return _result(req, "excused", reason, excused=True)
 
 
 def _as_date(value: dt.date | str) -> dt.date:
@@ -239,15 +324,33 @@ def _as_date(value: dt.date | str) -> dt.date:
 # ---- Subject-level status ----
 
 
-def _summarize(results: list[RequirementResult]) -> SubjectStatus:
-    return SubjectStatus(
-        status=worst_status([r.status for r in results]),
-        results=results,
-        flags=[r.reason for r in results if needs_attention(r.status)],
+def _flag(result: RequirementResult | RuleResult) -> Flag:
+    return Flag(
+        status=result.status, reason=result.reason, next_step=result.next_step or "Look into it and follow up.",
+        requirement_id=getattr(result, "requirement_id", None), rule_id=getattr(result, "rule_id", None),
     )
 
 
-def participant_status(data: CohortData, enrollment_id: str) -> SubjectStatus:
+def _summarize(results: list[RequirementResult], rules: list[RuleResult] | None = None) -> SubjectStatus:
+    """The worst of what counts against this subject. Results that are part
+    of a program-wide issue are kept for detail but don't count here."""
+    own = [r for r in results if not r.program_wide]
+    own_rules = [r for r in rules or [] if not r.program_wide]
+    flagged = [r for r in own if needs_attention(r.status)] + [r for r in own_rules if needs_attention(r.status)]
+    statuses = [r.status for r in own] + [r.status for r in own_rules]
+    worst = worst_status(statuses)
+    if worst in ("excused", "not_judged"):
+        worst = "on_track"
+    return SubjectStatus(
+        status=worst,
+        results=results,
+        rule_results=rules or None,
+        flags=[r.reason for r in flagged],
+        issues=[_flag(r) for r in flagged],
+    )
+
+
+def participant_results(data: CohortData, enrollment_id: str) -> list[RequirementResult]:
     results: list[RequirementResult] = []
     for req in data.requirements:
         if req.scope != "participant":
@@ -261,13 +364,12 @@ def participant_status(data: CohortData, enrollment_id: str) -> SubjectStatus:
             results.append(_complete_by(data, req, enrollment_id))
         elif req.type == "record_by":
             results.append(_record_by(data, req, enrollment_id))
-    return _summarize(results)
+        elif req.type == "field_check":
+            results.append(_field_check(data, req, enrollment_id))
+    return results
 
 
-def team_status(data: CohortData, team: Team) -> SubjectStatus:
-    """A team's status is the worst of its team-level requirements. If any
-    active member is missing a requirement, the team is at least "at risk" so
-    the organizer sees it, but one member can't make the whole team "missing"."""
+def team_results(data: CohortData, team: Team) -> list[RequirementResult]:
     results: list[RequirementResult] = []
     for req in data.requirements:
         if req.scope != "team":
@@ -281,17 +383,33 @@ def team_status(data: CohortData, team: Team) -> SubjectStatus:
             results.append(_complete_by(data, req, team.id))
         elif req.type == "record_by":
             results.append(_record_by(data, req, team.id))
-    summary = _summarize(results)
+    return results
 
-    missing_members = sum(
-        1 for e in active_members(data, team.id) if participant_status(data, e.id).status == "missing"
-    )
-    if missing_members > 0:
-        summary.flags.append(
-            f"{missing_members} member{'s' if missing_members > 1 else ''} missing requirements"
-        )
+
+def participant_status(data: CohortData, enrollment_id: str) -> SubjectStatus:
+    return _summarize(participant_results(data, enrollment_id))
+
+
+def _with_members(summary: SubjectStatus, behind: int) -> SubjectStatus:
+    """If members are behind, the team is at least at risk, so its staff
+    member sees it, but one member can't make the whole team late."""
+    if behind:
+        reason = f"{behind} member{'s' if behind > 1 else ''} behind"
+        summary.flags.append(reason)
+        summary.issues.append(Flag(status="at_risk", reason=reason, next_step="Check which members are behind and why."))
         summary.status = worst_status([summary.status, "at_risk"])
     return summary
+
+
+def team_status(data: CohortData, team: Team, members: dict[str, SubjectStatus] | None = None) -> SubjectStatus:
+    """A team's own requirements, with members who are behind rolled up."""
+    summary = _summarize(team_results(data, team))
+    statuses = members if members is not None else {}
+    behind = sum(
+        1 for e in active_members(data, team.id)
+        if (statuses[e.id] if e.id in statuses else participant_status(data, e.id)).status in ("late", "cant_meet")
+    )
+    return _with_members(summary, behind)
 
 
 # ---- Calculations and rules ----
@@ -362,19 +480,24 @@ def evaluate_rules(data: CohortData, on: str, subject_id: str) -> list[RuleResul
         value = calculate(data, calc, subject_id)
         flagged = rule.when_empty if value is None else _crosses(rule.op, float(value), rule.value)
         if flagged:
-            results.append(RuleResult(rule_id=rule.id, status=rule.status, reason=rule.message))
+            results.append(RuleResult(rule_id=rule.id, status=rule.status, reason=rule.message,
+                                      next_step=f"Check {calc.label} and follow up."))
     return results
 
 
 def with_rules(status: SubjectStatus, rules: list[RuleResult]) -> SubjectStatus:
-    """Adds rule flags to a requirement-based status."""
+    """Adds rule flags to a requirement-based status. Rules that are part of a
+    program-wide issue are kept for detail but don't count here."""
     if not rules:
         return status
+    own = [r for r in rules if not r.program_wide]
     return SubjectStatus(
-        status=worst_status([status.status, *[r.status for r in rules]]),
+        status=worst_status([status.status, *[r.status for r in own]]),
         results=status.results,
         rule_results=rules,
-        flags=[*status.flags, *[r.reason for r in rules]],
+        flags=[*status.flags, *[r.reason for r in own]],
+        issues=[*status.issues, *[_flag(r) for r in own]],
+        trend=status.trend,
     )
 
 
@@ -400,12 +523,168 @@ def _calculation_subjects(data: CohortData, on: str) -> list[str]:
     return [r.id for r in data.records if r.type_id == on]
 
 
+def _terms(data: CohortData) -> tuple[str, str, str, str]:
+    """Participant and team words, one and many, in lowercase for sentences."""
+    terms = data.organization.setup.terms if data.organization else None
+    if terms is None:
+        return "participant", "participants", "team", "teams"
+    return terms.participant.one.lower(), terms.participant.many.lower(), terms.team.one.lower(), terms.team.many.lower()
+
+
+def _program_wide(data: CohortData, req: Requirement, results: list[RequirementResult]) -> ProgramIssue | None:
+    """One issue for a requirement most subjects fail, instead of an alarm for each."""
+    judged = [r for r in results if r.status not in ("excused", "not_judged")]
+    failing = [r for r in judged if needs_attention(r.status)]
+    if len(failing) < PROGRAM_WIDE_MIN or len(failing) < PROGRAM_WIDE_SHARE * len(judged):
+        return None
+    _, people, _, teams = _terms(data)
+    who = teams if req.scope == "team" else people
+    count, total = len(failing), len(judged)
+    status = max((r.status for r in failing), key=lambda x: STATUS_RANK[x])
+    due = req.params.get("dueDate")
+    if req.type in ("complete_by", "record_by"):
+        verb = "logged" if req.type == "record_by" else "handed in"
+        when = f", due {plain_date(due)}" if due else ""
+        if count == total:
+            reason = f"None of the {who} have {verb} {req.name} yet{when}"
+        else:
+            reason = f"{count} of {total} {who} haven't {verb} {req.name} yet{when}"
+        next_step = (
+            "Check the deadline and how they hand it in, then remind everyone at once."
+            if status != "at_risk"
+            else "Send one reminder to everyone before it's due."
+        )
+    elif req.type == "attendance_min":
+        label = category_plural(req.params["category"])
+        reason = f"{count} of {total} {who} are behind on {label}"
+        next_step = f"Check that attendance was taken at every one of the {label}, and that the minimum is right."
+    elif req.type == "team_min_size":
+        reason = f"{count} of {total} {who} are below {req.params['minActive']} members"
+        next_step = "Check the team sizes, or lower the minimum."
+    else:
+        reason = f"{count} of {total} {who}: {failing[0].reason}"
+        next_step = "Check the field is filled in for everyone, or that the rule is right."
+    return ProgramIssue(
+        id=f"program:{req.id}", kind="program_wide", status=status, title=req.name, reason=reason,
+        next_step=next_step, requirement_id=req.id, count=count, total=total,
+    )
+
+
+def _setup_issue(req: Requirement, results: list[RequirementResult]) -> ProgramIssue | None:
+    """A rule that can't be judged yet is the program's to fix, not anyone's failure."""
+    blocked = next((r for r in results if r.status == "not_judged"), None)
+    if blocked is None:
+        return None
+    return ProgramIssue(
+        id=f"setup:{req.id}", kind="setup", status="at_risk", title=req.name, reason=blocked.reason,
+        next_step=blocked.next_step or f"Check how {req.name} is set up.", requirement_id=req.id,
+    )
+
+
+def attendance_to_take(data: CohortData) -> list:
+    """Past events that count for something and have no attendance yet: the
+    required ones, and any a requirement counts. Deadlines aren't events people attend."""
+    counted = {r.params.get("category") for r in data.requirements if r.type == "attendance_min"}
+    recorded = recorded_event_ids(data)
+    return [
+        e for e in data.events
+        if _ended(e) < data.today and e.date >= data.cohort.start_date and e.id not in recorded
+        and e.category not in ("deadline",) and (e.is_required or e.category in counted)
+    ]
+
+
+def _attendance_issue(data: CohortData, event) -> ProgramIssue:
+    return ProgramIssue(
+        id=f"attendance:{event.id}", kind="attendance", status="at_risk", title=f"Take attendance: {event.title}",
+        reason=f"{event.title} was on {plain_date(event.date)} and no attendance is recorded. Until it is, nobody is marked absent.",
+        next_step="Open the event and tick who came, or mark attendance as taken.", event_id=event.id,
+    )
+
+
+def _bucket(status: Status) -> int:
+    return {"at_risk": 1, "late": 2, "cant_meet": 3}.get(status, 0)
+
+
+def _raw(data: CohortData) -> tuple[dict[str, list[RequirementResult]], dict[str, list[RequirementResult]]]:
+    people = {e.id: participant_results(data, e.id) for e in data.enrollments if e.status == "active"}
+    teams = {t.id: team_results(data, t) for t in data.teams}
+    return people, teams
+
+
+def _mark_program_wide(data: CohortData, people: dict, teams: dict) -> list[ProgramIssue]:
+    issues: list[ProgramIssue] = []
+    for req in data.requirements:
+        pool = people if req.scope == "participant" else teams
+        results = [r for rs in pool.values() for r in rs if r.requirement_id == req.id]
+        setup = _setup_issue(req, results)
+        if setup:
+            issues.append(setup)
+            continue
+        wide = _program_wide(data, req, results)
+        if wide:
+            issues.append(wide)
+            for r in results:
+                if needs_attention(r.status):
+                    r.program_wide = True
+    return issues
+
+
+def _rules_program_wide(data: CohortData, by_subject: dict[str, list[RuleResult]], on: str) -> list[ProgramIssue]:
+    """A tracked-number rule that flags most participants or teams is one program-wide issue."""
+    issues: list[ProgramIssue] = []
+    total = len(by_subject)
+    _, people, _, teams = _terms(data)
+    for rule in data.rules:
+        hits = [r for rs in by_subject.values() for r in rs if r.rule_id == rule.id]
+        if len(hits) < PROGRAM_WIDE_MIN or len(hits) < PROGRAM_WIDE_SHARE * total:
+            continue
+        for r in hits:
+            r.program_wide = True
+        calc = next((c for c in data.calculations if c.id == rule.calculation_id), None)
+        issues.append(ProgramIssue(
+            id=f"rule:{rule.id}", kind="program_wide", status=hits[0].status, title=rule.message,
+            reason=f"{len(hits)} of {total} {teams if on == 'team' else people}: {rule.message}",
+            next_step=f"Check whether {calc.label if calc else 'this number'} is being logged, or whether the rule is right.",
+            count=len(hits), total=total,
+        ))
+    return issues
+
+
+def _summaries(data: CohortData) -> tuple[dict[str, SubjectStatus], dict[str, SubjectStatus], list[ProgramIssue]]:
+    raw_people, raw_teams = _raw(data)
+    issues = _mark_program_wide(data, raw_people, raw_teams)
+    people_rules = {eid: evaluate_rules(data, "participant", eid) for eid in raw_people}
+    team_rules = {t.id: evaluate_rules(data, "team", t.id) for t in data.teams}
+    issues += _rules_program_wide(data, people_rules, "participant") + _rules_program_wide(data, team_rules, "team")
+    participants = {
+        eid: with_rules(_summarize(results), people_rules[eid])
+        for eid, results in raw_people.items()
+    }
+    teams = {}
+    for t in data.teams:
+        summary = _with_members(
+            _summarize(raw_teams[t.id]),
+            sum(1 for e in active_members(data, t.id) if e.id in participants and participants[e.id].status in ("late", "cant_meet")),
+        )
+        teams[t.id] = with_rules(summary, team_rules[t.id])
+    return participants, teams, issues
+
+
 def all_statuses(data: CohortData) -> Statuses:
     """Every status, rule flag and calculated number, so the frontend only shows them."""
-    participants = {
-        e.id: participant_summary(data, e.id) for e in data.enrollments if e.status == "active"
-    }
-    teams = {t.id: team_summary(data, t) for t in data.teams}
+    participants, teams, issues = _summaries(data)
+    issues += [_attendance_issue(data, e) for e in attendance_to_take(data)]
+
+    # Better or worse than a week ago, judged the same way.
+    week_ago = data.today - dt.timedelta(days=7)
+    if week_ago >= data.cohort.start_date:
+        then_people, then_teams, _ = _summaries(data_as_of(data, week_ago))
+        for now, then in ((participants, then_people), (teams, then_teams)):
+            for sid, st in now.items():
+                if sid in then:
+                    before, after = _bucket(then[sid].status), _bucket(st.status)
+                    st.trend = "worse" if after > before else "better" if after < before else None
+
     record_types = {c.on for c in data.calculations} - {"participant", "team"}
     records: dict[str, list[RuleResult]] = {}
     for r in data.records:
@@ -417,7 +696,10 @@ def all_statuses(data: CohortData) -> Statuses:
         c.id: {subject: calculate(data, c, subject) for subject in _calculation_subjects(data, c.on)}
         for c in data.calculations
     }
-    return Statuses(participants=participants, teams=teams, records=records, calculations=calculations)
+    return Statuses(
+        participants=participants, teams=teams, records=records, calculations=calculations,
+        program_issues={i.id: i for i in issues},
+    )
 
 
 # ---- Status over time ----

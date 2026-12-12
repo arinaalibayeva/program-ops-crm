@@ -399,7 +399,8 @@ def test_teams_that_lose_members_cannot_meet_their_size_rule(client, session_fac
     client.put("/api/teams/team-1/members", json={"enrollmentIds": members[1:]})
     status = client.get("/api/statuses").json()["teams"]["team-1"]
     result = next(r for r in status["results"] if r["reason"].startswith("Down to"))
-    assert result["status"] == "missing"
+    # Late, not lost: adding someone fixes it.
+    assert result["status"] == "late" and result["nextStep"]
 
 
 # ---- Importing participant fields ----

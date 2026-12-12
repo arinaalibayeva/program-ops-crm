@@ -2,7 +2,7 @@
 // can't confirm the email was sent, so the app records that it was opened.
 
 import { activeMembers } from "./requirements";
-import type { CohortData } from "./types";
+import type { CohortData, Nudge } from "./types";
 
 export function emailOf(data: CohortData, enrollmentId: string): string | undefined {
   const personId = data.enrollments.find((e) => e.id === enrollmentId)?.personId;
@@ -29,4 +29,25 @@ export function lastReminder(data: CohortData, subjectId: string, requirementId?
     .map((n) => n.sentOn)
     .sort()
     .at(-1);
+}
+
+/** A nudge is checked this many days after it was sent, unless set otherwise (backend flow.py). */
+export const FOLLOW_UP_DAYS = 3;
+
+/** The open nudge about this subject (and requirement), if any. */
+export function openNudge(data: CohortData, subjectId: string, requirementId?: string): Nudge | undefined {
+  return (data.nudges ?? [])
+    .filter((n) => n.subjectId === subjectId && n.requirementId === requirementId && !n.resolvedOn)
+    .at(-1);
+}
+
+/** Nudges waiting on a follow-up, soonest first; escalated ones first of all. */
+export function waitingNudges(data: CohortData): Nudge[] {
+  return (data.nudges ?? [])
+    .filter((n) => !n.resolvedOn)
+    .sort(
+      (a, b) =>
+        Number(b.outcome === "escalated") - Number(a.outcome === "escalated") ||
+        (a.followUpOn ?? "").localeCompare(b.followUpOn ?? ""),
+    );
 }

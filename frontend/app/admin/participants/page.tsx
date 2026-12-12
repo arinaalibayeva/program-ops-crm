@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { Plus, Search, SlidersHorizontal, Upload, Users } from "lucide-react";
+import { Mail, Plus, Search, SlidersHorizontal, Upload, Users } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -38,6 +38,8 @@ import {
 } from "@/lib/requirements";
 import { participantOwner, staffName } from "@/lib/staff";
 import { activeFields, formatFieldValue, validateFields } from "@/lib/fields";
+import { needsAttention } from "@/lib/requirements";
+import { reminderHref } from "@/lib/reminders";
 import { useUrlParam } from "@/lib/url-param";
 import { cn } from "@/lib/utils";
 import type { FieldValue, Status } from "@/lib/types";
@@ -45,7 +47,7 @@ import type { FieldValue, Status } from "@/lib/types";
 const FILTERS: { value: "all" | Status | "attention"; label: string }[] = [
   { value: "all", label: "All" },
   { value: "attention", label: "Needs attention" },
-  { value: "missing", label: "Can't meet" },
+  { value: "late", label: "Late" },
   { value: "at_risk", label: "At risk" },
   { value: "on_track", label: "On track" },
 ];
@@ -75,10 +77,13 @@ export default function ParticipantsPage() {
     () => activeFields(data).filter((f) => f.showInList),
     [data],
   );
+  // Any choice or checkbox field, shown as a column or not, e.g. "Paid deposit: No".
   const filterable = useMemo(
     () =>
-      columns.filter((f) => f.type === "select" || f.type === "multi_select"),
-    [columns],
+      activeFields(data).filter(
+        (f) => f.type === "select" || f.type === "multi_select" || f.type === "checkbox",
+      ),
+    [data],
   );
 
   const rows = useMemo(() => {
@@ -105,14 +110,18 @@ export default function ParticipantsPage() {
           const wanted = fieldFilters[f.id];
           if (!wanted) continue;
           const v = enrollment.fields?.[f.id];
-          if (Array.isArray(v) ? !v.includes(wanted) : v !== wanted)
+          if (f.type === "checkbox") {
+            if ((v === true) !== (wanted === "Yes")) return false;
+          } else if (Array.isArray(v) ? !v.includes(wanted) : v !== wanted)
             return false;
         }
         // A search looks through everyone, whatever the status filter.
         if (filter === "all" || q) return true;
         const s = status?.status;
-        if (filter === "attention") return s === "missing" || s === "at_risk";
-        if (filter === "on_track") return s === "on_track" || s === "met";
+        if (filter === "attention") return s !== undefined && needsAttention(s);
+        if (filter === "late") return s === "late" || s === "cant_meet";
+        if (filter === "on_track")
+          return s === "on_track" || s === "met" || s === "excused" || s === "not_judged";
         return s === filter;
       })
       .sort((a, b) => a.person.name.localeCompare(b.person.name));
@@ -126,6 +135,10 @@ export default function ParticipantsPage() {
     filterable,
     fieldFilters,
   ]);
+  // Anything narrowing the list makes it a group you can write to.
+  const filtered =
+    filter !== "all" || teamFilter !== "all" || query.trim() !== "" || Object.values(fieldFilters).some(Boolean);
+  const emails = rows.flatMap((r) => r.person.email ?? []);
 
   // Attendance requirements share one column; anything else keeps its own.
   const attendanceIds = new Set(
@@ -173,6 +186,18 @@ export default function ParticipantsPage() {
           </>
         }
       />
+      {filtered && emails.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-end gap-2 text-sm text-muted-foreground">
+          {rows.length} shown
+          <a
+            href={reminderHref(emails, data.program.name, "")}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <Mail />
+            Email these {rows.length}
+          </a>
+        </div>
+      )}
 
       {data.enrollments.length === 0 ? (
         <EmptyState
@@ -239,7 +264,7 @@ export default function ParticipantsPage() {
             }
           >
             <option value="">Any {f.label.toLowerCase()}</option>
-            {f.options?.map((o) => (
+            {(f.type === "checkbox" ? ["Yes", "No"] : f.options)?.map((o) => (
               <option key={o} value={o}>
                 {o}
               </option>
@@ -370,7 +395,7 @@ function AttendanceCell({
   total: number;
   status: Status;
 }) {
-  const flagged = status === "at_risk" || status === "missing";
+  const flagged = needsAttention(status);
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span className="tabular-nums">

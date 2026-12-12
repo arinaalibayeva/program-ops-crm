@@ -15,7 +15,11 @@ test("a new team isn't failing, and problems can be excused", async ({ page }) =
   await page.getByRole("button", { name: "Change members" }).click();
   await page.getByRole("dialog").getByText("Ada Lovelace").click();
   await page.getByRole("dialog").getByRole("button", { name: "Save members" }).click();
-  const row = page.getByRole("listitem").filter({ hasText: "1 of 3 members so far" });
+  // The requirement's row; the timeline also notes the change.
+  const row = page
+    .getByRole("listitem")
+    .filter({ hasText: "1 of 3 members so far" })
+    .filter({ has: page.getByRole("button", { name: "Excuse" }) });
   await expect(row).toBeVisible();
   await expect(row.getByRole("link", { name: "Remind" })).toHaveAttribute("href", /^mailto:/);
 
@@ -25,5 +29,5 @@ test("a new team isn't failing, and problems can be excused", async ({ page }) =
   await expect(page.getByText("Excused: Small team agreed")).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Undo excuse" }).click();
-  await expect(page.getByText("1 of 3 members so far")).toBeVisible();
+  await expect(row).toBeVisible();
 });

@@ -31,7 +31,14 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
           <ol className="space-y-3 border-l pl-3">
             {shown.map((entry) => (
               <li key={entry.id} className="text-sm">
-                <div className="text-xs text-muted-foreground">{dayOf(entry.date)}</div>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  {entry.tone && (
+                    <span
+                      className={`inline-block size-1.5 rounded-full ${entry.tone === "bad" ? "bg-bad" : "bg-good"}`}
+                    />
+                  )}
+                  {dayOf(entry.date)}
+                </div>
                 {entry.href ? (
                   <Link href={entry.href} className="font-medium hover:underline">
                     {entry.title}

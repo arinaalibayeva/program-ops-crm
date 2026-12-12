@@ -199,7 +199,7 @@ def test_record_requirement_statuses():
     assert (late.status, late.reason) == ("met", "Report logged late, after Oct 5")
 
     overdue = result_for(with_requirement(sample, requirement(dueDate="2026-10-05")))
-    assert (overdue.status, overdue.reason) == ("missing", "Report overdue by 14 days, 0 of 1 logged")
+    assert (overdue.status, overdue.reason) == ("late", "Report overdue by 14 days, 0 of 1 logged")
 
     soon = result_for(with_requirement(sample, requirement(dueDate="2026-10-22")))
     assert (soon.status, soon.reason) == ("at_risk", "Report due in 3 days, 0 of 1 logged")
@@ -212,19 +212,19 @@ def test_record_requirement_counts_only_matching_records():
     """September's report doesn't count towards October's."""
     sample = load_sample()
     october = requirement(dueDate="2026-10-05", filter={"fieldId": "rf-r-month", "op": "is", "value": "October"})
-    assert result_for(with_requirement(sample, october, [report("2026-10-01")])).status == "missing"
+    assert result_for(with_requirement(sample, october, [report("2026-10-01")])).status == "late"
     assert result_for(with_requirement(sample, october, [report("2026-10-01", "October")])).status == "met"
 
 
 def test_form_submission_completes_a_record_requirement(client, anonymous):
     """Nobody ticks a box: logging the report is what clears the flag."""
-    missing_team = SAMPLE["teams"][9]["id"]
+    missing_team = SAMPLE["teams"][15]["id"]  # Horizon never sent its September report
 
     def status():
         team = client.get("/api/statuses").json()["teams"][missing_team]
         return next(r for r in team["results"] if r["requirementId"] == "req-7")["status"]
 
-    assert status() == "missing"
+    assert status() == "late"
     member = next(m for m in SAMPLE["memberships"] if m["teamId"] == missing_team and "endDate" not in m)
     enrollment = next(e for e in SAMPLE["enrollments"] if e["id"] == member["enrollmentId"])
     person = next(p for p in SAMPLE["people"] if p["id"] == enrollment["personId"])
@@ -277,15 +277,15 @@ def test_deleting_a_record_type_removes_its_requirements(client):
 
 def test_statuses_include_rule_flags(client):
     statuses = client.get("/api/statuses").json()["teams"]
-    flagged = statuses[SAMPLE["teams"][4]["id"]]
+    flagged = statuses[SAMPLE["teams"][9]["id"]]  # Ember has an open issue
     assert "Has an open issue" in flagged["flags"]
     assert any(r["ruleId"] == "rule-open-issue" for r in flagged["ruleResults"])
-    assert flagged["status"] in ("at_risk", "missing")
+    assert flagged["status"] in ("at_risk", "late", "cant_meet")
 
 
 def test_rules_need_the_threshold_crossed():
     data = load_sample()
-    issue_team = data.teams[4].id
+    issue_team = data.teams[9].id
     calc = next(c for c in data.calculations if c.id == "calc-open-issues")
     assert calculate(data, calc, issue_team) == 1
     assert calculate(data, calc, data.teams[0].id) == 0

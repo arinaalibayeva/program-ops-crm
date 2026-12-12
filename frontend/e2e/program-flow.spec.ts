@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+import { open } from "./helpers";
+
+// The demo's story (lib/mock-data.ts): on Oct 19 most teams are fine, a few
+// at risk, Ember and Horizon in trouble; Willow sorted itself out yesterday.
+test("Today ranks who needs you", async ({ page }) => {
+  await open(page, "/signup");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+
+  const needs = page.getByRole("heading", { name: "Needs you" }).locator("..").locator("..");
+  // Ember: late, nudged, still not sorted, so it's near the top with its next step.
+  await expect(needs.getByText("Team Ember")).toBeVisible();
+  await expect(needs.getByText(/still not sorted/).first()).toBeVisible();
+});
+
+test("a team hands in from its own page, with no account", async ({ page, browser }) => {
+  await open(page, "/signup");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  const data = await (await page.request.get("/api/cohort")).json();
+  // Tide: research plan due Friday, not in yet.
+  const tide = data.teams.find((t: { name: string }) => t.name === "Tide");
+
+  const guest = await browser.newContext();
+  const own = await guest.newPage();
+  await own.goto(`/p/${tide.accessToken}`);
+  await expect(own.getByRole("heading", { name: "Team Tide" })).toBeVisible();
+  const plan = own.getByRole("listitem").filter({ hasText: "User research plan" });
+  await plan.getByRole("button", { name: "Hand it in" }).click();
+  await plan.getByLabel("Link").fill("https://docs.example.org/tide-plan");
+  await plan.getByLabel("Your name").fill("Sam");
+  await plan.getByRole("button", { name: "Hand in" }).click();
+  await expect(own.getByRole("link", { name: "What you handed in" })).toBeVisible();
+  await guest.close();
+
+  await open(page, `/admin/teams/${tide.id}`);
+  await expect(page.getByRole("link", { name: /Handed in/ }).first()).toBeVisible();
+  await expect(page.getByText("Handed in User research plan").first()).toBeVisible();
+});
+
+test("a partner opens beside the list, like a participant", async ({ page }) => {
+  await open(page, "/signup");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/partners");
+  const first = page.locator("tbody tr").first();
+  const name = (await first.locator("td").first().innerText()).trim();
+  await first.click();
+  const panel = page.getByRole("complementary", { name });
+  await expect(panel.getByText("Relationship")).toBeVisible();
+  await expect(panel.getByText("Last contact")).toBeVisible();
+  await panel.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toHaveCount(0);
+});

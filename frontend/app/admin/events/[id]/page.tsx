@@ -24,6 +24,7 @@ import {
 } from "@/components/event-form";
 import { PageHeader } from "@/components/page-header";
 import { LinkedRecords, TrackedNumbers } from "@/components/records/related";
+import { rollUp } from "@/lib/fields";
 import { useCohort, usePeopleIndex } from "@/lib/store";
 import { currentTeamId, inProgramOn } from "@/lib/requirements";
 import {
@@ -80,6 +81,14 @@ export default function EventPage({
                   Open check-in page
                 </a>
                 <CopyLinkButton path={`/checkin/${event.checkinToken}`} />
+                {event.checkinCode && (
+                  <span
+                    className="rounded-md border px-2.5 py-1 font-mono text-sm tracking-widest"
+                    title="People can type this at /checkin instead of using the link"
+                  >
+                    {event.checkinCode}
+                  </span>
+                )}
               </>
             )}
           </>
@@ -96,6 +105,7 @@ export default function EventPage({
           </div>
         )}
         {takesAttendance(event) && <AttendanceCard event={event} />}
+        {takesAttendance(event) && <NeedsCard event={event} />}
         <div className="grid gap-6 lg:grid-cols-2">
           <TrackedNumbers on="event" id={event.id} />
           <LinkedRecords target="event" id={event.id} />
@@ -106,7 +116,7 @@ export default function EventPage({
 }
 
 function AttendanceCard({ event }: { event: ProgramEvent }) {
-  const { data, toggleAttendance } = useCohort();
+  const { data, toggleAttendance, setAttendanceTaken } = useCohort();
   const { personFor, teamById } = usePeopleIndex();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -140,6 +150,9 @@ function AttendanceCard({ event }: { event: ProgramEvent }) {
       r.person.name.toLowerCase().includes(q),
   );
   const upcoming = event.date > data.today;
+  const over = (event.endDate ?? event.date) < data.today;
+  // Until attendance is taken, nobody unmarked counts as absent: they're "not recorded".
+  const unrecorded = !event.attendanceTaken && presentCount === 0;
 
   return (
     <Card>
@@ -167,7 +180,8 @@ function AttendanceCard({ event }: { event: ProgramEvent }) {
                   filter === f && "bg-muted font-medium text-foreground",
                 )}
               >
-                {f} <span className="tabular-nums">{counts[f]}</span>
+                {f === "absent" && !event.attendanceTaken ? "not marked" : f}{" "}
+                <span className="tabular-nums">{counts[f]}</span>
               </button>
             ))}
           </div>
@@ -183,8 +197,31 @@ function AttendanceCard({ event }: { event: ProgramEvent }) {
         {upcoming && (
           <p className="text-sm text-muted-foreground">
             This event hasn&apos;t happened yet. Participants check in with the
-            link on the day.
+            link{event.checkinCode ? `, the code ${event.checkinCode},` : ""} or their own page on the day.
           </p>
+        )}
+        {!upcoming && (
+          <div
+            className={cn(
+              "flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm",
+              event.attendanceTaken ? "bg-muted" : over ? "bg-warn/15" : "bg-muted",
+            )}
+          >
+            <span>
+              {event.attendanceTaken
+                ? "Attendance is complete: anyone not ticked was absent."
+                : unrecorded && over
+                  ? "Attendance wasn't recorded. Until it is, this event doesn't count for or against anyone."
+                  : "Tick who came, then mark attendance complete so everyone else counts as absent."}
+            </span>
+            <Button
+              size="sm"
+              variant={event.attendanceTaken ? "ghost" : "outline"}
+              onClick={() => setAttendanceTaken(event.id, !event.attendanceTaken)}
+            >
+              {event.attendanceTaken ? "Reopen" : "Attendance complete"}
+            </Button>
+          </div>
         )}
         {shown.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
@@ -505,6 +542,39 @@ function EditEventCard({
             <Button type="submit">Save changes</Button>
           </div>
         </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** What the people expected at this event need, from their choice and checkbox fields. */
+function NeedsCard({ event }: { event: ProgramEvent }) {
+  const { data } = useCohort();
+  const inProgram = inProgramOn(data, event.date);
+  const ids = data.enrollments.filter((e) => inProgram.has(e.id)).map((e) => e.id);
+  const rows = rollUp(data, ids);
+  if (rows.length === 0) return null;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          Who&apos;s expected{" "}
+          <span className="font-normal text-muted-foreground tabular-nums">{ids.length}</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+          {rows.map(({ field, counts, total }) => (
+            <div key={field.id} className="text-sm">
+              <dt className="text-xs font-medium text-muted-foreground">{field.label}</dt>
+              <dd>
+                {field.type === "checkbox"
+                  ? `${counts[0]?.n ?? 0} of ${total}`
+                  : counts.map((c) => `${c.value} ${c.n}`).join(" · ")}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </CardContent>
     </Card>
   );

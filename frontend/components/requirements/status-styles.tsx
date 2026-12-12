@@ -1,6 +1,6 @@
 import type { Bucket } from "@/lib/requirement-insights";
 
-// iOS status colours: red = can no longer meet it, orange = at risk, green = fine.
+// iOS status colours: red = late or can no longer meet it, orange = at risk, green = fine.
 // Words always sit beside the colour, so nobody has to rely on colour alone.
 
 export const SQUARE: Record<Bucket, string> = {
@@ -29,7 +29,7 @@ export const TEXT: Record<Bucket, string> = {
 };
 
 export const LABEL: Record<Bucket, string> = {
-  missing: "Can't meet",
+  missing: "Late",
   at_risk: "At risk",
   ok: "On track",
 };

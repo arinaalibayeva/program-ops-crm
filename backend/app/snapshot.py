@@ -43,8 +43,14 @@ def organization_of(session: Session, cohort: m.Cohort) -> str:
     return session.get(m.Program, cohort.program_id).organization_id
 
 
+# Activity older than this stays in the database but isn't sent with the cohort.
+ACTIVITY_DAYS = 60
+ACTIVITY_LIMIT = 600
+
+
 def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
     program = session.get(m.Program, cohort.program_id)
+    today = cohort_today(session, cohort)
     enrollments = session.scalars(
         select(m.Enrollment)
         .where(m.Enrollment.cohort_id == cohort.id)
@@ -96,7 +102,7 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
             start_date=cohort.start_date,
             end_date=cohort.end_date,
         ),
-        today=cohort_today(session, cohort),
+        today=today,
         people=[s.Person(id=p.id, name=p.name, email=p.email) for p in people],
         enrollments=[
             s.Enrollment(
@@ -107,6 +113,7 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
                 joined_at=e.joined_at,
                 left_at=e.left_at,
                 fields=e.fields or None,
+                access_token=e.access_token,
             )
             for e in enrollments
         ],
@@ -121,7 +128,8 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
             )
         ],
         teams=[
-            s.Team(id=t.id, cohort_id=t.cohort_id, name=t.name, project_id=t.project_id, owner_id=t.owner_id)
+            s.Team(id=t.id, cohort_id=t.cohort_id, name=t.name, project_id=t.project_id, owner_id=t.owner_id,
+                   access_token=t.access_token)
             for t in teams
         ],
         memberships=[
@@ -147,17 +155,18 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
             s.Requirement(id=r.id, name=r.name, scope=r.scope, type=r.type, params=r.params) for r in requirements
         ],
         completions=[
-            s.Completion(requirement_id=c.requirement_id, subject_id=c.subject_id, completed_at=c.completed_at)
+            s.Completion(requirement_id=c.requirement_id, subject_id=c.subject_id, completed_at=c.completed_at,
+                         source=c.source)
             for c in session.scalars(select(m.Completion).where(m.Completion.requirement_id.in_(requirement_ids)))
         ],
         exemptions=[
-            s.Exemption(requirement_id=x.requirement_id, subject_id=x.subject_id, reason=x.reason)
+            s.Exemption(requirement_id=x.requirement_id, subject_id=x.subject_id, reason=x.reason, until=x.until)
             for x in session.scalars(select(m.Exemption).where(m.Exemption.requirement_id.in_(requirement_ids)))
         ],
         partners=[
             s.Partner(
                 id=p.id, program_id=p.program_id, name=p.name, website=p.website, description=p.description,
-                owner_id=p.owner_id, contacts=contacts[p.id],
+                owner_id=p.owner_id, contacts=contacts[p.id], stage=p.stage or "active", checklist=p.checklist or {},
             )
             for p in partners
         ],
@@ -170,7 +179,8 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
             )
         ],
         nudges=[
-            s.Nudge(id=n.id, requirement_id=n.requirement_id, subject_id=n.subject_id, sent_by=n.sent_by, sent_on=n.sent_on)
+            s.Nudge(id=n.id, requirement_id=n.requirement_id, subject_id=n.subject_id, sent_by=n.sent_by, sent_on=n.sent_on,
+                    follow_up_on=n.follow_up_on, resolved_on=n.resolved_on, outcome=n.outcome)
             for n in session.scalars(
                 select(m.Nudge).where(m.Nudge.cohort_id == cohort.id).order_by(m.Nudge.sent_on, m.Nudge.id)
             )
@@ -191,6 +201,24 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
                     )
                 )
                 .order_by(m.Note.created_at.desc(), m.Note.id)
+            )
+        ],
+        submissions=[
+            s.Submission(id=x.id, requirement_id=x.requirement_id, subject_id=x.subject_id, url=x.url, text=x.text,
+                         submitted_by=x.submitted_by, submitted_on=x.submitted_on)
+            for x in session.scalars(
+                select(m.Submission).where(m.Submission.cohort_id == cohort.id)
+                .order_by(m.Submission.submitted_on, m.Submission.created_at)
+            )
+        ],
+        activities=[
+            s.Activity(id=a.id, subject_type=a.subject_type, subject_id=a.subject_id, kind=a.kind, text=a.text,
+                       tone=a.tone, actor=a.actor, on=a.on)
+            for a in session.scalars(
+                select(m.Activity)
+                .where(m.Activity.cohort_id == cohort.id, m.Activity.on >= today - dt.timedelta(days=ACTIVITY_DAYS))
+                .order_by(m.Activity.on.desc(), m.Activity.created_at.desc())
+                .limit(ACTIVITY_LIMIT)
             )
         ],
         **record_snapshot(session, cohort),
@@ -238,6 +266,8 @@ def event_schema(e: m.Event) -> s.ProgramEvent:
         partner_id=e.partner_id,
         completed=e.completed or None,
         checkin_token=e.checkin_token,
+        checkin_code=e.checkin_code,
+        attendance_taken=e.attendance_taken or None,
     )
 
 

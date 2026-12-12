@@ -21,10 +21,13 @@ import { useCohort } from "@/lib/store";
 import type { Requirement, Rule, Status } from "@/lib/types";
 
 const SEVERITY: Record<Status, number> = {
-  missing: 0,
-  at_risk: 1,
-  on_track: 2,
-  met: 3,
+  cant_meet: 0,
+  late: 1,
+  at_risk: 2,
+  not_judged: 3,
+  on_track: 4,
+  excused: 5,
+  met: 6,
 };
 
 export default function RequirementPage({
@@ -118,6 +121,9 @@ function RequirementDetail({ requirement: req }: { requirement: Requirement }) {
                       </Link>
                       <div className="text-xs text-muted-foreground">
                         {result.reason}
+                        {result.nextStep && (
+                          <span className="text-foreground"> · {result.nextStep}</span>
+                        )}
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">

@@ -9,7 +9,7 @@ from .. import schemas as s
 from ..auth import require_admin
 from ..clock import cohort_today
 from ..db import get_session
-from ..deps import api, cohort_dep, saved, with_statuses
+from ..deps import api, cohort_dep, opened, saved, with_statuses
 from ..services import actions
 from ..services.requirements import all_statuses, participant_summary, weekly_history
 from ..snapshot import build_snapshot
@@ -19,7 +19,7 @@ admin = APIRouter(dependencies=[Depends(require_admin)])
 
 @admin.get("/api/cohort", response_model=s.CohortData, **api)
 def get_cohort(session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
-    return with_statuses(session, cohort)
+    return opened(session, cohort)
 
 
 @admin.get("/api/statuses", response_model=s.Statuses, **api)
@@ -53,8 +53,21 @@ def toggle_completion(
 
 
 @admin.put("/api/exemptions", response_model=s.CohortData, **api)
-def set_exemption(body: s.ExemptionSet, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
-    actions.set_exemption(session, cohort, body.requirement_id, body.subject_id, body.excused, body.reason)
+def set_exemption(
+    body: s.ExemptionSet, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep),
+    user: m.User = Depends(require_admin),
+):
+    actions.set_exemption(session, cohort, body.requirement_id, body.subject_id, body.excused, body.reason,
+                          until=body.until, actor=user.name, today=cohort_today(session, cohort))
+    return saved(session, cohort)
+
+
+@admin.post("/api/attendance/taken", response_model=s.CohortData, **api)
+def set_attendance_taken(
+    body: s.AttendanceTaken, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
+):
+    """Attendance for an event is complete (or not, to take it back)."""
+    actions.set_attendance_taken(session, cohort, body.event_id, body.taken)
     return saved(session, cohort)
 
 
@@ -96,6 +109,17 @@ def add_nudge(
     user: m.User = Depends(require_admin),
 ):
     actions.add_nudge(session, cohort, body, user.name, cohort_today(session, cohort))
+    return saved(session, cohort)
+
+
+@admin.post("/api/nudges/{nudge_id}/close", response_model=s.CohortData, **api)
+def close_nudge(
+    nudge_id: str,
+    session: Session = Depends(get_session),
+    cohort: m.Cohort = Depends(cohort_dep),
+    user: m.User = Depends(require_admin),
+):
+    actions.close_nudge(session, cohort, nudge_id, cohort_today(session, cohort), user.name)
     return saved(session, cohort)
 
 
