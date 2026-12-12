@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
@@ -15,25 +15,35 @@ import { useCohort } from "@/lib/store";
 import { useProfile } from "@/lib/profile";
 import { isMine, rankedGroups, summaryOf, type Problem } from "@/lib/today";
 import { lower, useWorkspace } from "@/lib/workspace";
-import { Pill } from "@/components/requirements/status-styles";
+import { TEXT } from "@/components/requirements/status-styles";
 import type { FlagStatus } from "@/lib/types";
 
 /** The top few; the rest are a click away. */
 const SHOWN = 5;
-/** Problems listed per group before "+N more", which opens the team or person. */
+/** Problems listed per opened group before "+N more", which opens the team or person. */
 const REASONS = 3;
 
 const WORD: Record<FlagStatus, string> = { at_risk: "At risk", late: "Late", cant_meet: "Can't meet" };
 
 /**
- * Who needs you, most urgent first: each with why, and the next step.
+ * Who needs you, most urgent first: each says who's struggling and why in a
+ * sentence, and opens to each reason with its next step.
  * Staff who look after teams see theirs first; everyone can switch to all.
  */
 export function Attention({ className }: { className?: string }) {
-  const { data, participantStatuses, teamStatuses, toggleCompletion, addNudge } = useCohort();
+  const { data, participantStatuses, teamStatuses, toggleCompletion, addNudge, closeNudge } = useCohort();
   const { profile } = useProfile();
   const { terms, features } = useWorkspace();
   const [showAll, setShowAll] = useState(false);
+  // Each entry is its summary until opened, so more of them fit at a glance.
+  const [opened, setOpened] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setOpened((was) => {
+      const next = new Set(was);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const ownsTeams = !!profile?.id && data.teams.some((t) => t.ownerId === profile.id);
   // Managers see everyone; staff start on their own teams.
   const [mineOnly, setMineOnly] = useState<boolean | null>(null);
@@ -99,94 +109,111 @@ export function Attention({ className }: { className?: string }) {
       <ol className="space-y-2">
         {shown.map((g, i) => {
           const { id, title, href, ownerId, problems, trend } = g;
+          const open = opened.has(id);
           return (
-          <li key={id} className="rounded-xl bg-muted px-3 py-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <Link href={href} className="text-sm font-semibold hover:underline">
-                <span className="mr-1.5 text-muted-foreground tabular-nums">{i + 1}</span>
-                {title}
-              </Link>
-              <span className="flex items-baseline gap-2 text-xs text-muted-foreground">
-                {trend && (
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-0.5",
-                      trend === "worse" ? "text-bad-ink" : "text-good-ink",
-                    )}
-                    title="Compared with a week ago"
-                  >
-                    {trend === "worse" ? <ArrowDown className="size-3" /> : <ArrowUp className="size-3" />}
-                    {trend === "worse" ? "Worse" : "Better"}
-                  </span>
-                )}
-                {ownerId && !mine ? staffName(data, ownerId).split(" ")[0] : ""}
-              </span>
-            </div>
-            {/* Who's struggling and why, in a sentence; each reason and next step is below. */}
-            <p className="mt-0.5 text-[13px] font-medium">{summaryOf(data, g)}</p>
-            <ul className="mt-1.5 space-y-2">
-              {problems.slice(0, REASONS).map((p) => {
-                const req = data.requirements.find((r) => r.id === p.requirementId);
-                const to = emails(p);
-                return (
-                  <li
-                    key={p.key}
-                    className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1 text-[13px] sm:grid-cols-[4.75rem_minmax(0,1fr)_auto]"
-                  >
-                    <span>
-                      <Pill bucket={bucketOf(p.status)}>{WORD[p.status]}</Pill>
+            <li key={id} className="rounded-xl bg-muted px-3 py-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <Link href={href} className="text-sm font-semibold hover:underline">
+                  <span className="mr-1.5 text-muted-foreground tabular-nums">{i + 1}</span>
+                  {title}
+                </Link>
+                <span className="flex items-baseline gap-2 text-xs text-muted-foreground">
+                  {trend && (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-0.5",
+                        trend === "worse" ? "text-bad-ink" : "text-good-ink",
+                      )}
+                      title="Compared with a week ago"
+                    >
+                      {trend === "worse" ? <ArrowDown className="size-3" /> : <ArrowUp className="size-3" />}
+                      {trend === "worse" ? "Worse" : "Better"}
                     </span>
-                    <span className="min-w-0">
-                      {p.person && <span className="font-medium">{p.person}: </span>}
-                      <span className="text-muted-foreground">{p.reason}</span>
-                      <span className="block text-xs">
-                        {p.nudge?.outcome === "escalated" ? (
-                          <span className="font-medium text-bad-ink">
-                            Nudged {formatDate(p.nudge.sentOn)}, still not sorted. {p.nextStep}
-                          </span>
-                        ) : p.nudge ? (
-                          <span className="text-muted-foreground">
-                            Nudged {formatDate(p.nudge.sentOn)}
-                            {p.nudge.followUpOn && ` · check back ${formatDate(p.nudge.followUpOn)}`}
-                          </span>
-                        ) : (
-                          <>Next: {p.nextStep}</>
-                        )}
-                      </span>
-                    </span>
-                    {req?.type === "complete_by" ? (
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        className="col-start-2 justify-self-start sm:col-start-auto sm:justify-self-end"
-                        onClick={() => toggleCompletion(req.id, p.subjectId)}
+                  )}
+                  {ownerId && !mine ? staffName(data, ownerId).split(" ")[0] : ""}
+                </span>
+              </div>
+              {/* Who's struggling and why, in a sentence; each reason and next step is a click away. */}
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => toggle(id)}
+                className="mt-0.5 flex w-full items-start gap-1 text-left text-[13px] font-medium"
+              >
+                <ChevronRight
+                  className={cn("mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
+                />
+                <span>
+                  {summaryOf(data, g)}
+                  {!open && problems.some((p) => p.nudge?.outcome === "escalated") && (
+                    <span className="block text-xs font-medium text-bad-ink">Nudged, still not sorted.</span>
+                  )}
+                </span>
+              </button>
+              {open && (
+                <ul className="mt-1.5 space-y-2 pl-[1.125rem]">
+                  {problems.slice(0, REASONS).map((p) => {
+                    const req = data.requirements.find((r) => r.id === p.requirementId);
+                    const to = emails(p);
+                    const bucket = bucketOf(p.status);
+                    return (
+                      <li
+                        key={p.key}
+                        className="grid grid-cols-[minmax(0,1fr)] items-baseline gap-x-2 gap-y-1 text-[13px] sm:grid-cols-[minmax(0,1fr)_auto]"
                       >
-                        {p.status === "late" ? "Accept late" : "Mark done"}
-                      </Button>
-                    ) : to.length > 0 ? (
-                      <a
-                        href={reminderHref(to, `Reminder: ${req?.name ?? p.reason}`, `${p.reason}\n\n${p.nextStep}`)}
-                        onClick={() => addNudge(p.subjectId, req?.id)}
-                        className={cn(
-                          buttonVariants({ size: "xs", variant: "outline" }),
-                          "col-start-2 justify-self-start sm:col-start-auto sm:justify-self-end",
-                        )}
-                      >
-                        {p.nudge ? "Nudge again" : "Nudge"}
-                      </a>
-                    ) : null}
-                  </li>
-                );
-              })}
-              {problems.length > REASONS && (
-                <li className="pl-[5.25rem] text-xs">
-                  <Link href={href} className="font-medium text-ocean-600 hover:underline">
-                    +{problems.length - REASONS} more
-                  </Link>
-                </li>
+                        <span className="min-w-0">
+                          <span className={cn("font-medium", TEXT[bucket])}>{WORD[p.status]}</span>
+                          <span className="text-muted-foreground"> · </span>
+                          {p.person && <span className="font-medium">{p.person}: </span>}
+                          <span className="text-muted-foreground">{p.reason}</span>
+                          <span className="block text-xs">
+                            {p.nudge?.outcome === "escalated" ? (
+                              <span className="font-medium text-bad-ink">
+                                Nudged {formatDate(p.nudge.sentOn)}, still not sorted. {p.nextStep}
+                              </span>
+                            ) : p.nudge ? (
+                              <span className="text-muted-foreground">
+                                Nudged {formatDate(p.nudge.sentOn)}
+                                {p.nudge.followUpOn && ` · check back ${formatDate(p.nudge.followUpOn)}`}
+                              </span>
+                            ) : (
+                              <>Next: {p.nextStep}</>
+                            )}
+                          </span>
+                        </span>
+                        <span className="flex gap-1.5 justify-self-start sm:justify-self-end">
+                          {req?.type === "complete_by" ? (
+                            <Button size="xs" variant="outline" onClick={() => toggleCompletion(req.id, p.subjectId)}>
+                              {p.status === "late" ? "Accept late" : "Mark done"}
+                            </Button>
+                          ) : to.length > 0 ? (
+                            <a
+                              href={reminderHref(to, `Reminder: ${req?.name ?? p.reason}`, `${p.reason}\n\n${p.nextStep}`)}
+                              onClick={() => addNudge(p.subjectId, req?.id)}
+                              className={buttonVariants({ size: "xs", variant: "outline" })}
+                            >
+                              {p.nudge ? "Nudge again" : "Nudge"}
+                            </a>
+                          ) : null}
+                          {p.nudge && (
+                            <Button size="xs" variant="ghost" onClick={() => closeNudge(p.nudge!.id)}>
+                              Sorted
+                            </Button>
+                          )}
+                        </span>
+                      </li>
+                    );
+                  })}
+                  {problems.length > REASONS && (
+                    <li className="text-xs">
+                      <Link href={href} className="font-medium text-ocean-600 hover:underline">
+                        +{problems.length - REASONS} more
+                      </Link>
+                    </li>
+                  )}
+                </ul>
               )}
-            </ul>
-          </li>
+            </li>
           );
         })}
       </ol>
