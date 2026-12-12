@@ -33,7 +33,13 @@ export function severity(status: FlagStatus): number {
 
 function nudgeFor(data: CohortData, subjectId: string, requirementId?: string): Nudge | undefined {
   return (data.nudges ?? [])
-    .filter((n) => n.subjectId === subjectId && !n.resolvedOn && (!requirementId || n.requirementId === requirementId))
+    .filter(
+      (n) =>
+        n.subjectId === subjectId &&
+        !n.resolvedOn &&
+        // One about a requirement that's since gone counts for the person or team in general.
+        (!requirementId || n.requirementId === requirementId || !data.requirements.some((r) => r.id === n.requirementId)),
+    )
     .at(-1);
 }
 
@@ -72,14 +78,23 @@ export function rankedGroups(
       trend: teamStatuses.get(teamId)?.trend,
     }));
   };
-  const add = (g: Group, subjectId: string, flag: Flag, person?: string) =>
-    g.problems.push({
+  const add = (g: Group, subjectId: string, flag: Flag, person?: string) => {
+    const problem: Problem = {
       ...flag,
       key: `${flag.requirementId ?? flag.ruleId ?? flag.reason}-${subjectId}`,
       subjectId,
       person,
       nudge: nudgeFor(data, subjectId, flag.requirementId),
-    });
+    };
+    // Two requirements that check the same thing say the same sentence: one line, the worse of the two.
+    const same = g.problems.findIndex((p) => p.subjectId === subjectId && p.reason === flag.reason);
+    if (same === -1) g.problems.push(problem);
+    else {
+      const kept = severity(flag.status) > severity(g.problems[same].status) ? problem : g.problems[same];
+      // A nudge about either one still shows on the line.
+      g.problems[same] = { ...kept, nudge: kept.nudge ?? problem.nudge ?? g.problems[same].nudge };
+    }
+  };
 
   for (const [enrollmentId, s] of participantStatuses) {
     const issues = s.issues ?? [];
@@ -151,7 +166,8 @@ function worstOf(problems: Problem[]): FlagStatus {
 /**
  * Who's struggling and why, in a sentence, for the top of a Today entry:
  * "Behind on Project brief. Quentin and Dalia are behind on Attend 3 workshops."
- * Warning rules say it in their own words ("No partner meeting in 2 weeks").
+ * Warning rules say it in their own words ("No partner meeting in 2 weeks",
+ * "Has an open issue: “Partner hasn't replied”").
  * The detail, with each reason and next step, stays underneath.
  */
 export function summaryOf(data: CohortData, g: Group): string {
@@ -161,11 +177,8 @@ export function summaryOf(data: CohortData, g: Group): string {
   const unique = (xs: (string | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))];
   const requirementName = (id?: string) => data.requirements.find((r) => r.id === id)?.name;
 
-  for (const message of unique(
-    own.filter((p) => p.ruleId).map((p) => data.rules.find((r) => r.id === p.ruleId)?.message ?? p.reason),
-  )) {
-    sentences.push(message);
-  }
+  // A rule's reason says what it found, like "Has an open issue: “Partner hasn't replied”".
+  for (const reason of unique(own.filter((p) => p.ruleId).map((p) => p.reason))) sentences.push(reason);
   const owed = own.filter((p) => p.requirementId && !p.ruleId);
   if (owed.length > 0) {
     sentences.push(`${GROUP_VERB[worstOf(owed)]} ${listOf(unique(owed.map((p) => requirementName(p.requirementId) ?? p.reason)))}`);

@@ -14,6 +14,13 @@ test("Today ranks who needs you", async ({ page }) => {
   await expect(needs.getByText(/still not sorted/).first()).toBeVisible();
   // Each team says in a sentence who's struggling and why.
   await expect(needs.getByText(/Behind on|is behind on|are behind on/).first()).toBeVisible();
+  // The detail opens under the sentence, with each next step; a nudge can be marked sorted there.
+  const ember = needs.getByRole("listitem").filter({ hasText: "Team Ember" }).first();
+  await expect(ember.getByRole("button", { name: "Sorted", exact: true })).toHaveCount(0);
+  await ember.getByRole("button", { expanded: false }).click();
+  await expect(ember.getByRole("button", { name: "Sorted", exact: true }).first()).toBeVisible();
+  // Not repeated in Your day.
+  await expect(page.getByText("Nudges to check")).toHaveCount(0);
 });
 
 test("a team hands in from its own page, with no account", async ({ page, browser }) => {

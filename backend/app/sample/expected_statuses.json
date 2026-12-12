@@ -3260,13 +3260,13 @@
         {
           "ruleId": "rule-open-issue",
           "status": "at_risk",
-          "reason": "Has an open issue",
+          "reason": "Has an open issue: “Two members not answering in the group chat”",
           "nextStep": "Check Open issues and follow up."
         }
       ],
       "flags": [
         "Project brief overdue by 3 days",
-        "Has an open issue"
+        "Has an open issue: “Two members not answering in the group chat”"
       ],
       "issues": [
         {
@@ -3277,7 +3277,7 @@
         },
         {
           "status": "at_risk",
-          "reason": "Has an open issue",
+          "reason": "Has an open issue: “Two members not answering in the group chat”",
           "nextStep": "Check Open issues and follow up.",
           "ruleId": "rule-open-issue"
         }
@@ -3594,13 +3594,13 @@
         {
           "ruleId": "rule-open-issue",
           "status": "at_risk",
-          "reason": "Has an open issue",
+          "reason": "Has an open issue: “Partner hasn't shared the data they promised”",
           "nextStep": "Check Open issues and follow up."
         }
       ],
       "flags": [
         "September Meeting Report overdue by 14 days, 0 of 1 logged",
-        "Has an open issue"
+        "Has an open issue: “Partner hasn't shared the data they promised”"
       ],
       "issues": [
         {
@@ -3611,7 +3611,7 @@
         },
         {
           "status": "at_risk",
-          "reason": "Has an open issue",
+          "reason": "Has an open issue: “Partner hasn't shared the data they promised”",
           "nextStep": "Check Open issues and follow up.",
           "ruleId": "rule-open-issue"
         }

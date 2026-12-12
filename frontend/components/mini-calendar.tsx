@@ -21,7 +21,8 @@ import { cn } from "@/lib/utils";
 const arrow =
   "flex size-7 items-center justify-center rounded-full bg-ocean-50 text-ocean-600 hover:bg-ocean-100";
 
-/** A small month with dots on busy days. Picking a day lists what's on it. */
+/** A small month with dots on busy days. Picking a day lists what's on it;
+ * today's are on "Your day", so they aren't listed twice. */
 export function MiniCalendar() {
   const { data } = useCohort();
   const [month, setMonth] = useState(monthOf(data.today));
@@ -89,34 +90,34 @@ export function MiniCalendar() {
         })}
       </div>
 
-      <div className="border-t pt-3">
-        <div className="mb-1.5 text-xs font-medium text-muted-foreground">
-          {picked === data.today
-            ? "Today"
-            : formatDate(picked, { weekday: true })}
+      {picked !== data.today && (
+        <div className="border-t pt-3">
+          <div className="mb-1.5 text-xs font-medium text-muted-foreground">
+            {formatDate(picked, { weekday: true })}
+          </div>
+          {onPicked.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nothing scheduled.</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {onPicked.map((event) => (
+                <li key={event.id}>
+                  <Link
+                    href={eventHref(event)}
+                    className="group flex items-baseline justify-between gap-3 text-sm"
+                  >
+                    <span className="min-w-0 truncate font-medium group-hover:underline">
+                      {event.title}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {event.derived ? "Due" : formatEventTime(event)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        {onPicked.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing scheduled.</p>
-        ) : (
-          <ul className="space-y-1.5">
-            {onPicked.map((event) => (
-              <li key={event.id}>
-                <Link
-                  href={eventHref(event)}
-                  className="group flex items-baseline justify-between gap-3 text-sm"
-                >
-                  <span className="min-w-0 truncate font-medium group-hover:underline">
-                    {event.title}
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {event.derived ? "Due" : formatEventTime(event)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      )}
     </Card>
   );
 }

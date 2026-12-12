@@ -11,6 +11,8 @@ import { useCohort } from "@/lib/store";
 const DAYS_AHEAD = 14;
 /** On a quiet fortnight, keep going until there's this much to show. */
 const AT_LEAST = 8;
+/** How many are in shows from this close to a deadline, or once someone's handed in. */
+const COUNT_FROM = 7;
 
 /**
  * Events and deadlines for the next two weeks (or the next few), one row
@@ -20,6 +22,12 @@ export function Agenda({ className }: { className?: string }) {
   const { data } = useCohort();
   const events = useCalendarEvents();
   const end = addDays(data.today, DAYS_AHEAD);
+  const soon = addDays(data.today, COUNT_FROM);
+  // "Due · 3 of 20 teams in", but just "Due" while it's far off and nobody has.
+  const dueText = (date: string, description?: string) => {
+    const count = description?.split(".")[0];
+    return count && (date <= soon || !count.startsWith("0 of")) ? `Due · ${count}` : "Due";
+  };
   const items = events
     .filter((e) => !e.derived || e.derived === "requirement")
     .filter((e) => e.date >= data.today)
@@ -61,7 +69,7 @@ export function Agenda({ className }: { className?: string }) {
                   </span>
                   <span className="block truncate text-xs">
                     {deadline
-                      ? `Due · ${e.description?.split(".")[0]}`
+                      ? dueText(e.date, e.description)
                       : formatEventTime(e)}
                   </span>
                 </span>

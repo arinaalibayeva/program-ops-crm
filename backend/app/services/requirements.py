@@ -17,6 +17,7 @@ from ..schemas import (
     CohortData,
     Condition,
     CustomRecord,
+    Rule,
     Enrollment,
     Requirement,
     RequirementResult,
@@ -470,6 +471,36 @@ def _crosses(op: str, value: float, threshold: float) -> bool:
     }[op]
 
 
+def _record_title(data: CohortData, record: CustomRecord) -> str | None:
+    """What a record is called: its first text-like field, as the website shows it."""
+    kind = next((t for t in data.record_types if t.id == record.type_id), None)
+    field = next((f for f in kind.fields if f.type not in ("link", "checkbox")), None) if kind else None
+    value = record.values.get(field.id) if field else None
+    if isinstance(value, list):
+        value = ", ".join(str(v) for v in value)
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return None
+    return str(value).strip() or None
+
+
+def _named(data: CohortData, calc: Calculation, rule: Rule, subject_id: str, message: str) -> str:
+    """A rule that fires on too many of something says which: "Has an open
+    issue: Partner hasn't replied". Up to two, then how many more."""
+    if calc.kind != "count" or rule.op not in ("gt", "gte"):
+        return message
+    records = [
+        r for r in data.records
+        if r.type_id == calc.source_type_id and subject_id in linked_ids(r.values.get(calc.via_field_id))
+        and (not calc.filter or _matches(r, calc.filter))
+    ]
+    titles = [t for t in (_record_title(data, r) for r in records) if t]
+    if not titles:
+        return message
+    shown = "; ".join(f"“{t[:80]}”" for t in titles[:2])
+    more = f" and {len(titles) - 2} more" if len(titles) > 2 else ""
+    return f"{message}: {shown}{more}"
+
+
 def evaluate_rules(data: CohortData, on: str, subject_id: str) -> list[RuleResult]:
     """Rules that flag this subject. `on` is participant, team or a record type id."""
     results: list[RuleResult] = []
@@ -480,7 +511,8 @@ def evaluate_rules(data: CohortData, on: str, subject_id: str) -> list[RuleResul
         value = calculate(data, calc, subject_id)
         flagged = rule.when_empty if value is None else _crosses(rule.op, float(value), rule.value)
         if flagged:
-            results.append(RuleResult(rule_id=rule.id, status=rule.status, reason=rule.message,
+            reason = rule.message if value is None else _named(data, calc, rule, subject_id, rule.message)
+            results.append(RuleResult(rule_id=rule.id, status=rule.status, reason=reason,
                                       next_step=f"Check {calc.label} and follow up."))
     return results
 

@@ -249,11 +249,13 @@ def test_a_hand_in_gives_the_teams_staff_member_a_review_to_do(client, anonymous
     added = [t for t in todos_for(session_factory, team["ownerId"]) if t.body == f"Review Team {team['name']}'s {req['name']}"]
     assert len(todos_for(session_factory, team["ownerId"])) == before + 1 and len(added) == 1
     assert "https://example.org/brief" in added[0].description and member in added[0].description
+    assert added[0].description.endswith(f"/admin/teams/{team_id}")
 
     # Handed in again while it's still open: the same to-do, with what came in since.
     anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id, "text": "Fixed a typo", "name": member})
     again = [t for t in todos_for(session_factory, team["ownerId"]) if t.body == added[0].body]
     assert len(again) == 1 and "Fixed a typo" in again[0].description and "Earlier" in again[0].description
+    assert again[0].description.count(f"/admin/teams/{team_id}") == 1
     # Nobody else is told.
     others = {t["ownerId"] for t in data["teams"]} - {team["ownerId"]}
     assert not any(t.body == added[0].body for o in others for t in todos_for(session_factory, o))
