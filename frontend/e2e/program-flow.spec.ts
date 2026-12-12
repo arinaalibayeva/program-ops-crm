@@ -12,6 +12,8 @@ test("Today ranks who needs you", async ({ page }) => {
   // Ember: late, nudged, still not sorted, so it's near the top with its next step.
   await expect(needs.getByText("Team Ember")).toBeVisible();
   await expect(needs.getByText(/still not sorted/).first()).toBeVisible();
+  // Each team says in a sentence who's struggling and why.
+  await expect(needs.getByText(/Behind on|is behind on|are behind on/).first()).toBeVisible();
 });
 
 test("a team hands in from its own page, with no account", async ({ page, browser }) => {

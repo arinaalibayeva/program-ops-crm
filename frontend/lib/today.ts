@@ -129,3 +129,61 @@ export function isMine(data: CohortData, g: Group, staffId: string | undefined):
   const teamId = currentTeamId(data, g.subjectId);
   return !!teamId && data.teams.find((t) => t.id === teamId)?.ownerId === staffId;
 }
+
+const GROUP_VERB: Record<FlagStatus, string> = { cant_meet: "Can no longer meet", late: "Behind on", at_risk: "At risk on" };
+const PERSON_VERB: Record<FlagStatus, [string, string]> = {
+  cant_meet: ["can no longer meet", "can no longer meet"],
+  late: ["is behind on", "are behind on"],
+  at_risk: ["is at risk on", "are at risk on"],
+};
+
+/** "A", "A and B", "A, B and C", "A, B and 3 more". */
+function listOf(items: string[], max = 3): string {
+  if (items.length <= 1) return items[0] ?? "";
+  if (items.length <= max) return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+  return `${items.slice(0, max - 1).join(", ")} and ${items.length - (max - 1)} more`;
+}
+
+function worstOf(problems: Problem[]): FlagStatus {
+  return problems.reduce<FlagStatus>((w, p) => (severity(p.status) > severity(w) ? p.status : w), "at_risk");
+}
+
+/**
+ * Who's struggling and why, in a sentence, for the top of a Today entry:
+ * "Behind on Project brief. Quentin and Dalia are behind on Attend 3 workshops."
+ * Warning rules say it in their own words ("No partner meeting in 2 weeks").
+ * The detail, with each reason and next step, stays underneath.
+ */
+export function summaryOf(data: CohortData, g: Group): string {
+  const sentences: string[] = [];
+  const own = g.problems.filter((p) => !p.person);
+  const members = g.problems.filter((p) => p.person);
+  const unique = (xs: (string | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))];
+  const requirementName = (id?: string) => data.requirements.find((r) => r.id === id)?.name;
+
+  for (const message of unique(
+    own.filter((p) => p.ruleId).map((p) => data.rules.find((r) => r.id === p.ruleId)?.message ?? p.reason),
+  )) {
+    sentences.push(message);
+  }
+  const owed = own.filter((p) => p.requirementId && !p.ruleId);
+  if (owed.length > 0) {
+    sentences.push(`${GROUP_VERB[worstOf(owed)]} ${listOf(unique(owed.map((p) => requirementName(p.requirementId) ?? p.reason)))}`);
+  }
+  for (const p of own.filter((p) => !p.requirementId && !p.ruleId)) sentences.push(p.reason);
+
+  if (members.length > 0) {
+    const people = unique(members.map((p) => p.person?.split(" ")[0]));
+    const owedByThem = unique(members.map((p) => requirementName(p.requirementId)));
+    const [one, many] = PERSON_VERB[worstOf(members)];
+    const verb = people.length === 1 ? one : many;
+    sentences.push(
+      owedByThem.length > 0
+        ? `${listOf(people)} ${verb} ${listOf(owedByThem, 2)}`
+        : `${listOf(people)} ${people.length === 1 ? "is" : "are"} falling behind`,
+    );
+  }
+  return unique(sentences)
+    .map((x) => x.charAt(0).toUpperCase() + x.slice(1).replace(/\.$/, "") + ".")
+    .join(" ");
+}
