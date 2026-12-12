@@ -64,8 +64,9 @@ def test_handing_in_completes_the_requirement_and_shows_on_the_timeline(client, 
     empty = anonymous.post(f"/api/p/{token}/submit", json={"requirementId": req_id})
     assert empty.status_code == 400
 
+    member = anonymous.get(f"/api/p/{token}").json()["members"][0]
     page = anonymous.post(f"/api/p/{token}/submit", json={
-        "requirementId": req_id, "url": "https://example.com/brief", "name": "Sam",
+        "requirementId": req_id, "url": "https://example.com/brief", "name": member,
     }).json()
     deadline = next(d for d in page["deadlines"] if d["requirementId"] == req_id)
     assert deadline["status"] == "met"

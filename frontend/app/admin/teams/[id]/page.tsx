@@ -9,6 +9,7 @@ import { OwnerSelect } from "@/components/owner-select";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { CopyLinkButton } from "@/components/copy-link-button";
+import { NewLinkButton } from "@/components/new-link-button";
 import { StatusCard } from "@/components/status-card";
 import { DeleteTeamButton, ManageMembersButton, RenameTeamButton } from "@/components/team-manage";
 import { Timeline } from "@/components/timeline";
@@ -26,7 +27,7 @@ export default function TeamPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const { data, teamStatuses, participantStatuses, setTeamOwner } = useCohort();
+  const { data, teamStatuses, participantStatuses, setTeamOwner, newPageLink } = useCohort();
   const { teamById, projectById, personFor } = usePeopleIndex();
 
   const team = teamById.get(id);
@@ -62,7 +63,15 @@ export default function TeamPage({
               />
             </label>
             {team.accessToken && (
-              <CopyLinkButton path={`/p/${team.accessToken}`} label="Copy team page link" />
+              <>
+                <CopyLinkButton path={`/p/${team.accessToken}`} label="Copy team page link" />
+                <NewLinkButton
+                  label="New link"
+                  title="Replace the team's page link?"
+                  description="The current link stops working right away for everyone on the team. Send them the new one."
+                  onConfirm={() => newPageLink("team", id)}
+                />
+              </>
             )}
             <RenameTeamButton team={team} />
             <DeleteTeamButton team={team} />

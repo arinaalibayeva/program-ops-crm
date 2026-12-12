@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { api } from "../../api";
 import type { Note } from "../../types";
 import { addDays } from "../../events";
-import { FOLLOW_UP_DAYS } from "../../reminders";
+import { followUpDays } from "../../reminders";
 import { newId } from "../ids";
 import type { Saving } from "../saving";
 import type { CohortContextValue } from "../types";
@@ -13,11 +13,11 @@ export function useNoteActions({ change, sync }: Saving) {
   const addNudge = useCallback<CohortContextValue["addNudge"]>((subjectId, requirementId, followUpOn) => {
     const id = newId("nudge");
     change((d) => {
-      const follow = followUpOn ?? addDays(d.today, FOLLOW_UP_DAYS);
-      // A new nudge about the same thing moves the open one's follow-up (as the backend does).
+      const follow = followUpOn ?? addDays(d.today, followUpDays(d));
+      // A new nudge about the same thing replaces the open one (as the backend does).
       const open = (d.nudges ?? []).map((n) =>
         n.subjectId === subjectId && n.requirementId === requirementId && !n.resolvedOn
-          ? { ...n, followUpOn: follow, outcome: undefined }
+          ? { ...n, resolvedOn: d.today, outcome: "replaced" as const }
           : n,
       );
       return { ...d, nudges: [...open, { id, subjectId, requirementId, sentOn: d.today, followUpOn: follow }] };

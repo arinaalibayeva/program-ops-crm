@@ -39,13 +39,21 @@ def program_cohort(session: Session, program_id: str) -> m.Cohort | None:
     ).first()
 
 
+def follow_up_days() -> int:
+    # Imported here: services.flow needs this module's helpers in turn.
+    from .services.flow import FOLLOW_UP_DAYS
+
+    return FOLLOW_UP_DAYS
+
+
 def organization_of(session: Session, cohort: m.Cohort) -> str:
     return session.get(m.Program, cohort.program_id).organization_id
 
 
-# Activity older than this stays in the database but isn't sent with the cohort.
-ACTIVITY_DAYS = 60
-ACTIVITY_LIMIT = 600
+# The whole cohort's history goes to timelines, newest first. A cohort with
+# more than this many entries sends its most recent ones; the rest stay in the
+# database.
+ACTIVITY_LIMIT = 3000
 
 
 def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
@@ -103,6 +111,7 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
             end_date=cohort.end_date,
         ),
         today=today,
+        nudge_follow_up_days=follow_up_days(),
         people=[s.Person(id=p.id, name=p.name, email=p.email) for p in people],
         enrollments=[
             s.Enrollment(
@@ -216,7 +225,7 @@ def build_snapshot(session: Session, cohort: m.Cohort) -> s.CohortData:
                        tone=a.tone, actor=a.actor, on=a.on)
             for a in session.scalars(
                 select(m.Activity)
-                .where(m.Activity.cohort_id == cohort.id, m.Activity.on >= today - dt.timedelta(days=ACTIVITY_DAYS))
+                .where(m.Activity.cohort_id == cohort.id)
                 .order_by(m.Activity.on.desc(), m.Activity.created_at.desc())
                 .limit(ACTIVITY_LIMIT)
             )

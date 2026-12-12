@@ -71,6 +71,29 @@ def set_attendance_taken(
     return saved(session, cohort)
 
 
+@admin.post("/api/participants/{enrollment_id}/new-link", response_model=s.CohortData, **api)
+def new_participant_link(
+    enrollment_id: str, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)
+):
+    """Replaces a participant's personal page link, say after it was shared by mistake."""
+    actions.new_link(session, cohort, "participant", enrollment_id)
+    return saved(session, cohort)
+
+
+@admin.post("/api/teams/{team_id}/new-link", response_model=s.CohortData, **api)
+def new_team_link(team_id: str, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    """Replaces a team's page link."""
+    actions.new_link(session, cohort, "team", team_id)
+    return saved(session, cohort)
+
+
+@admin.post("/api/events/{event_id}/new-code", response_model=s.CohortData, **api)
+def new_event_code(event_id: str, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
+    """Replaces an event's check-in code and link."""
+    actions.new_checkin_code(session, cohort, event_id)
+    return saved(session, cohort)
+
+
 @admin.post("/api/requirements", response_model=s.CohortData, **api)
 def add_requirement(
     body: s.RequirementIn, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)

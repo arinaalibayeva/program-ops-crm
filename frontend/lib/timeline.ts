@@ -98,14 +98,19 @@ function nudgeEntries(data: CohortData, subjectId: string): TimelineEntry[] {
         id: n.id,
         date: n.sentOn,
         title: `Nudged${what ? ` about ${what}` : ""}`,
-        detail: [n.sentBy, n.followUpOn && !n.resolvedOn ? `follow up ${n.followUpOn}` : undefined]
+        detail: [
+          n.sentBy,
+          n.followUpOn && !n.resolvedOn ? `follow up ${n.followUpOn}` : undefined,
+          n.outcome === "replaced" ? "replaced by a newer nudge" : undefined,
+        ]
           .filter(Boolean)
           .join(" · ") || undefined,
       };
     });
 }
 
-export function participantTimeline(data: CohortData, enrollmentId: string): TimelineEntry[] {
+/** `team` is the account's word for a team, like "Team" or "Squad". */
+export function participantTimeline(data: CohortData, enrollmentId: string, team = "Team"): TimelineEntry[] {
   const enrollment = data.enrollments.find((e) => e.id === enrollmentId);
   if (!enrollment) return [];
   const entries: TimelineEntry[] = [
@@ -119,11 +124,11 @@ export function participantTimeline(data: CohortData, enrollmentId: string): Tim
   if (enrollment.leftAt) entries.push({ id: "left", date: enrollment.leftAt, title: "Left the program" });
 
   for (const m of data.memberships.filter((x) => x.enrollmentId === enrollmentId)) {
-    const team = data.teams.find((t) => t.id === m.teamId);
+    const name = data.teams.find((t) => t.id === m.teamId)?.name;
     const href = `/admin/teams/${m.teamId}`;
-    entries.push({ id: `in-${m.teamId}-${m.startDate}`, date: m.startDate, title: `Joined Team ${team?.name}`, href });
+    entries.push({ id: `in-${m.teamId}-${m.startDate}`, date: m.startDate, title: `Joined ${team} ${name}`, href });
     if (m.endDate) {
-      entries.push({ id: `out-${m.teamId}-${m.endDate}`, date: m.endDate, title: `Left Team ${team?.name}`, href });
+      entries.push({ id: `out-${m.teamId}-${m.endDate}`, date: m.endDate, title: `Left ${team} ${name}`, href });
     }
   }
 
@@ -168,7 +173,7 @@ export function teamTimeline(data: CohortData, teamId: string): TimelineEntry[] 
   return newestFirst(entries);
 }
 
-export function partnerTimeline(data: CohortData, partner: PartnerSummary): TimelineEntry[] {
+export function partnerTimeline(data: CohortData, partner: PartnerSummary, teamWord = "Team"): TimelineEntry[] {
   return newestFirst([
     ...noteEntries(data, "partner", partner.id),
     ...activityEntries(data, partner.id),
@@ -176,7 +181,7 @@ export function partnerTimeline(data: CohortData, partner: PartnerSummary): Time
     ...partner.teams.flatMap((team) =>
       recordEntries(data, "team", team.id).map((entry) => ({
         ...entry,
-        detail: [`Team ${team.name}`, entry.detail].filter(Boolean).join(" · "),
+        detail: [`${teamWord} ${team.name}`, entry.detail].filter(Boolean).join(" · "),
       })),
     ),
     ...partnerEvents(data, partner.id).map((e) => ({

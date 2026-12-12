@@ -22,8 +22,12 @@ import {
 } from "@/lib/types";
 import {
   DescriptionField,
+  FieldCheckFields,
+  fieldCheckFrom,
+  fieldCheckParams,
   NumberField,
   RecordFilterFields,
+  type FieldCheck,
 } from "./requirement-fields";
 
 /** Changes a rule's name and settings. Its kind and who it applies to stay the same. */
@@ -50,6 +54,7 @@ function EditForm({ req, onDone }: { req: Requirement; onDone: () => void }) {
   const { data, updateRequirement } = useCohort();
   const [name, setName] = useState(req.name);
   const [params, setParams] = useState(req.params as Record<string, unknown>);
+  const [fieldCheck, setFieldCheck] = useState<FieldCheck>(() => fieldCheckFrom(req.params as Record<string, unknown>));
   const [error, setError] = useState<string>();
   const set = (patch: Record<string, unknown>) =>
     setParams((p) => ({ ...p, ...patch }));
@@ -57,9 +62,14 @@ function EditForm({ req, onDone }: { req: Requirement; onDone: () => void }) {
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return setError("Enter a name.");
-    const cleaned = { ...params };
+    let cleaned = { ...params };
     if (cleaned.description === "") delete cleaned.description;
     if (cleaned.filter === undefined) delete cleaned.filter;
+    if (req.type === "field_check") {
+      const made = fieldCheckParams(data, fieldCheck);
+      if ("error" in made) return setError(made.error);
+      cleaned = made.params;
+    }
     updateRequirement({
       ...req,
       name: name.trim(),
@@ -155,6 +165,14 @@ function EditForm({ req, onDone }: { req: Requirement; onDone: () => void }) {
             onChange={(v) => set({ description: v })}
           />
         </>
+      )}
+
+      {req.type === "field_check" && (
+        <FieldCheckFields
+          data={data}
+          value={fieldCheck}
+          onChange={(patch) => setFieldCheck((v) => ({ ...v, ...patch }))}
+        />
       )}
 
       {error && <p className="text-sm text-destructive">{error}</p>}

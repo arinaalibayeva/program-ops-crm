@@ -8,6 +8,7 @@
 import { createContext, useContext, useMemo } from "react";
 import type { SubjectStatus } from "../types";
 import { useEventActions } from "./actions/events";
+import { useLinkActions } from "./actions/links";
 import { useNoteActions } from "./actions/notes";
 import { usePeopleActions } from "./actions/people";
 import { useProgramActions } from "./actions/program";
@@ -63,6 +64,7 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
     ...usePeopleActions(saving),
     ...useEventActions(saving),
     ...useNoteActions(saving),
+    ...useLinkActions(saving),
     ...useTeamActions(saving),
     ...useProgramActions(saving),
     ...useRecordActions(saving),

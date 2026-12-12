@@ -28,6 +28,7 @@ import { LinkedRecords, TrackedNumbers } from "@/components/records/related";
 import { StatusBadge } from "@/components/status-badge";
 import { Timeline } from "@/components/timeline";
 import { partnerById, partnerMembers, partnerStatus, type PartnerSummary } from "@/lib/partners";
+import { useWorkspace } from "@/lib/workspace";
 import { useCohort } from "@/lib/store";
 import { partnerTimeline } from "@/lib/timeline";
 
@@ -38,11 +39,13 @@ export default function PartnerPage({
 }) {
   const { id } = use(params);
   const { data, teamStatuses, updatePartner } = useCohort();
+  const { terms } = useWorkspace();
+  const one = terms.partner.one.toLowerCase();
   const [editing, setEditing] = useState(false);
   const partner = partnerById(data, id);
 
   if (!partner)
-    return <p className="text-muted-foreground">Partner not found.</p>;
+    return <p className="text-muted-foreground">{terms.partner.one} not found.</p>;
 
   const members = partnerMembers(data, partner).length;
 
@@ -83,7 +86,7 @@ export default function PartnerPage({
               size="sm"
               onClick={() => setEditing(true)}
             >
-              <Pencil /> Edit partner
+              <Pencil /> Edit {one}
             </Button>
           </>
         }
@@ -98,7 +101,7 @@ export default function PartnerPage({
           ))}
           {partner.teams.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              No team is on this project yet.
+              No {terms.team.one.toLowerCase()} is on this project yet.
             </p>
           )}
           <Notes subjectType="partner" subjectId={partner.id} />
@@ -114,7 +117,7 @@ export default function PartnerPage({
             <TrackedNumbers key={team.id} on="team" id={team.id} />
           ))}
           <PartnerEventsCard partnerId={partner.id} />
-          <Timeline entries={partnerTimeline(data, partner)} />
+          <Timeline entries={partnerTimeline(data, partner, terms.team.one)} />
         </div>
       </div>
 
@@ -138,6 +141,7 @@ function EditPartnerDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { updatePartner } = useCohort();
+  const one = useWorkspace().terms.partner.one.toLowerCase();
   const [name, setName] = useState(partner.name);
   const [website, setWebsite] = useState(partner.website ?? "");
   const [description, setDescription] = useState(partner.description ?? "");
@@ -162,7 +166,7 @@ function EditPartnerDialog({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Edit partner</DialogTitle>
+            <DialogTitle>Edit {one}</DialogTitle>
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="partner-name">Name</Label>
@@ -194,7 +198,7 @@ function EditPartnerDialog({
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <Button type="submit">Save partner</Button>
+            <Button type="submit">Save {one}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

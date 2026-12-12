@@ -2,12 +2,13 @@
 
 // Step 2: what the list has, and where each of its columns goes.
 
-import { CalendarDays, Shapes, Upload, UsersRound } from "lucide-react";
+import { CalendarDays, Handshake, Shapes, Upload, UsersRound } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/native-select";
 import {
   EVENT_TARGETS,
   FIELD_TYPE_LABELS,
+  PARTNER_TARGETS,
   TEAM_TARGETS,
   type ImportKind,
   type ImportSheet,
@@ -23,6 +24,7 @@ export function KindPicker({ sheet, kind, onPick }: { sheet: ImportSheet; kind: 
     { kind: "participants", label: terms.participant.many, icon: UsersRound, color: IOS.orange },
     { kind: "teams", label: terms.team.many, icon: Shapes, color: IOS.indigo },
     { kind: "events", label: "Events", icon: CalendarDays, color: IOS.red },
+    { kind: "partners", label: terms.partner.many, icon: Handshake, color: IOS.green },
   ];
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
@@ -80,6 +82,15 @@ export function ColumnMatcher({
             ? terms.partner.one
             : t.label,
   }));
+  const partnerTargets = PARTNER_TARGETS.map((t) => ({
+    ...t,
+    label:
+      t.value === "owner"
+        ? terms.staff.one
+        : t.value === "team"
+          ? `${terms.team.one} (links its project)`
+          : t.label,
+  }));
   const examples = sheet.headers.map((_, i) =>
     [...new Set(sheet.rows.map((r) => r[i]?.trim()).filter(Boolean))].slice(0, 3),
   );
@@ -108,7 +119,7 @@ export function ColumnMatcher({
             </div>
             <NativeSelect aria-label={`Where “${header}” goes`} value={columns[i]} onChange={(e) => set(i, e.target.value)}>
               {kind !== "participants" &&
-                (kind === "teams" ? teamTargets : EVENT_TARGETS).map((t) => (
+                (kind === "teams" ? teamTargets : kind === "partners" ? partnerTargets : EVENT_TARGETS).map((t) => (
                   <option key={t.value} value={t.value}>
                     {t.label}
                   </option>

@@ -13,10 +13,12 @@ import {
   TeamSection,
 } from "@/components/participant-sections";
 import { CopyLinkButton } from "@/components/copy-link-button";
+import { NewLinkButton } from "@/components/new-link-button";
 import { PageHeader } from "@/components/page-header";
 import { SectionBoard, type BoardLayout } from "@/components/section-board";
 import { StatusBadge } from "@/components/status-badge";
 import { Timeline } from "@/components/timeline";
+import { useWorkspace } from "@/lib/workspace";
 import { useCohort } from "@/lib/store";
 import { activeFields } from "@/lib/fields";
 import {
@@ -74,7 +76,8 @@ export default function ParticipantPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const { data, updateParticipant } = useCohort();
+  const { data, updateParticipant, newPageLink } = useCohort();
+  const { terms } = useWorkspace();
   const [draft, setDraft] = useState<ParticipantDraft>();
   const [error, setError] = useState("");
   const [layout, setLayout] = useState(DEFAULT_LAYOUT);
@@ -196,7 +199,15 @@ export default function ParticipantPage({
           !draft && (
             <>
               {enrollment.accessToken && (
-                <CopyLinkButton path={`/p/${enrollment.accessToken}`} label="Copy their page link" />
+                <>
+                  <CopyLinkButton path={`/p/${enrollment.accessToken}`} label="Copy their page link" />
+                  <NewLinkButton
+                    label="New link"
+                    title="Replace their page link?"
+                    description="Their current link stops working right away. Send them the new one."
+                    onConfirm={() => newPageLink("participant", id)}
+                  />
+                </>
               )}
               <Button variant="outline" onClick={startEditing}>
                 <Pencil /> Edit participant
@@ -226,7 +237,7 @@ export default function ParticipantPage({
               );
             case "timeline":
               return (
-                <Timeline entries={participantTimeline(view, enrollment.id)} />
+                <Timeline entries={participantTimeline(view, enrollment.id, terms.team.one)} />
               );
             case "records":
               return <RecordsSection enrollmentId={enrollment.id} />;

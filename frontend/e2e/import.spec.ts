@@ -102,3 +102,29 @@ test("a schedule becomes events, with the date order switchable", async ({ page 
   await page.getByRole("link", { name: "See the calendar" }).click();
   await expect(page.getByText("Kickoff").first()).toBeVisible();
 });
+
+test("partners from a row-per-contact list, opened from the Partners page", async ({ page }) => {
+  await signUp(page, { organization: "Partner Import Org", email: uniqueEmail("partners"), template: "Fellowship" });
+  await open(page, "/admin/partners");
+  await page.getByRole("link", { name: "Import" }).first().click();
+  const csv = [
+    "Organization,Website,Stage,Contact name,Title,Email",
+    "River Trust,rivertrust.org,Signed,Ana Ruiz,Director,ana@rivertrust.org",
+    "River Trust,,,Ben Ode,Volunteer lead,ben@rivertrust.org",
+    "Hill Garden,hillgarden.org,lead,Cy Park,,cy@hillgarden.org",
+  ].join("\n");
+  await page.getByLabel("Choose a file").setInputFiles({ name: "partners.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+
+  // Read as partners: a row per contact, put together by organization.
+  await expect(page.getByRole("radio", { name: "Partners" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByLabel("Where “Contact name” goes")).toHaveValue("contact_name");
+  await expect(page.getByText("New contacts: Ana Ruiz, Ben Ode")).toBeVisible();
+  await page.getByRole("button", { name: "Import 2 partners" }).click();
+  await expect(page.getByText("2 added, 0 updated.")).toBeVisible();
+  await page.getByRole("link", { name: "See your partners" }).click();
+
+  await page.locator("tbody tr").filter({ hasText: "River Trust" }).click();
+  const panel = page.getByRole("complementary", { name: "River Trust" });
+  await expect(panel.getByText("Ana Ruiz")).toBeVisible();
+  await expect(panel.getByText("Ben Ode")).toBeVisible();
+});

@@ -19,6 +19,7 @@ import { activeMembers, inProgramOn } from "@/lib/requirements";
 import { staffName } from "@/lib/staff";
 import { useCohort } from "@/lib/store";
 import type { CohortData, Requirement } from "@/lib/types";
+import { useWorkspace } from "@/lib/workspace";
 import { EditRequirementDialog } from "./edit-requirement-dialog";
 import { CHIP, LABEL, Pill } from "./status-styles";
 
@@ -65,6 +66,7 @@ export function RuleDetail({
 }) {
   const router = useRouter();
   const { deleteRequirement, toggleCompletion, addNudge } = useCohort();
+  const { terms } = useWorkspace();
   // When each person or team was last reminded about this rule.
   const lastNudge = new Map<string, string>();
   for (const n of data.nudges ?? []) {
@@ -82,7 +84,7 @@ export function RuleDetail({
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-lg font-semibold">{req.name}</h2>
           <span className="text-xs">
-            {req.scope === "participant" ? "Participant rule" : "Team rule"}
+            {(req.scope === "participant" ? terms.participant.one : terms.team.one) + " rule"}
           </span>
         </div>
         <div className="flex items-center gap-1.5">

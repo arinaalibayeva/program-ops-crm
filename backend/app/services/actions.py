@@ -93,9 +93,29 @@ def set_attendance_taken(session: Session, cohort: m.Cohort, event_id: str, take
     _event(session, cohort, event_id).attendance_taken = taken
 
 
+def new_link(session: Session, cohort: m.Cohort, kind: str, subject_id: str) -> None:
+    """A new private link for a participant's or team's own page; the old one stops working."""
+    from . import flow
+
+    subject = _enrollment(session, cohort, subject_id) if kind == "participant" else _team(session, cohort, subject_id)
+    subject.access_token = flow.token()
+
+
+def new_checkin_code(session: Session, cohort: m.Cohort, event_id: str) -> None:
+    """A new check-in code and link for an event; the old ones stop working."""
+    from . import flow
+
+    event = _event(session, cohort, event_id)
+    if event.category == "deadline":
+        raise bad_request("Deadlines don't take check-ins, so they have no code.")
+    event.checkin_code = flow.checkin_code(session)
+    event.checkin_token = f"chk-{secrets.token_urlsafe(9)}"
+
+
 def checkin_event(session: Session, token: str) -> m.Event:
     event = session.scalars(select(m.Event).where(m.Event.checkin_token == token)).first()
-    if event is None:
+    # A deadline is a date, not a gathering, so there's nothing to check in to.
+    if event is None or event.category == "deadline":
         raise not_found("Check-in link")
     return event
 
@@ -312,7 +332,8 @@ def add_nudge(session: Session, cohort: m.Cohort, body: s.NudgeIn, sent_by: str,
     follow_up = body.follow_up_on or default_follow_up(today)
     if follow_up < today:
         raise bad_request("Choose a follow-up date from today on.")
-    # A new nudge about the same thing replaces the open one, so it's followed up once.
+    # A new nudge about the same thing replaces the open one, so only the new
+    # one is followed up. The old one stays on the timeline as sent.
     for old in session.scalars(
         select(m.Nudge).where(
             m.Nudge.cohort_id == cohort.id, m.Nudge.subject_id == body.subject_id,
@@ -320,8 +341,7 @@ def add_nudge(session: Session, cohort: m.Cohort, body: s.NudgeIn, sent_by: str,
             m.Nudge.resolved_on.is_(None),
         )
     ):
-        old.follow_up_on = follow_up
-        old.outcome = None
+        old.resolved_on, old.outcome = today, "replaced"
     session.add(
         m.Nudge(
             id=given_id(session, m.Nudge, body.id, "nudge"), cohort_id=cohort.id,

@@ -69,6 +69,10 @@ export interface CohortContextValue {
   setExemption: (requirementId: string, subjectId: string, reason: string | undefined, until?: string) => void;
   /** Says attendance for an event is complete: everyone not marked was absent. */
   setAttendanceTaken: (eventId: string, taken: boolean) => void;
+  /** A new private page link for a participant or team; the old one stops working. */
+  newPageLink: (kind: "participant" | "team", id: string) => void;
+  /** A new check-in code and link for an event; the old ones stop working. */
+  newCheckinCode: (eventId: string) => void;
   updateParticipant: (enrollmentId: string, draft: ParticipantDraft) => void;
   /** Resolves to how many people were added (people already enrolled are skipped). */
   addParticipants: (rows: NewParticipant[]) => Promise<number>;

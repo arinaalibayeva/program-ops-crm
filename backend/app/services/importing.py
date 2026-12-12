@@ -1,6 +1,6 @@
-"""Bringing in the lists programs already keep: participants, teams or events.
+"""Bringing in the lists programs already keep: participants, teams, events or partners.
 
-Each kind has its own importer (import_people, import_teams, import_events)
+Each kind has its own importer (import_people, import_teams, import_events, import_partners)
 that guesses where columns go, plans what will happen row by row, and saves
 it. preview() and run() share the plan, so what the preview shows is what
 happens. Things already here are updated rather than added twice, so the same
@@ -14,12 +14,13 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from .. import schemas as s
-from . import import_events, import_people, import_teams
+from . import import_events, import_partners, import_people, import_teams
 from .actions import bad_request, new_id
 from .import_values import Plan, fields_of, setup_of
 from .spreadsheets import Sheet
 
-IMPORTERS = {"participants": import_people, "teams": import_teams, "events": import_events}
+IMPORTERS = {"participants": import_people, "teams": import_teams, "events": import_events,
+             "partners": import_partners}
 
 
 def guesses(session: Session, cohort: m.Cohort, sheet: Sheet) -> tuple[dict[str, list[str]], str]:
@@ -28,10 +29,16 @@ def guesses(session: Session, cohort: m.Cohort, sheet: Sheet) -> tuple[dict[str,
     found = {kind: importer.guess(session, cohort, sheet) for kind, importer in IMPORTERS.items()}
     if not setup.features.teams:
         found.pop("teams")
+    if not setup.features.partners:
+        found.pop("partners")
     people, events = set(found["participants"]), set(found["events"])
     teams = set(found.get("teams", []))
     if {"title", "date"} <= events and "email" not in people:
         kind = "events"
+    elif "partners" in found and import_partners.looks_like_partners(
+        session, cohort, sheet, found["partners"], team_list={"team_name", "member"} <= teams
+    ):
+        kind = "partners"
     elif "email" in people or {"name", "first_name", "last_name"} & people:
         kind = "participants"
     elif "team_name" in teams:
@@ -46,6 +53,8 @@ def _plan(session: Session, cohort: m.Cohort, body: s.ImportRequest) -> Plan:
         raise bad_request("Choose where each column goes.")
     if body.kind == "teams" and not setup_of(session, cohort).features.teams:
         raise bad_request("Teams are turned off for this workspace.")
+    if body.kind == "partners" and not setup_of(session, cohort).features.partners:
+        raise bad_request("Partners are turned off for this workspace.")
     return IMPORTERS[body.kind].plan(session, cohort, body)
 
 

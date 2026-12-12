@@ -468,7 +468,8 @@ export interface Nudge {
   followUpOn?: ISODate;
   resolvedOn?: ISODate;
   /** Resolved once the problem's gone; escalated when the follow-up date passed first. */
-  outcome?: "resolved" | "escalated";
+  /** resolved: sorted. escalated: past its follow-up date. replaced: a newer nudge took over. */
+  outcome?: "resolved" | "escalated" | "replaced";
 }
 
 export interface CohortData {
@@ -479,6 +480,8 @@ export interface CohortData {
   program: Program;
   cohort: Cohort;
   today: ISODate;
+  /** Days a nudge waits before it's checked, unless given its own date (backend services/flow.py). */
+  nudgeFollowUpDays?: number;
   /** Set for the demo organization, whose sample data can be reloaded. */
   demo?: boolean;
   people: Person[];

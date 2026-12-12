@@ -335,7 +335,9 @@ class Nudge(CamelModel):
     sent_on: dt.date
     follow_up_on: dt.date | None = None
     resolved_on: dt.date | None = None
-    outcome: Literal["resolved", "escalated"] | None = None
+    # resolved: sorted. escalated: still open past its follow-up date.
+    # replaced: a newer nudge about the same thing took over.
+    outcome: Literal["resolved", "escalated", "replaced"] | None = None
 
 
 class NudgeIn(CamelModel):
@@ -553,6 +555,8 @@ class CohortData(CamelModel):
     program: Program
     cohort: Cohort
     today: dt.date
+    # Days a nudge waits before it's checked, unless given its own date (services/flow.py).
+    nudge_follow_up_days: int | None = None
     # Set only for the demo organization, whose sample data can be reloaded.
     demo: bool | None = None
     # Every status, worked out on the server. Left out of the sample file and exports.
@@ -839,6 +843,8 @@ class PersonalPage(CamelModel):
     issues: list[Flag]
     deadlines: list[PersonalDeadline]
     events: list[PersonalEvent]
+    # A newer cohort has replaced this one: the page is only for looking back.
+    ended: bool = False
 
 
 class PersonalSubmit(CamelModel):
@@ -1052,7 +1058,7 @@ class SignupRequest(CamelModel):
 # ---- Importing ----
 
 
-ImportKind = Literal["participants", "teams", "events"]
+ImportKind = Literal["participants", "teams", "events", "partners"]
 
 
 class ImportSheet(CamelModel):

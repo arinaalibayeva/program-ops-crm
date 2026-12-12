@@ -152,8 +152,10 @@ export default function ParticipantsPage() {
 
   // With a profile open there's only room for the columns that identify someone.
   const narrow = openId ? "xl:max-[110rem]:hidden" : undefined;
+  // The first field column (a role, a year…) helps tell people apart, so it
+  // stays a little longer than the rest.
   const narrowField = (id: string) =>
-    id !== "field-role" ? narrow : openId ? "xl:max-[90rem]:hidden" : undefined;
+    id !== columns[0]?.id ? narrow : openId ? "xl:max-[90rem]:hidden" : undefined;
 
   return (
     // Full width like every other page; on wide screens it narrows when a

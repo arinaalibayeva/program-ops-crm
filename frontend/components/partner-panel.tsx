@@ -16,6 +16,7 @@ import {
 import { StatusBadge } from "@/components/status-badge";
 import { Timeline } from "@/components/timeline";
 import { partnerById, partnerMembers, partnerStatus } from "@/lib/partners";
+import { useWorkspace } from "@/lib/workspace";
 import { useCohort } from "@/lib/store";
 import { partnerTimeline } from "@/lib/timeline";
 
@@ -28,6 +29,7 @@ const iconButton =
  */
 export function PartnerPanel({ partnerId, onClose }: { partnerId: string; onClose: () => void }) {
   const { data, teamStatuses, updatePartner } = useCohort();
+  const { terms } = useWorkspace();
   const panel = useRef<HTMLElement>(null);
   const partner = partnerById(data, partnerId);
 
@@ -98,7 +100,7 @@ export function PartnerPanel({ partnerId, onClose }: { partnerId: string; onClos
         ))}
         <PartnerEventsCard partnerId={partnerId} />
         <Notes subjectType="partner" subjectId={partnerId} />
-        <Timeline entries={partnerTimeline(data, partner)} />
+        <Timeline entries={partnerTimeline(data, partner, terms.team.one)} />
       </div>
     </aside>
   );

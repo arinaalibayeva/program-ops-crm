@@ -13,6 +13,7 @@ import {
 } from "@/components/participant-sections";
 import { StatusBadge } from "@/components/status-badge";
 import { Timeline } from "@/components/timeline";
+import { useWorkspace } from "@/lib/workspace";
 import { useCohort, usePeopleIndex } from "@/lib/store";
 import { participantTimeline } from "@/lib/timeline";
 
@@ -25,6 +26,7 @@ const iconButton =
  */
 export function ParticipantPanel({ enrollmentId, onClose }: { enrollmentId: string; onClose: () => void }) {
   const { data, participantStatuses } = useCohort();
+  const { terms } = useWorkspace();
   const { enrollmentById, personFor } = usePeopleIndex();
   const panel = useRef<HTMLElement>(null);
   const enrollment = enrollmentById.get(enrollmentId);
@@ -91,7 +93,7 @@ export function ParticipantPanel({ enrollmentId, onClose }: { enrollmentId: stri
         <Notes subjectType="participant" subjectId={enrollmentId} />
         <AttendanceSection {...section} />
         <RecordsSection enrollmentId={enrollmentId} />
-        <Timeline entries={participantTimeline(data, enrollmentId)} />
+        <Timeline entries={participantTimeline(data, enrollmentId, terms.team.one)} />
       </div>
     </aside>
   );

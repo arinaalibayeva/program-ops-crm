@@ -1,15 +1,19 @@
 """Carrying actions forward, so nothing is a dead end.
 
-* Every participant and team gets a personal page link, and every event a
-  short check-in code, as soon as they exist.
+* Every participant and team gets a personal page link, and every event
+  except a deadline a short check-in code, as soon as they exist.
 * A status that changes is written to the activity log once, which is what
-  timelines and "since yesterday" read.
+  timelines read.
 * A nudge waits for its follow-up date. When the problem it was about is
   gone, it's closed as resolved; when the date passes first, it's marked
-  escalated, which moves it up the Today list.
+  escalated, which moves it up the Today list. A partner has no status, so a
+  nudge to a partner counts as sorted once there's contact after it: a note
+  about the partner or one of its events.
 
 sweep() does all of this. It runs when the cohort is opened and after every
-saved change, and only writes when something actually changed.
+saved change, and only writes when something actually changed. Callers hold
+a lock on the cohort while it runs (see deps.py), so two people opening the
+program at once don't both write the same thing.
 """
 
 import datetime as dt
@@ -68,7 +72,10 @@ def ensure_links(session: Session, cohort: m.Cohort) -> bool:
     for t in session.scalars(select(m.Team).where(m.Team.cohort_id == cohort.id, m.Team.access_token.is_(None))):
         t.access_token = token()
         changed = True
-    for ev in session.scalars(select(m.Event).where(m.Event.cohort_id == cohort.id, m.Event.checkin_code.is_(None))):
+    # Deadlines take no check-ins, so they need no code.
+    for ev in session.scalars(select(m.Event).where(
+        m.Event.cohort_id == cohort.id, m.Event.checkin_code.is_(None), m.Event.category != "deadline",
+    )):
         ev.checkin_code = checkin_code(session)
         changed = True
     return changed
@@ -121,6 +128,26 @@ def _note_status_changes(session: Session, cohort: m.Cohort, data: s.CohortData)
     return changed
 
 
+def _partner_heard_from(session: Session, cohort: m.Cohort, partner_id: str, after: dt.date, today: dt.date) -> bool:
+    """Contact with a partner after the day of a nudge: a note about it, or one of
+    its events held since. Notes count by their day where the program runs, the
+    same way the nudge was dated."""
+    from ..clock import day_of
+
+    for written in session.scalars(
+        select(m.Note.created_at).where(m.Note.subject_type == "partner", m.Note.subject_id == partner_id)
+    ):
+        if day_of(session, cohort, written) > after:
+            return True
+    event = session.scalars(
+        select(m.Event.id).where(
+            m.Event.cohort_id == cohort.id, m.Event.partner_id == partner_id,
+            m.Event.date > after, m.Event.date <= today,
+        )
+    ).first()
+    return event is not None
+
+
 def _follow_up_nudges(session: Session, cohort: m.Cohort, data: s.CohortData) -> bool:
     statuses = data.statuses
     if statuses is None:
@@ -135,7 +162,9 @@ def _follow_up_nudges(session: Session, cohort: m.Cohort, data: s.CohortData) ->
         )
         status = statuses.participants.get(nudge.subject_id) or statuses.teams.get(nudge.subject_id)
         ok: bool | None = None
-        if status is not None:
+        if kind == "partner":
+            ok = _partner_heard_from(session, cohort, nudge.subject_id, nudge.sent_on, data.today)
+        elif status is not None:
             ok = (
                 _requirement_ok(status, nudge.requirement_id)
                 if nudge.requirement_id

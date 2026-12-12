@@ -12,6 +12,8 @@ test("Today ranks who needs you", async ({ page }) => {
   // Ember: late, nudged, still not sorted, so it's near the top with its next step.
   await expect(needs.getByText("Team Ember")).toBeVisible();
   await expect(needs.getByText(/still not sorted/).first()).toBeVisible();
+  // Each team says in a sentence who's struggling and why.
+  await expect(needs.getByText(/Behind on|is behind on|are behind on/).first()).toBeVisible();
 });
 
 test("a team hands in from its own page, with no account", async ({ page, browser }) => {
@@ -29,7 +31,8 @@ test("a team hands in from its own page, with no account", async ({ page, browse
   const plan = own.getByRole("listitem").filter({ hasText: "User research plan" });
   await plan.getByRole("button", { name: "Hand it in" }).click();
   await plan.getByLabel("Link").fill("https://docs.example.org/tide-plan");
-  await plan.getByLabel("Your name").fill("Sam");
+  // Only someone on the team can hand in: the first member on the list.
+  await plan.getByLabel("Your name").selectOption({ index: 1 });
   await plan.getByRole("button", { name: "Hand in" }).click();
   await expect(own.getByRole("link", { name: "What you handed in" })).toBeVisible();
   await guest.close();
@@ -52,4 +55,62 @@ test("a partner opens beside the list, like a participant", async ({ page }) => 
   await expect(panel.getByText("Last contact")).toBeVisible();
   await panel.getByRole("button", { name: "Close" }).click();
   await expect(panel).toHaveCount(0);
+});
+
+test("problems across the program show on Requirements", async ({ page }) => {
+  await open(page, "/signup");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/requirements");
+  const across = page.getByRole("heading", { name: "Across the program" }).locator("..");
+  // Nobody took attendance at the grader introductions yet.
+  const row = across.getByRole("listitem").filter({ hasText: "Faculty grader introductions" });
+  await expect(row).toBeVisible();
+  await row.getByRole("button", { name: "Mark taken" }).click();
+  await expect(row).toHaveCount(0);
+  // The demo is shared by every test: put the sample back.
+  expect((await page.request.post("/api/reset")).ok()).toBe(true);
+});
+
+test("a field rule can be changed after it's made", async ({ page }) => {
+  await open(page, "/signup");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/requirements?rule=req-deposit");
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Field").selectOption({ label: "Location" });
+  await dialog.getByLabel("If not, flag as").selectOption("late");
+  await dialog.getByLabel("Reason shown").fill("No location yet");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toHaveCount(0);
+  // Saved in the background: wait for the backend to have it.
+  await expect.poll(async () => {
+    const data = await (await page.request.get("/api/cohort")).json();
+    return data.requirements.find((r: { id: string }) => r.id === "req-deposit").params;
+  }).toEqual({ fieldId: "field-location", check: "filled", status: "late", message: "No location yet" });
+  expect((await page.request.post("/api/reset")).ok()).toBe(true);
+});
+
+test("a shared link can be replaced, and the old one stops working", async ({ page, browser }) => {
+  await open(page, "/signup");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  const before = await (await page.request.get("/api/cohort")).json();
+  const team = before.teams.find((t: { name: string }) => t.name === "Willow");
+
+  await open(page, `/admin/teams/${team.id}`);
+  await page.getByRole("button", { name: "New link" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Replace it" }).click();
+  await expect.poll(async () => {
+    const after = await (await page.request.get("/api/cohort")).json();
+    return after.teams.find((t: { id: string }) => t.id === team.id).accessToken;
+  }).not.toBe(team.accessToken);
+
+  const guest = await browser.newContext();
+  const old = await guest.newPage();
+  await old.goto(`/p/${team.accessToken}`);
+  await expect(old.getByRole("heading", { name: "Team Willow" })).toHaveCount(0);
+  await guest.close();
+  expect((await page.request.post("/api/reset")).ok()).toBe(true);
 });

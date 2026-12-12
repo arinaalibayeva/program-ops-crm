@@ -13,7 +13,7 @@ import { activeMembers } from "@/lib/requirements";
 import { staffName } from "@/lib/staff";
 import { useCohort } from "@/lib/store";
 import { useProfile } from "@/lib/profile";
-import { isMine, rankedGroups, type Problem } from "@/lib/today";
+import { isMine, rankedGroups, summaryOf, type Problem } from "@/lib/today";
 import { lower, useWorkspace } from "@/lib/workspace";
 import { Pill } from "@/components/requirements/status-styles";
 import type { FlagStatus } from "@/lib/types";
@@ -97,7 +97,9 @@ export function Attention({ className }: { className?: string }) {
         )
       )}
       <ol className="space-y-2">
-        {shown.map(({ id, title, href, ownerId, problems, trend }, i) => (
+        {shown.map((g, i) => {
+          const { id, title, href, ownerId, problems, trend } = g;
+          return (
           <li key={id} className="rounded-xl bg-muted px-3 py-2.5">
             <div className="flex items-baseline justify-between gap-2">
               <Link href={href} className="text-sm font-semibold hover:underline">
@@ -120,6 +122,8 @@ export function Attention({ className }: { className?: string }) {
                 {ownerId && !mine ? staffName(data, ownerId).split(" ")[0] : ""}
               </span>
             </div>
+            {/* Who's struggling and why, in a sentence; each reason and next step is below. */}
+            <p className="mt-0.5 text-[13px] font-medium">{summaryOf(data, g)}</p>
             <ul className="mt-1.5 space-y-2">
               {problems.slice(0, REASONS).map((p) => {
                 const req = data.requirements.find((r) => r.id === p.requirementId);
@@ -183,7 +187,8 @@ export function Attention({ className }: { className?: string }) {
               )}
             </ul>
           </li>
-        ))}
+          );
+        })}
       </ol>
       {groups.length > SHOWN && (
         <button

@@ -5,6 +5,7 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { NewRequirementDialog } from "@/components/requirements/new-requirement-dialog";
+import { ProgramIssues } from "@/components/requirements/program-issues";
 import { RuleDetail } from "@/components/requirements/rule-detail";
 import { RuleList } from "@/components/requirements/rule-list";
 import { SideCards } from "@/components/requirements/side-cards";
@@ -133,6 +134,13 @@ export default function RequirementsPage() {
             <NewRequirementDialog />
           </>
         }
+      />
+
+      <ProgramIssues
+        onOpenRule={(id) => {
+          setFilter("all");
+          setPicked(id);
+        }}
       />
 
       {/*

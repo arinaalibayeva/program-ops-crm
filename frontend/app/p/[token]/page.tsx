@@ -2,6 +2,7 @@
 
 import { use, useCallback, useEffect, useState } from "react";
 import { Check, Clock, MapPin } from "lucide-react";
+import { NativeSelect } from "@/components/native-select";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -55,6 +56,8 @@ interface Page {
   issues: Flag[];
   deadlines: Deadline[];
   events: PersonalEvent[];
+  /** A newer cohort has replaced this one: only for looking back. */
+  ended?: boolean;
 }
 
 export default function PersonalPage({ params }: { params: Promise<{ token: string }> }) {
@@ -95,6 +98,13 @@ export default function PersonalPage({ params }: { params: Promise<{ token: stri
             : page.team && `${page.terms.team.one} ${page.team}`}
         </p>
       </header>
+
+      {page.ended && (
+        <p className="rounded-xl bg-muted px-4 py-3 text-sm">
+          {page.program || "This program"} has ended. You can still look back here, but there&apos;s nothing more to
+          hand in or check in to.
+        </p>
+      )}
 
       <Card className="gap-2 rounded-2xl px-5">
         <div className="flex items-center justify-between gap-2">
@@ -322,7 +332,20 @@ function DeadlineRow({
             {page.kind === "team" && (
               <div className="space-y-1">
                 <Label htmlFor={`name-${d.requirementId}`}>Your name</Label>
-                <Input id={`name-${d.requirementId}`} value={name} onChange={(e) => setName(e.target.value)} />
+                {/* Only someone on the team can hand in for it; staff see who. */}
+                <NativeSelect
+                  id={`name-${d.requirementId}`}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full"
+                >
+                  <option value="">Choose…</option>
+                  {page.members.map((m, i) => (
+                    <option key={`${m}-${i}`} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </NativeSelect>
               </div>
             )}
             {error && <p className="text-sm text-bad-ink">{error}</p>}
