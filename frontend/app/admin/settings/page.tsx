@@ -39,16 +39,14 @@ export default function SettingsPage() {
   };
   return (
     <div className="max-w-2xl">
-      <PageHeader
-        title="Program settings"
-        description={
-          viewing
+      <PageHeader title="Program Settings" />
+      {!canEdit && (
+        <p className="mb-5 rounded-xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
+          {viewing
             ? "You're looking at a past cohort, so these can't be changed."
-            : canEdit
-              ? "Names, dates, time zone and how your workspace looks."
-              : "Only a manager can change these. Ask one if something needs updating."
-        }
-      />
+            : "Only a manager can change these. Ask one if something needs updating."}
+        </p>
+      )}
       {/* Keyed by cohort, so starting the next one resets the form to its values. */}
       <SettingsForm key={data.cohort.id} saved={saved} canEdit={canEdit} />
       <div className="mt-5 space-y-5">

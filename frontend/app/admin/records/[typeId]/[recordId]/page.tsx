@@ -50,7 +50,7 @@ export default function RecordPage({
       </Link>
       <PageHeader
         title={recordTitle(data, record)}
-        description={`${type.singular} · added ${formatDateTime(record.createdAt)}${
+        detail={`${type.singular} · added ${formatDateTime(record.createdAt)}${
           record.updatedAt
             ? ` · edited ${formatDateTime(record.updatedAt)}`
             : ""

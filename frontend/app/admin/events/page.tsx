@@ -80,7 +80,7 @@ export default function EventsPage() {
     <>
       <PageHeader
         title="Calendar"
-        description={timesAreIn(data.organization?.timezone)}
+        detail={timesAreIn(data.organization?.timezone)}
         actions={
           <>
             <div

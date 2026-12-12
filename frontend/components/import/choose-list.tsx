@@ -109,7 +109,7 @@ export function PasteBox({ disabled, onRead }: { disabled: boolean; onRead: (tex
           }
         }}
         rows={8}
-        placeholder={"Select the table, including its header row, copy it, and paste it here.\n\nName\tEmail\tTeam\nAda Lovelace\tada@example.edu\tHarbor"}
+        placeholder={"Select the table, with its header row if it has one, copy it, and paste it here.\n\nName\tEmail\tTeam\nAda Lovelace\tada@example.edu\tHarbor"}
         className="w-full rounded-2xl border bg-background px-4 py-3 font-mono text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       <Button disabled={disabled || !text.trim()} onClick={() => onRead(text)}>

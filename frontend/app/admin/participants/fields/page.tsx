@@ -63,7 +63,7 @@ export default function FieldsPage() {
       >
         <ArrowLeft className="size-4" /> Participants
       </Link>
-      <PageHeader title="Participant fields" actions={<FieldDialog />} />
+      <PageHeader title="Participant Fields" actions={<FieldDialog />} />
 
       <Card className="mb-6 py-0">
         <CardContent className="px-0">

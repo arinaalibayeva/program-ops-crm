@@ -517,6 +517,9 @@ class ImportSource(Base):
     columns: Mapped[dict] = mapped_column(JSON, default=dict)
     # How its date columns write dates, by header: "mdy" or "dmy".
     date_orders: Mapped[dict | None] = mapped_column(JSON)
+    # How it was read, if not the automatic way: {"header": "no", "fill": false}.
+    # See spreadsheets.ReadOptions; syncing reads it the same way.
+    read_options: Mapped[dict | None] = mapped_column(JSON)
     created_by: Mapped[str | None]
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
     last_synced_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))

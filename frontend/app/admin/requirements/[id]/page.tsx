@@ -78,7 +78,7 @@ function RequirementDetail({ requirement: req }: { requirement: Requirement }) {
     <>
       <PageHeader
         title={req.name}
-        description={describeRequirement(req, data)}
+        detail={describeRequirement(req, data)}
         actions={
           req.type === "record_by" && (
             <Link
@@ -153,7 +153,7 @@ function RuleDetail({ rule }: { rule: Rule }) {
     <>
       <PageHeader
         title={rule.message}
-        description={`${describeRule(rule, calc)}${calc ? ` · ${targetName(data, calc.on)}` : ""}`}
+        detail={`${describeRule(rule, calc)}${calc ? ` · ${targetName(data, calc.on)}` : ""}`}
         actions={
           calc && (
             <Link

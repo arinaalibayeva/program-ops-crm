@@ -2,6 +2,8 @@
 
 import datetime as dt
 
+from typing import Literal
+
 from fastapi import APIRouter, Body, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -26,25 +28,31 @@ def _sheets(session: Session, cohort: m.Cohort, sheets: list[spreadsheets.Sheet]
     read = []
     for t in sheets:
         found, kind = importing.guesses(session, cohort, t)
-        read.append(s.ImportSheet(name=t.name, headers=t.headers, rows=t.rows, guesses=found, kind=kind))
+        read.append(s.ImportSheet(name=t.name, headers=t.headers, rows=t.rows, guesses=found, kind=kind,
+                                  has_header=t.has_header, filled=t.filled))
     return s.ImportRead(sheets=read)
 
 
 @admin.post("/api/import/read", response_model=s.ImportRead, **api)
 def read_import_file(
     name: str = Query(max_length=300),
+    header: Literal["auto", "yes", "no"] = "auto",
+    fill: bool = True,
     data: bytes = Body(b"", media_type="application/octet-stream"),
     session: Session = Depends(get_session),
     cohort: m.Cohort = Depends(cohort_dep),
 ):
     """Any table file (CSV, Excel, JSON, pasted text) as rows, with a guess at
-    where each column goes. Nothing is saved."""
-    return _sheets(session, cohort, spreadsheets.read_file(name, data))
+    where each column goes. Nothing is saved. header and fill change how it's
+    read when the automatic way got it wrong (spreadsheets.ReadOptions)."""
+    options = spreadsheets.ReadOptions(header=header, fill=fill)
+    return _sheets(session, cohort, spreadsheets.read_file(name, data, options))
 
 
 @admin.post("/api/import/sheet", response_model=s.ImportRead, **api)
 def read_google_sheet(body: s.SheetLink, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
-    return _sheets(session, cohort, [spreadsheets.read_google_sheet(body.url)])
+    options = spreadsheets.ReadOptions(header=body.read.header, fill=body.read.fill)
+    return _sheets(session, cohort, [spreadsheets.read_google_sheet(body.url, options)])
 
 
 @admin.post("/api/import/preview", response_model=s.ImportPreview, **api)
@@ -85,7 +93,7 @@ def list_import_sources(session: Session = Depends(get_session), cohort: m.Cohor
 def sync_import_source(source_id: str, session: Session = Depends(get_session), cohort: m.Cohort = Depends(cohort_dep)):
     """Imports the sheet again: new people are added and changed details updated."""
     source = importing.own_source(session, cohort, source_id)
-    sheet = spreadsheets.read_google_sheet(source.url)
+    sheet = spreadsheets.read_google_sheet(source.url, spreadsheets.ReadOptions.of(source.read_options))
     request, unseen = importing.sync_request(session, cohort, source, sheet)
     counts, _, _ = importing.run(session, cohort, request, cohort_today(session, cohort))
     source.last_synced_at = dt.datetime.now(dt.timezone.utc)

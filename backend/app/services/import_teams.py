@@ -8,6 +8,7 @@ a list of who's in which team is enough to start.
 """
 
 import datetime as dt
+import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -54,6 +55,11 @@ def guess(session: Session, cohort: m.Cohort, sheet: Sheet) -> list[str]:
                 columns[i] = target
                 taken.add(target)
                 break
+    # Numbered member columns, like "Member 1", "Member 2", "Student 3", are all members.
+    for i, header in enumerate(sheet.headers):
+        h = re.sub(r"\s*#?\s*\d+$", "", _plain(header))
+        if columns[i] == "skip" and h != _plain(header) and h in words["member"]:
+            columns[i] = "member"
     # Without a team column, the project names the team.
     if "team_name" not in taken and "project" in taken:
         columns = ["team_name" if c == "project" else c for c in columns]

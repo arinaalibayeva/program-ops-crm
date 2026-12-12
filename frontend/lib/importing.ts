@@ -14,7 +14,19 @@ export interface ImportSheet {
   guesses: Partial<Record<ImportKind, string[]>>;
   /** The kind of list this most likely is. */
   kind: ImportKind;
+  /** False when the first row was data, so the headers were made up from what's in each column. */
+  hasHeader?: boolean;
+  /** Columns filled in from a group's first row, like a team written once for all its members. */
+  filled?: string[];
 }
+
+/** How to read a table, when the automatic way got it wrong. */
+export interface ReadChoice {
+  header: "auto" | "yes" | "no";
+  fill: boolean;
+}
+
+export const AUTO_READ: ReadChoice = { header: "auto", fill: true };
 
 export interface ImportRequest {
   kind: ImportKind;
@@ -26,6 +38,8 @@ export interface ImportRequest {
   syncName?: string;
   /** Date columns to read as month/day or day/month instead of the guess. */
   dateOrders?: Record<string, DateOrder>;
+  /** How a synced sheet was read, so syncing reads it the same way. */
+  read?: ReadChoice;
 }
 
 export type DateOrder = "mdy" | "dmy";
@@ -118,8 +132,27 @@ export function htmlTableToText(html: string): string | undefined {
   const table = new DOMParser().parseFromString(html, "text/html").querySelector("table");
   if (!table) return undefined;
   const clean = (s: string) => s.replace(/[\t\r\n]+/g, " ").trim();
-  return Array.from(table.querySelectorAll("tr"))
-    .map((tr) => Array.from(tr.querySelectorAll("th,td")).map((cell) => clean(cell.textContent ?? "")).join("\t"))
+  // A merged cell spans rows or columns. Laid out on a grid, so the cells after it
+  // stay in their own columns, and its value is repeated down the rows it covers,
+  // like a team merged across its members. Across columns only the first keeps it.
+  const grid: string[][] = [];
+  Array.from(table.querySelectorAll("tr")).forEach((tr, r) => {
+    grid[r] ??= [];
+    let c = 0;
+    for (const cell of Array.from(tr.querySelectorAll("th,td"))) {
+      while (grid[r][c] !== undefined) c++;
+      const value = clean(cell.textContent ?? "");
+      const rows = Math.max(1, Math.min(Number(cell.getAttribute("rowspan")) || 1, 5000));
+      const cols = Math.max(1, Math.min(Number(cell.getAttribute("colspan")) || 1, 200));
+      for (let dr = 0; dr < rows; dr++) {
+        grid[r + dr] ??= [];
+        for (let dc = 0; dc < cols; dc++) grid[r + dr][c + dc] = dc === 0 ? value : "";
+      }
+      c += cols;
+    }
+  });
+  return grid
+    .map((row) => Array.from(row, (v) => v ?? "").join("\t"))
     .filter((line) => line.replace(/\t/g, "").trim())
     .join("\n");
 }

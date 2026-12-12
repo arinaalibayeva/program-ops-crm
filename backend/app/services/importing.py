@@ -114,6 +114,8 @@ def save_source(session: Session, cohort: m.Cohort, user: m.User, body: s.Import
     source.name = (body.sync_name or "Google Sheet")[:120]
     source.columns = dict(zip(body.headers, columns))
     source.date_orders = date_orders or None
+    read = body.read.model_dump() if body.read else None
+    source.read_options = read if read and read != {"header": "auto", "fill": True} else None
     source.last_synced_at = dt.datetime.now(dt.timezone.utc)
     source.last_result = summary(counts)
     return source

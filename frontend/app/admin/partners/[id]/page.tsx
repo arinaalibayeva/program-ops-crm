@@ -74,7 +74,7 @@ export default function PartnerPage({
             />
           </span>
         }
-        description={[
+        detail={[
           ...partner.projects.map((p) => p.title),
           `${partner.teams.length} team${partner.teams.length === 1 ? "" : "s"}`,
           `${members} members`,
