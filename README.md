@@ -38,13 +38,13 @@ The repository includes a sample cohort of 20 teams working with community partn
 
 ![How the web app, server, and database connect](docs/diagrams/architecture.png)
 
-The platform has three parts. The web app is what managers and staff use day to day, and it also has a few public pages for participants. The server handles accounts, saves changes, and checks requirements. The database stores everything.
+The platform has three parts. The web app is what managers and staff use day to day, and it also has a few public pages for participants. The server handles accounts, saves changes, checks requirements, and imports files and Google Sheets. The database stores everything.
 
 Participants don't need an account. They only open links they are sent, such as their personal page, an event check-in, or a shared form, and their answers go straight to the server. These pages stop answering for a while after too many wrong guesses, so nobody can try links or emails until one works.
 
 When staff make a change, like recording attendance or marking something done, it shows on the page right away and then saves to the server. The server replies with only what changed. If the save fails, the page reloads what the server has, so nobody works from data that wasn't saved.
 
-Statuses like "On track," "At risk," and "Can't meet" are calculated on the server, in one place, every time something changes. They come back with the data, so every page and every staff member sees the same answer. The server also carries the program forward each day: it writes status changes to each timeline, follows up reminders that haven't been answered, and gives new participants and events their links and codes.
+Statuses like "On track," "At risk," and "Can't meet" are calculated on the server, in one place, every time something changes. They come back with the data, so every page and every staff member sees the same answer. The server also carries the program forward each day: it writes status changes to each timeline, follows up reminders that haven't been answered, gives new participants and events their links and codes, and keeps the program's Google Calendar up to date.
 
 ## Data model
 
@@ -56,7 +56,7 @@ The database is split into four areas. The diagrams use plain names, so a "Parti
 
 A program, such as a semester project course, runs one cohort per term. A person joins a cohort as a participant, so the same person can take part in more than one cohort and keep their history. Each program defines its own custom fields, like major or year, and each participant's answers are stored with them. Adding a field doesn't need a database change.
 
-Participants join teams, and each team works on a project proposed by a partner organization. Team membership has start and end dates, so if someone switches teams or leaves, the platform still knows where they were before. Each team and partner can be assigned a staff member who looks after them.
+Participants join teams, and each team works on a project proposed by a partner organization. Team membership has start and end dates, so if someone switches teams or leaves, the platform still knows where they were before. Each team and partner can be assigned a staff member who looks after them. Partners also have contacts and a stage, from prospect to wrapping up. If a program imports from a Google Sheet, the platform remembers it, so the sheet can be synced again later.
 
 ### Events and requirements
 
@@ -64,15 +64,15 @@ Participants join teams, and each team works on a project proposed by a partner 
 
 A cohort schedules events, such as workshops and meetings, and sets requirements, such as "attend 3 of 4 workshops" or "hand in a report by December 18." Attendance is recorded through the check-in link or added by staff.
 
-A requirement can apply to a participant or a team. Staff can mark it done, excuse someone with a reason, or send a reminder, and each of these is saved against that participant or team. Participants and teams can also hand work in from their personal page. Notes with follow-up dates work the same way and can also be about a partner.
+A requirement can apply to a participant or a team. Staff can mark it done, excuse someone with a reason, or send a reminder, and each of these is saved against that participant or team. Participants and teams can also hand work in from their personal page. Notes with follow-up dates work the same way and can also be about a partner. Each reminder has a follow-up date, and the server later marks it as resolved or escalated.
 
-Statuses themselves aren't stored. The platform works them out from attendance, completed items, excusals, hand-ins, and records every time the data changes, so they are always up to date. It keeps only each one's last status, so a change is written to the timeline once.
+Statuses themselves aren't stored. The platform works them out from attendance, completed items, excusals, hand-ins, and records every time the data changes, so they are always up to date. It keeps only each one's last status, so a change is written once to the timeline, which also records hand-ins, check-ins, and how reminders turned out.
 
 ### Custom records and warnings
 
 ![Record types, records, shared forms, tracked numbers, and warning rules](docs/diagrams/schema-records.png)
 
-This is the part that makes the platform configurable. A program creates its own record types, such as partner meeting reports or issues, and chooses their fields. A field can link to a participant, team, or partner. Records can be added by staff or collected through a shared form that participants fill in without signing in.
+This is the part that makes the platform configurable. A program creates its own record types, such as partner meeting reports or issues, and chooses their fields. A field can link to a participant, team, event, or another record type. Records can be added by staff or collected through a shared form that participants fill in without signing in.
 
 A tracked number is calculated from records, for example days since a team's last partner meeting. A warning rule flags the team when that number crosses a limit, like more than 21 days, and the warning shows up on the Today page.
 
@@ -80,7 +80,7 @@ A tracked number is calculated from records, for example days since a team's las
 
 ![Staff accounts, sign-in sessions, invites, and to-dos](docs/diagrams/schema-staff.png)
 
-Only staff have accounts. Each account belongs to an organization, which can run several programs. A manager invites staff with a link that expires, and they set their own password when they open it. Passwords are stored as hashes, and an account locks for a while after too many failed sign-ins. Each staff member also has their own to-do list and notes on the Today page.
+Only staff have accounts. Each account belongs to an organization, which can run several programs. A manager invites staff with a link that expires, and they set their own password when they open it. Passwords are stored as hashes, and an account locks for a while after too many failed sign-ins. Each staff member also has their own to-do list and notes on the Today page. When work is handed in, the staff member who looks after that team, or a manager, gets a to-do linking to it.
 
 ## Running it locally
 
